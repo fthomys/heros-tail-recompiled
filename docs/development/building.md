@@ -1,11 +1,8 @@
 # Building
 
-`make` unpacks the discs in `work/`, translates and builds. Until
-[M1](../roadmap.md#m1-translating) is done, the translation stops at the first instruction
-`recomp lift` does not know, and only the program can be built:
-
 ```
-python tools/build.py --program
+make                      # translate every disc in work/ and build
+python tools/build.py --program      # only the program and the translator, no game needed
 ```
 
 | Command | Does |

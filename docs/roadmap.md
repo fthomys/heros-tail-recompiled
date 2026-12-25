@@ -1,75 +1,87 @@
 # Roadmap
 
-A milestone is done when it is reached on both discs. Improvements wait until the game
-can be played as it was.
+What is planned, in order: `[x]` done, `[ ]` open. Tick a box in the
+commit that finishes it and add what it leaves open. The owner decides
+the order. A box counts for both discs unless it says otherwise.
 
-## M0: Scaffolding
+## 1. Translate and build
 
-- [x] The toolkit as a submodule at v0.19.0, with patches 0001 to 0020
-- [x] `tools/build.py --program` builds the program and `recomp`, without warnings in `runtime/` and `recomp/`
-- [x] `make check` finds nothing
-- [ ] CI builds the program and `recomp` on Linux
+- [x] Unpack the European and the US disc and recognise them by hash
+- [x] The toolkit with our patches, the program and the translator build on Windows with
+      Visual Studio 2026
+- [x] Translate both discs to C, every code section included
+- [x] The C code is the toolkit's to the last byte (`tools/compare_stages.py`), and what the
+      instructions do is the processor's (`tools/lift_test.py`)
+- [x] The library of each disc compiles
+- [x] The instructions even the toolkit leaves out looked at: code, or data read as code
+      ([coverage.md](coverage.md#without-a-translation))
+- [ ] Functions that are reached only through a pointer (`tools/find_seeds.py`)
+- [ ] One command for everything (`make`)
 
-## M1: Translating
+## 2. Boot to the menu
 
-- [ ] `recomp lift` knows what this game uses and `recomp` does not have yet: scalar SSE (`mulss`, `addss`, `subss`, `divss`, `cvtsi2ss`), its comparisons (`comiss`, `ucomiss`) and the conditions that read them, `lahf`, `pushfd`, `popfd`, `cmovcc`, `ffree`
-- [ ] `tools/compare_stages.py` finds no difference to the toolkit
-- [ ] The library of each disc compiles
-- [ ] The instructions that even the toolkit leaves out (`sti`, `cli`, `sgdt`, `aam`, `ljmp` and the like) are looked at: code, or data read as code?
-
-## M2: Start
-
-- [ ] The entry point runs and threads start
-- [ ] Direct3D makes its device
-- [ ] The game opens `Filelist.bin`
-- [ ] The refresh rate of each disc is confirmed (`refresh` in `config/`)
-
-## M3: First picture
-
-- [ ] Logos or the title, drawn by our renderer
-- [ ] What the renderer reports as not supported is listed and compared with `--software`
-
-## M4: Menu
-
-- [ ] The films play
-- [ ] Title and main menu follow the controller
+- [ ] C runtime, kernel imports, the game's own threads
+- [ ] Direct3D device with the TV standard of the disc, and the refresh rate of each confirmed
+      (`refresh` in `config/`)
+- [ ] The engine starts and reads its archives (`Filelist.bin`)
+- [ ] The main loop runs
+- [ ] The first picture with our renderer: company logos or the title. What it reports as not
+      supported is compared with `--software`
+- [ ] The films
+- [ ] The controller is found, title screen and main menu follow it
 - [ ] Sound, and music that goes on
 
-## M5: First level
+## 3. Playable from start to end
 
-- [ ] New game to Dragon Village, with Spyro in the player's hands
-- [ ] Full speed at 50 and 60 Hz
-
-## M6: Playable
-
+- [ ] A new game to Dragon Village, with Spyro in the player's hands
+- [ ] Full speed, at 50 Hz on the European disc and 60 Hz on the US one
 - [ ] Saving and loading
-- [ ] Keyboard and mouse
-- [ ] Every level loads (`tools/levels.py`, to be written)
 - [ ] All six languages of the European disc
-- [ ] Tools that measure stutters and speed in a level
+- [ ] The keyboard and mouse without a controller
+- [ ] Every level loads and runs (`tools/levels.py`, not written yet)
+- [ ] Even frames, measured in a level
+- [ ] The whole game played through
 
-## M7: Played through
+## 4. Linux and macOS
 
-- [ ] Once from start to end, without a hang
+- [ ] The CI builds the program and the translator on Linux (no game there)
+- [ ] The same on Windows and macOS
+- [ ] The game runs on Linux
+- [ ] The game runs on a Mac with Apple silicon
+- [ ] `--software` there: the toolkit's window for it is SDL2 and left out
+- [ ] Macs with an Intel processor, later. Patch 0009 does not compile there
 
-## M8: Linux and macOS
+## 5. Launcher and packages
 
-- [ ] CI builds every system
-- [ ] The game runs on real machines
+- [ ] A launcher that takes the player's disc image, recognises the version and translates it
+      on their machine
+- [ ] A compiler and the translator in the package, so players install nothing else.
+      `tools/translator.py` puts them together and checks them without a game
+- [ ] Packages for Windows, Linux and macOS with every license text, a nightly, a release
+- [ ] One log for the launcher, the preparing and the game
+- [ ] Saved games in the launcher
+- [ ] Icons of our own
 
-## M9: For players
+## 6. Better than the original, each switchable
 
-- [ ] A launcher that prepares the player's own disc
-- [ ] Packages with every license text, nightly builds, a release
+Nothing of this before the game can be played as it was. Order and defaults are still to be
+decided.
 
-## M10: Improvements
+- [ ] Higher render resolutions, smooth edges, sharper textures at an angle. The renderer and
+      the settings have them, untried with this game
+- [ ] Widescreen without stretching, the interface in place
+- [ ] Frame rates of 60 and more
+- [ ] Keyboard, mouse camera and keys of one's own choice
+- [ ] A quick start, straight to the title screen
+- [ ] The language chosen by the player on the European disc
+- [ ] Texture packs, and a remaster from the player's own disc
+- [ ] Button pictures that match the controller in use
+- [ ] The developers' menu for cheats and debugging
+      ([program.md](game-notes/program.md#traces-of-the-developers))
+- [ ] Saved games as on a PC: one file per place, backups, the same for both discs
+- [ ] The game on the player's Discord profile
+- [ ] Sound modes by ear: surround 5.1, spatial sound on headphones, Pro Logic II
 
-Each can be switched off. Which ones, in which order and with which defaults is still to
-be decided.
+## Android
 
-- [ ] Higher resolution, smooth edges and sharp textures: the settings exist, untried with this game
-- [ ] Wide screen
-- [ ] 60 frames a second and more
-- [ ] Texture packs
-
-## M11: Android
+- [ ] The app, after everything above
