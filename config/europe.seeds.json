@@ -34,5 +34,9 @@
   {
     "start": "0x00283D20",
     "note": "pointer at 0x00282E1B"
+  },
+  {
+    "start": "0x002E7A80",
+    "note": "called in a run, pointer at 0x002E790C"
   }
 ]
