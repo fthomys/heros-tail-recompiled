@@ -64,7 +64,9 @@ static void usage(const char *program)
            "  --sound-mode N   1 stereo, 2 surround 5.1, 3 Pro Logic II, 4 mono; 0 gives\n"
            "                   surround to a device with six channels or more and to\n"
            "                   headphones with Windows' spatial sound\n"
-           "  --graphics N     0 for the best there is, 1 for Vulkan, 2 for DirectX 12\n",
+           "  --graphics N     0 for the best there is, 1 for Vulkan, 2 for DirectX 12\n"
+           "  --language N     1 English, 2 German, 3 French, 4 Spanish, 5 Italian, 6 Dutch, for\n"
+           "                   the European disc; 0 is the computer's\n",
            program);
 }
 

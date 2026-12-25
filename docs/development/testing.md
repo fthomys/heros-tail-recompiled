@@ -32,6 +32,7 @@ nothing then.
 | find functions the analysis missed | `find_seeds.py` |
 | see what is translated | `coverage.py` |
 | play every level for a moment | `levels.py usa`, with `--window` to watch |
+| look at the pictures in the archives | `textures.py europe 0x01000028 --sheet` |
 | find flicker | `run.py usa --env HT_GPU_FRAMES=25:120`, then `flicker.py build/runs/usa` |
 | compare the draws of two frames | `frame_diff.py`, and `vertex_program.py` for a vertex program one of them names |
 

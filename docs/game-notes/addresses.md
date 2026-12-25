@@ -25,6 +25,8 @@ Functions and variables of the program, for both versions.
 | 0x0026EA14 | 0x0026DBB4 | XAPI: the language |
 | 0x001D0810 | 0x001CFA70 | the game chooses mode, refresh rate and language from them |
 | 0x0034FD60 | 0x0034EDD8 | table from the console's language to the game's |
+| 0x0042BDA0 | not looked up | the texts; the byte at +4 is their language |
+| 0x000179C0 | not looked up | changes the texts to a language |
 
 ## Direct3D
 
@@ -54,6 +56,12 @@ Functions and variables of the program, for both versions.
 |---|---|---|
 | 0x002605D0 | 0x0025F760 | sets up the two pools the game takes its memory from |
 | 0x001D8E50 | 0x001D8090 | sets up one pool and fills it with the byte 0x51 |
+
+## Buttons in texts
+
+| Europe | USA | What |
+|---|---|---|
+| 0x00348E78 | 0x00347F10 | letter of a button to its picture ([archives.md](archives.md#button-pictures)) |
 
 ## Levels
 

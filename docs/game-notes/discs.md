@@ -55,5 +55,10 @@ game stops without a message.
 
 The program reads the console's language (setting 7, 0x0026EA14) and looks it up in the table at 0x0034FD60,
 rows of the console's number and the game's: English 1 is 0, Japanese 2 is 8, German 3 is 3, French 4 is 2,
-Spanish 5 is 5, Italian 6 is 4, Korean 7 is 7, Chinese 8 is 16, Portuguese 9 is 6. The console has no
-Dutch, so that has to be chosen in another way.
+Spanish 5 is 5, Italian 6 is 4, Korean 7 is 7, Chinese 8 is 16, Portuguese 9 is 6. Dutch, 10 in the game, is no
+language of the console.
+
+The European disc has text in all six languages, and a menu for them: "Language" is the first line of the options.
+Voices are there in English, German and French. The US disc has the menu's code but not that line. 0x000179C0
+changes the text to a language, and only the menu calls it. A saved game holds the number too
+([saved-games.md](saved-games.md)), but the title does not look there: the game always starts in the console's.

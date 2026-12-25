@@ -11,6 +11,7 @@ PlayStation 2 version (`BESLES-52569` on the memory card, Europe) has the same i
 | 0x44 | differs from file to file. Not looked into | | |
 | 0x50 | size of a place | 0xB248 | 0xB270 |
 | 0x54 | 16 minigames of 12 bytes: the map's hash ([levels.md](levels.md#the-maps)) and two words | | |
+| 0x118 | the options, eight words. The first is the language ([discs.md](discs.md#language)); 0x00348524 in memory | | |
 
 The three places follow one another; where exactly the first begins has not been found out yet. What is in them lies
 at nearly the same distances in both versions, although a place of the PlayStation 2 is 40 bytes longer. That was

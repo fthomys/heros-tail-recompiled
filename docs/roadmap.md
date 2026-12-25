@@ -40,8 +40,8 @@ the order. A box counts for both discs unless it says otherwise.
 - [x] Dragon Village, with Spyro in the player's hands
 - [x] Full speed, at 50 Hz on the European disc and 60 Hz on the US one, measured in the Dragon Swamp
 - [x] Saving, saving by itself and loading, on the US disc
-- [ ] All six languages of the European disc. The game takes the language from the console
-      ([discs.md](game-notes/discs.md#language))
+- [x] All six languages of the European disc, menus and subtitles. The first start is in the computer's,
+      the choice in the game's options is kept ([discs.md](game-notes/discs.md#language))
 - [ ] The keyboard and mouse without a controller
 - [x] Every level, boss and minigame loads and runs, each for 20 seconds steered by a script
       (`tools/levels.py`)
@@ -82,9 +82,9 @@ decided.
 - [ ] 60 Hz on the European disc, which the game offers itself, and frame rates above that
 - [ ] Keyboard, mouse camera and keys of one's own choice
 - [ ] A quick start, straight to the title screen
-- [ ] The language chosen by the player on the European disc
 - [ ] Texture packs, and a remaster from the player's own disc
-- [ ] Button pictures that match the controller in use
+- [ ] Button pictures that match the controller in use, keys for the keyboard. The disc has those of the
+      PlayStation 2 and the GameCube ([archives.md](game-notes/archives.md#button-pictures))
 - [ ] The developers' menu for cheats and debugging
       ([program.md](game-notes/program.md#traces-of-the-developers))
 - [ ] Saved games as on a PC: one file per place with level, playing time and date in its name, backups,

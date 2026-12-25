@@ -6,7 +6,9 @@
 
 #include <SDL3/SDL_atomic.h>
 #include <SDL3/SDL_filesystem.h>
+#include <SDL3/SDL_locale.h>
 #include <SDL3/SDL_mutex.h>
+#include <SDL3/SDL_stdinc.h>
 
 typedef struct {
     const char *name;
@@ -26,6 +28,7 @@ static Setting settings[SETTINGS] = {
     [SETTING_GRAPHICS] = { "graphics", 0, 2, 0, { 0 } },
     [SETTING_VSYNC] = { "vsync", 0, 1, 1, { 1 } },
     [SETTING_SOUND_MODE] = { "sound-mode", 0, 4, 0, { 0 } },
+    [SETTING_LANGUAGE] = { "language", 0, LANGUAGES - 1, 0, { 0 } },
 };
 
 static char path[1200];
@@ -48,6 +51,24 @@ int setting_allows(SettingId id, int value)
 int setting(SettingId id)
 {
     return SDL_GetAtomicInt(&settings[id].value);
+}
+
+Language setting_language(void)
+{
+    static const char codes[LANGUAGES][3] = { "", "en", "de", "fr", "es", "it", "nl" };
+    Language found = (Language)setting(SETTING_LANGUAGE);
+    int count = 0;
+    SDL_Locale **locales;
+
+    if (found != LANGUAGE_AUTOMATIC)
+        return found;
+    locales = SDL_GetPreferredLocales(&count);
+    for (int i = 0; i < count && !found; i++)
+        for (int language = 1; language < LANGUAGES; language++)
+            if (!strcmp(locales[i]->language, codes[language]))
+                found = (Language)language;
+    SDL_free(locales);
+    return found ? found : LANGUAGE_ENGLISH;
 }
 
 void settings_print(void)

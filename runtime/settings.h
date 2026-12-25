@@ -13,6 +13,7 @@ typedef enum {
     SETTING_GRAPHICS,           /* 0: what suits the system, 1: Vulkan, 2: Direct3D 12 */
     SETTING_VSYNC,              /* 1 a picture waits for the screen, 0 it is shown at once and may tear */
     SETTING_SOUND_MODE,         /* SoundMode */
+    SETTING_LANGUAGE,           /* Language */
     SETTINGS
 } SettingId;
 
@@ -33,6 +34,13 @@ typedef enum { DISPLAY_WINDOW, DISPLAY_BORDERLESS, DISPLAY_FULLSCREEN } DisplayK
 
 /* Automatic gives surround to a device with six channels or more, stereo to the rest. */
 typedef enum { SOUND_AUTOMATIC, SOUND_STEREO, SOUND_SURROUND, SOUND_PRO_LOGIC, SOUND_MONO } SoundMode;
+
+/* Automatic is the language of the computer, or English when the disc does not have it. */
+typedef enum {
+    LANGUAGE_AUTOMATIC, LANGUAGE_ENGLISH, LANGUAGE_GERMAN, LANGUAGE_FRENCH, LANGUAGE_SPANISH, LANGUAGE_ITALIAN,
+    LANGUAGE_DUTCH, LANGUAGES
+} Language;
+Language setting_language(void);
 
 /* SDL's name of the chosen graphics interface, or NULL to let the program choose. */
 const char *setting_graphics(void);

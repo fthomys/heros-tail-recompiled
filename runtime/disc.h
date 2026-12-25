@@ -20,6 +20,8 @@ typedef struct Disc {
     /* The second hash is that of a copy somebody changed, empty where none is known. */
     const char *name, *title, *xbe_sha256, *also_sha256;
     int refresh;
+    /* Rows of the console's language and the game's. 0 on a disc in English only. */
+    uint32_t languages;
     const DiscHook *hooks;
     size_t hook_count;
 } Disc;

@@ -1,11 +1,14 @@
-/* The console's TV standard, picture and sound setting. The toolkit always reports an American console,
+/* The console's language, TV standard, picture and sound setting. The toolkit always reports an American console,
  * on which the European disc does not start. */
 
+#include "console.h"
 #include "disc.h"
 #include "imports.h"
+#include "settings.h"
 #include "sound_mix.h"
 
 enum {
+    CONSOLE_LANGUAGE = 7,
     SETTING_VIDEO = 8,
     VIDEO_60HZ = 0x00400000,
     SETTING_AUDIO = 9,
@@ -36,6 +39,36 @@ static uint32_t audio_setting(void)
     }
 }
 
+/* The game's own numbers. */
+static const uint32_t game_language[LANGUAGES] = {
+    [LANGUAGE_ENGLISH] = 0, [LANGUAGE_GERMAN] = 3, [LANGUAGE_FRENCH] = 2, [LANGUAGE_SPANISH] = 5,
+    [LANGUAGE_ITALIAN] = 4, [LANGUAGE_DUTCH] = 10
+};
+
+void console_language_chosen(uint32_t language)
+{
+    for (int i = LANGUAGE_ENGLISH; i < LANGUAGES; i++)
+        if (game_language[i] == language && setting_language() != (Language)i)
+            setting_change(SETTING_LANGUAGE, i);
+}
+
+/* The game asks for it once at the start. */
+static uint32_t language(void)
+{
+    enum { ENGLISH = 1 };
+    static const uint32_t console[LANGUAGES] = {
+        [LANGUAGE_ENGLISH] = ENGLISH, [LANGUAGE_GERMAN] = 3, [LANGUAGE_FRENCH] = 4, [LANGUAGE_SPANISH] = 5,
+        [LANGUAGE_ITALIAN] = 6
+    };
+    const Language wanted = disc->languages ? setting_language() : LANGUAGE_ENGLISH;
+
+    if (wanted != LANGUAGE_DUTCH)
+        return console[wanted];
+    /* No console speaks Dutch, only the game does: its first row, English, leads there now. */
+    MEM32(disc->languages + 4) = game_language[LANGUAGE_DUTCH];
+    return ENGLISH;
+}
+
 void on_av_send_tv_encoder_option(void)
 {
     uint32_t option = ARGUMENT(1);
@@ -57,14 +90,16 @@ void on_ex_query_non_volatile_setting(void)
     uint32_t length = ARGUMENT(3);
     uint32_t written = ARGUMENT(4);
 
-    if ((setting != SETTING_AV_REGION && setting != SETTING_AUDIO) || !value || length < 4) {
+    if ((setting != SETTING_AV_REGION && setting != SETTING_AUDIO && setting != CONSOLE_LANGUAGE)
+        || !value || length < 4) {
         recomp_lookup_kernel(IMPORT_EX_QUERY_NON_VOLATILE_SETTING)();
         /* A console for 50 Hz that allows 60 as well would have to say so in video_standard() too. */
         if (setting == SETTING_VIDEO && value && length >= 4 && disc->refresh == 50)
             MEM32(value) &= ~(uint32_t)VIDEO_60HZ;
         return;
     }
-    MEM32(value) = setting == SETTING_AUDIO ? audio_setting() : video_standard();
+    MEM32(value) = setting == SETTING_AUDIO ? audio_setting()
+                 : setting == CONSOLE_LANGUAGE ? language() : video_standard();
     if (type)
         MEM32(type) = 4;
     if (written)
