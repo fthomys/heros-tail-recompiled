@@ -25,7 +25,7 @@ typedef struct {
 
 static void add(Buffer *text, const char *part, size_t length)
 {
-    if (text->length + length + 1 > text->room) {
+    if (length >= text->room - text->length) {
         text->room = 2 * (text->length + length) + 64;
         text->text = must(realloc(text->text, text->room));
     }
