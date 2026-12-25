@@ -58,6 +58,7 @@ set(RUNTIME_SOURCES
     runtime/sound_device.c
     runtime/sound_mix.c
     runtime/sound_spatial.c
+    runtime/start_map.c
     runtime/switch2.c
     runtime/threads.c
     runtime/version.c

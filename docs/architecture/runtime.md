@@ -78,4 +78,5 @@ disc with their addresses, one a line, which `recomp arrange` reads too:
 
 | Hook | Runs | Why |
 |---|---|---|
+| `new_game` | before the game lays out a new game | `HT_START_MAP` puts another map in as the first one, to look at a level without playing up to it |
 | `device_made` | before Direct3D makes its pushbuffer | the GPU's semaphore exists, and no command has been sent yet: the toolkit has to know where to report progress |

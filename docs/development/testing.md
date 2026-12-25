@@ -51,6 +51,7 @@ nothing it makes is kept or published.
 | `HT_GPU_SURFACES=DIR` | saves everything the game draws into, with each picture of `--shots` |
 | `HT_GPU_BATCHES=FILE` | lists what the frame after such a picture draws and clears, with its textures and their first bytes, vertices, combiners, constants, blending, alpha test and stencil |
 | `HT_GPU_FULL_SHOTS=1` | pictures as large as they were drawn, not in the game's size |
+| `HT_START_MAP=0x01000039` | a new game begins on that map ([levels.md](../game-notes/levels.md)); one the game does not have prints the list |
 | `HT_SLOW_FRAMES=25` | lists the frames above 25 ms and what they did |
 | `HT_FRAME_TIMES=FILE` | when each frame came: `d` the renderer hands it over, `s` the window shows it, `f` new contents of a surface the game wrote itself, each with beginning, end and the number of vertical blanks |
 | `HT_SOUND_WAV=FILE` | records the sound in the channels of the sound mode, before any muting; the toolkit's `RECOMP_AUDIO_WAV` records the stereo |
