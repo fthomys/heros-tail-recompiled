@@ -31,9 +31,10 @@ LIFTING = ["--split", "250", "--game-name", "Spyro: A Hero's Tail"]
 NOT_COMPARED = {"recomp_types.h", ".disasm_cache.json"}
 
 
-# The path of the program, which each writes in its own way, and three comments on every
-# function that recomp leaves out.
-LEFT_OUT = re.compile(rb'^ *"binary": .*\n|^ \* (?:Category|CC|Frame): .*\n', re.MULTILINE)
+# The path of the program, which each writes in its own way, and comments that recomp leaves out: three on
+# every function, and what an SSE compare compared, which after a join is that of any one of the ways.
+LEFT_OUT = re.compile(rb'^ *"binary": .*\n|^ \* (?:Category|CC|Frame): .*\n| \((?:xmm|MEM)[^/]* vs [^/]*\)(?= \*/$)',
+                      re.MULTILINE)
 
 
 def lines_of(path):

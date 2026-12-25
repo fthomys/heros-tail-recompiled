@@ -2,7 +2,7 @@
 #define HEROS_TAIL_LIFT_H
 
 /* From x86 instructions to lines of C, as the toolkit's tools.recomp writes them. Only what
- * the three discs need is here: anything else ends the program, and the toolkit does it. */
+ * the discs need is here: anything else ends the program, and the toolkit does it. */
 
 #include "recomp.h"
 

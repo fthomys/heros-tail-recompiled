@@ -330,6 +330,26 @@ static const char *compare_to_zero(Condition condition, const char *value, const
     }
 }
 
+/* An SSE compare keeps both values, and one that is no number sets carry, zero and parity at once. */
+static const char *condition_of_sse(Condition condition)
+{
+    static const char unordered[] = "(_fca != _fca || _fcb != _fcb)";
+
+    switch (condition) {
+    case CC_A: return "(_fca > _fcb)";
+    case CC_AE: return "(_fca >= _fcb)";
+    case CC_B: return text("(_fca < _fcb || %s)", unordered);
+    case CC_BE: return text("(_fca <= _fcb || %s)", unordered);
+    case CC_E: case CC_LE: return text("(_fca == _fcb || %s)", unordered);
+    case CC_NE: case CC_G: return text("(_fca != _fcb && !%s)", unordered);
+    case CC_P: return unordered;
+    case CC_NP: return text("!%s", unordered);
+    case CC_S: case CC_O: case CC_L: return "0";
+    case CC_NS: case CC_NO: case CC_GE: return "1";
+    default: return NULL;
+    }
+}
+
 static const char *condition_of_bit(Condition condition, const Flags *flags, const Compared *c)
 {
     const char *bit;
@@ -382,7 +402,7 @@ const char *condition_text(Condition condition, const Flags *flags)
     if (!c.left)
         return NULL;
     if (kind & COMPARES_SSE)
-        fail("Near %08X: a condition after %s is something only the toolkit translates.", current.start, setter);
+        return condition_of_sse(condition);
     signed_left = !strcmp(c.left, "_fa") ? "_fas" : text("(int32_t)%s", c.left);
     width = op_width(&flags->ops[0]);
     if (!width && flags->count > 1)
@@ -1220,6 +1240,10 @@ static bool lift_sse(Lines *out, const Code *code, const char *name)
         { "orps", "XMM_OR" }, { "andnps", "XMM_ANDN" }, { "movlhps", "XMM_MOVE_LOW_TO_HIGH" },
         { "movhlps", "XMM_MOVE_HIGH_TO_LOW" }, { "unpcklps", "XMM_UNPACK_LOW" }, { "unpckhps", "XMM_UNPACK_HIGH" },
     };
+    static const struct {
+        const char *name;
+        char sign;
+    } arithmetic[] = { { "addss", '+' }, { "subss", '-' }, { "mulss", '*' }, { "divss", '/' } };
     const Op *to = &code->ops[0], *from = &code->ops[1];
     const char *a, *b;
 
@@ -1252,6 +1276,20 @@ static bool lift_sse(Lines *out, const Code *code, const char *name)
             put(out, text("%s = %s; /* %s */", read_scalar(to, is_double), read_scalar(from, is_double), name));
         else
             return false;
+        return true;
+    }
+    for (size_t i = 0; i < sizeof arithmetic / sizeof *arithmetic; i++)
+        if (!strcmp(arithmetic[i].name, name) && is_xmm(to)) {
+            a = read_scalar(to, false);
+            put(out, text("%s = %s %c %s; /* %s */", a, a, arithmetic[i].sign, read_scalar(from, false), name));
+            return true;
+        }
+    if (code->name->kind & COMPARES_SSE && !ends(name, "sd")) {
+        put(out, text("_fca = %s; _fcb = %s; /* %s */", read_scalar(to, false), read_scalar(from, false), name));
+        return true;
+    }
+    if (!strcmp(name, "cvtsi2ss") && is_xmm(to)) {
+        put(out, text("%s = (float)(int32_t)%s; /* cvtsi2ss */", read_scalar(to, false), read_op(from)));
         return true;
     }
     if (is_one_of(name, "cvtss2si cvttss2si") && (is_xmm(from) || from->type == OP_MEMORY)) {
@@ -1443,6 +1481,8 @@ static void lift_float(Lines *out, const Code *code)
         }
     if (is_one_of(name, "fnclex fclex fnop fwait"))
         put(out, text("/* %s: x87 exception flags are not modelled */", name));
+    else if (!strcmp(name, "ffree"))
+        put(out, text("/* ffree %s: x87 tag word is not modelled */", code->operands));
     else if (is_one_of(name, "fnsave frstor fnstenv fldenv") && in_memory)
         put(out, text("recomp_%s(%s, %d); /* %s %s */", name, address_of(op),
                       has_size_prefix(code, is_one_of(name, "fnsave frstor") ? 0xDD : 0xD9), name, code->operands));
@@ -1512,12 +1552,14 @@ static void lift_instruction(Lines *out, const Code *code)
         { "std", "g_df = 1; /* std */" },
         { "emms", "(void)0; /* emms - empty MMX state */" },
         { "wbinvd", "(void)0; /* wbinvd: coherent host memory, no separate guest cache */" },
+        { "lahf", "/* lahf - load AH from flags (used in FPU compare idiom) */" },
+        { "pushfd", "PUSH32(esp, recomp_pushfd()); /* pushfd */" },
         { "cpuid", "{ uint32_t _id[4]; xbox_Cpuid(eax, ecx, _id); eax = _id[0]; ebx = _id[1]; ecx = _id[2];"
                    " edx = _id[3]; } /* cpuid */" },
     };
     /* The toolkit has more than it knows itself to be without. */
     static const char known_to_toolkit[] =
-        "lahf pushfd popfd xlat stmxcsr ldmxcsr cmpxchg8b femms lock_xadd ucomiss ucomisd comiss comisd cmpps cmpss";
+        "xlat stmxcsr ldmxcsr cmpxchg8b femms lock_xadd ucomisd comisd cmpps cmpss";
     const char *name = code->name->text;
     const uint32_t kind = code->name->kind;
     const Op *ops = code->ops;
@@ -1608,6 +1650,12 @@ static void lift_instruction(Lines *out, const Code *code)
         put(out, "SET_LO8(eax, MEM8(ebx + LO8(eax))); /* xlatb */");
     } else if (kind & IS_SETCC && code->name->condition != CC_O && code->name->condition != CC_NO) {
         put(out, write_op(&ops[0], text("_flags /* %s */", name)));
+    } else if (kind & IS_CMOV && code->name->condition != CC_O && code->name->condition != CC_NO) {
+        put(out, text("if (_flags /* %s */) %s", name, write_op(&ops[0], read_op(&ops[1]))));
+    } else if (!strcmp(name, "popfd")) {
+        put(out, "{ uint32_t _efl; POP32(esp, _efl); recomp_popfd(_efl); } /* popfd */");
+        if (current.needs_carry)
+            put(out, "_cf = (int)(g_eflags & 1u); /* popfd: CF */");
     } else if (mmx) {
         lift_mmx(out, code);
     } else if (lift_sse(out, code, is_one_of(name, "movntps movntpd movntdq") ? "movaps" : name)) {
@@ -1638,8 +1686,54 @@ static void lift_instruction(Lines *out, const Code *code)
     }
 }
 
+static void lift_lahf(Lines *out, const Flags *flags)
+{
+    static const struct {
+        Condition condition;
+        unsigned bit;
+    } all[] = { { CC_S, 0x80 }, { CC_E, 0x40 }, { CC_P, 4 }, { CC_B, 1 } };
+    const char *bits = "";
+
+    for (size_t i = 0; i < sizeof all / sizeof *all; i++) {
+        const char *value = condition_text(all[i].condition, flags);
+
+        if (value)
+            bits = text("%s((%s) ? 0x%02Xu : 0u) | ", bits, value, all[i].bit);
+    }
+    put(out, text("eax = (eax & 0xFFFF00FFu) | ((uint32_t)(%s0x02u) << 8); /* lahf (%s) */", bits, flags->setter->text));
+}
+
+/* The flags go into g_eflags, which pushfd pushes. `below` is what stc, clc or cmc came after. */
+static void prepare_pushfd(Lines *out, const Code *code, const Flags *flags, const Name *below)
+{
+    static const struct {
+        Condition condition;
+        const char *name;
+    } all[] = { { CC_B, "CF" }, { CC_P, "PF" }, { CC_E, "ZF" }, { CC_S, "SF" }, { CC_O, "OF" } };
+    const char *missing = NULL, *setter;
+
+    if (!flags->setter) {
+        put(out, "/* pushfd: no tracked flag setter, pushes g_eflags as last written */");
+        return;
+    }
+    setter = flags->setter->text;
+    publish_flags(out, flags, "flags for pushfd");
+    if (!strcmp(setter, "eflags") || (!strcmp(setter, "__cf_only") && below && !strcmp(below->text, "eflags")))
+        return;
+    for (size_t i = 0; i < sizeof all / sizeof *all; i++)
+        if (!condition_text(all[i].condition, flags))
+            missing = text("%s%s%s", missing ? missing : "", missing ? "," : "", all[i].name);
+    if (!missing)
+        return;
+    map_set(&not_lifted, code->address, 1);
+    put(out, text("RECOMP_UNIMPL(\"pushfd: %s not rebuilt after %s, kept from g_eflags\", 0x%08Xu);", missing,
+                  !strcmp(setter, "__cf_only") ? "stc/clc/cmc" : setter, code->address));
+}
+
 void lift_block(Lines *out, const Block *block, Flags *flags)
 {
+    const Name *below_carry = NULL;
+
     for (size_t i = 0; i < block->count; i++) {
         const Code *code = block->code[i], *next = i + 1 < block->count ? block->code[i + 1] : NULL;
         const uint32_t kind = code->name->kind;
@@ -1663,12 +1757,21 @@ void lift_block(Lines *out, const Block *block, Flags *flags)
                 continue;
             }
         }
-        if (flags->setter && (kind & (IS_CMOV | IS_FCMOV) || is_one_of(code->name->text, "lahf pushfd loop loope loopne")))
+        if (flags->setter && (kind & IS_FCMOV || is_one_of(code->name->text, "loop loope loopne")))
             leave_to_toolkit(code);
-        if (flags->setter && kind & (IS_BRANCH | IS_SETCC)
+        if (flags->setter && is(code, "lahf")) {
+            lift_lahf(out, flags);
+            continue;
+        }
+        if (is(code, "pushfd"))
+            prepare_pushfd(out, code, flags, below_carry);
+        if (flags->setter && kind & (IS_BRANCH | IS_SETCC | IS_CMOV)
             && (condition = condition_text(code->name->condition, flags))) {
             if (kind & IS_BRANCH)
                 put(out, conditional_jump(code, condition));
+            else if (kind & IS_CMOV)
+                put(out, text("if (%s) %s /* %s */", condition, write_op(&code->ops[0], read_op(&code->ops[1])),
+                              code->name->text));
             else
                 put(out, text("%s /* %s */", write_op(&code->ops[0], text("(%s) ? 1 : 0", condition)), code->name->text));
             continue;
@@ -1689,6 +1792,8 @@ void lift_block(Lines *out, const Block *block, Flags *flags)
                 put(out, text("_flags = (%s) ? 1 : 0; /* ZF in: a zero count keeps it */", condition));
             lift_instruction(out, code);
         }
+        if (is_one_of(code->name->text, "stc clc cmc") && !(flags->setter && !strcmp(flags->setter->text, "__cf_only")))
+            below_carry = flags->setter;
         follow_flags(code, flags);
         if (kind & IS_CALL && current.needs_carry && returns_flags(code->address))
             put(out, "_cf = g_eflags & 1u; /* callee carry */");
