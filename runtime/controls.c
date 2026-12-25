@@ -226,13 +226,6 @@ static bool lately(uint32_t frame)
     return frame && frame_number - frame <= 2;
 }
 
-void controls_figure(void)
-{
-    figure = g_ecx;
-    if (!(MEM32(figure + FIGURE_FLAGS) & FIGURE_HELD_STILL))
-        figure_frame = frame_number;
-}
-
 void controls_title(void)
 {
     title_frame = frame_number;
@@ -307,15 +300,23 @@ static const Meaning on_foot[] = {
     { KEY_CAMERA_BEHIND, STICK_CLICK }, { KEY_COUNTS, BLACK }, { KEY_ATLAS, BACK }
 };
 
-static const Meaning *meaning_now(void)
+/* What the figure is gets asked here, while the game uses it: a level that ends takes it away at any time. */
+static const Meaning *meaning = on_foot;
+static bool has_breaths;
+
+void controls_figure(void)
 {
-    return figure_is("XSEItemHandler_BallGadget") ? in_the_ball : figure_is("XSEItemHandler_SgtBird") ? flying_byrd
-         : figure_is("XSEItemHandler_Player_Sparx") ? flying_sparx : on_foot;
+    figure = g_ecx;
+    if (MEM32(figure + FIGURE_FLAGS) & FIGURE_HELD_STILL)
+        return;
+    figure_frame = frame_number;
+    has_breaths = figure_is("XSEItemHandler_Spyro");
+    meaning = figure_is("XSEItemHandler_BallGadget") ? in_the_ball : figure_is("XSEItemHandler_SgtBird") ? flying_byrd
+            : figure_is("XSEItemHandler_Player_Sparx") ? flying_sparx : on_foot;
 }
 
 static uint32_t playing_bits(const ControlAddresses *game, uint32_t *pressed)
 {
-    const Meaning *meaning = meaning_now();
     uint32_t bits = keys[SDL_SCANCODE_ESCAPE] ? START : 0;
 
     for (size_t i = 0; i < SDL_arraysize(on_foot) + SDL_arraysize(everywhere); i++) {
@@ -326,7 +327,7 @@ static uint32_t playing_bits(const ControlAddresses *game, uint32_t *pressed)
         if (act_again(m->act))
             *pressed |= m->bits;
     }
-    if (figure_is("XSEItemHandler_Spyro") && act(KEY_BREATH_NEXT) != act(KEY_BREATH_BEFORE))
+    if (has_breaths && act(KEY_BREATH_NEXT) != act(KEY_BREATH_BEFORE))
         bits |= breath_beside(game, act(KEY_BREATH_NEXT) ? 1 : -1);
     return bits;
 }
@@ -350,7 +351,6 @@ int controls_key_for(char letter)
     static const struct { char letter; uint32_t bit; } buttons[] = {
         { 'A', A }, { 'B', B }, { 'E', B }, { 'X', X }, { 'Y', Y }, { 'L', L }, { 'R', R }, { 'K', BLACK }, { 'S', BACK }
     };
-    const Meaning *meaning = figure ? meaning_now() : on_foot;
     uint32_t bit = 0;
 
     for (size_t i = 0; i < SDL_arraysize(buttons); i++)
