@@ -9,6 +9,7 @@ as one.
 | [discs.md](discs.md) | the two discs, how they differ, their files |
 | [program.md](program.md) | what the program is made of, its sections, traces of the developers |
 | [graphics.md](graphics.md) | what a frame is made of, the vertex programs |
+| [sound.md](sound.md) | the game's own mixer, the voices |
 | [addresses.md](addresses.md) | every known function and variable, for both versions |
 
 ## Rules

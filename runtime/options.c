@@ -83,6 +83,9 @@ static void apply_runtime_defaults(const Options *o)
     set_default("RECOMP_VBLANK", "paced");
     set_default("RECOMP_AC97_READY", "1");
     set_default("RECOMP_USB", "1");
+    /* As the console's kernel does. Otherwise a block of the game's gets the same physical address as the
+     * program's own data, and the sound chip plays that block instead of the buffers there. */
+    set_default("RECOMP_CONTIG_AVOID_IMAGE", "1");
     /* The XDK's multimedia timer builds its wake-up event by hand. */
     set_default("RECOMP_TITLE_KEVENTS", "1");
 #ifdef __linux__

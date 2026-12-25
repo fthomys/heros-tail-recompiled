@@ -30,7 +30,9 @@ the order. A box counts for both discs unless it says otherwise.
 - [ ] What our renderer draws compared with `--software`
 - [x] The controller is found, title screen and main menu follow it. So far with buttons pressed by a
       script, not by hand
-- [ ] Sound, and music that goes on
+- [x] Sound and music, measured in recordings of the logos and the title: no gaps, nothing too loud
+- [ ] The same by ear
+- [ ] Music that goes on for longer than a few minutes
 
 ## 3. Playable from start to end
 

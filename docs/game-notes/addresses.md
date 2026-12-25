@@ -43,6 +43,17 @@ Functions and variables of the program, for both versions.
 | 0x0027073F | 0x0026F8DF | XAPI asks the kernel for the console's sound setting (setting 9); called by the game (0x002366C0) and by DirectSound |
 | 0x002B9161 | 0x002B82C1 | DirectSound's interrupt routine, connected in 0x002B916D |
 | 0x002B5BD0 | 0x002B4D30 | DirectSound's lock: raises the IRQL to 2 unless it is there already, and remembers the old one |
+| 0x00260920 | 0x0025FAB0 | makes the buffer of one speaker ([sound.md](sound.md)) |
+| 0x002606F0 | 0x0025F880 | has the mixer write the next part into all five |
+| 0x0026AAD0 | 0x00269C70 | the game's mixer |
+| 0x0026A700 | 0x002698A0 | its reverb |
+
+## Memory
+
+| Europe | USA | What |
+|---|---|---|
+| 0x002605D0 | 0x0025F760 | sets up the two pools the game takes its memory from |
+| 0x001D8E50 | 0x001D8090 | sets up one pool and fills it with the byte 0x51 |
 
 ## Values
 
