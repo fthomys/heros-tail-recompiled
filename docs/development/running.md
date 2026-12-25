@@ -1,7 +1,8 @@
 # Running
 
 ```
-make run GAME=europe ARGS="--window-size 3"
+make run                                    # the first version in work/, Europe before USA
+make run GAME=usa ARGS="--window-size 3"
 ```
 
 `--name=value` is the same as `--name value`.

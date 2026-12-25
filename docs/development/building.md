@@ -8,6 +8,7 @@ python tools/build.py --program      # only the program and the translator, no g
 | Command | Does |
 |---|---|
 | `make`, `make GAME=usa` | every disc in `work/`, or one version |
+| `make run`, `make run GAME=usa` | builds and starts one version: the first in `work/`, Europe before USA, or the one named |
 | `make JOBS=6` | fewer compilers at once, when memory runs short |
 | `make PRESET=abi-check` | checks stack and registers at every guest call, slow |
 | `make translate` | the translator, then only the C code, in `gen/` |

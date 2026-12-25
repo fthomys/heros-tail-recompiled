@@ -2,6 +2,7 @@
 
     python tools/recompile.py                      every disc in work/
     python tools/recompile.py europe               only this version
+    python tools/recompile.py --first              only the first one there is, Europe before USA
     python tools/recompile.py --iso path/to.iso    a disc image from elsewhere
     python tools/recompile.py --from recomp        redo this stage and the later ones
 
@@ -91,6 +92,8 @@ def translate(args, configs, board):
         found = set(from_images)
 
     versions = [v for v in configs if v in (args.versions or found)]
+    if args.first:
+        versions = versions[:1]
     missing = [v for v in versions if v not in found]
     if missing or not versions:
         raise SystemExit(f"No disc found for {', '.join(missing) or 'any version'}. "
@@ -119,6 +122,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("versions", nargs="*", help="versions to translate (default: all found)")
+    parser.add_argument("--first", action="store_true", help="only the first version found")
     parser.add_argument("--iso", action="append", default=[], help="a disc image to unpack first")
     parser.add_argument("--from", dest="first_stage", choices=STAGES)
     args = parser.parse_args()

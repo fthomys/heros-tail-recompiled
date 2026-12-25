@@ -2,7 +2,7 @@
 #
 #   make deps        install what building needs, on Windows, macOS and Linux
 #   make             unpack the discs in work/, translate them to C and build
-#   make run         build and start the game, GAME=usa picks the version and
+#   make run         build and start one version, the first in work/ or GAME=usa;
 #                    ARGS="--window-size 3" passes options on
 #   make test        a run without a window for every version, with a report
 #   make translate   build the translator, unpack and translate, into gen/
@@ -13,7 +13,7 @@
 # Put the image of your disc into work/ first; both versions can lie side by
 # side. On Windows this works from any shell.
 
-# europe or usa; empty means every version found
+# europe or usa; empty means every version found, and the first one for make run
 GAME ?=
 # A compiler can take several hundred MB on the larger generated files
 JOBS ?=
@@ -39,7 +39,8 @@ endif
 endif
 
 VERSIONS := $(patsubst work/%/default.xbe,%,$(wildcard work/*/default.xbe))
-PLAY := $(or $(GAME),$(firstword $(VERSIONS)))
+# Before the first make there are only images, and what they hold shows once one is unpacked
+FIND_FIRST = $(PYTHON) -c "import sys; sys.path.insert(0, 'tools'); import run; print(run.version_here())"
 # The recipes also run in cmd.exe, which has no rm
 REMOVE = $(PYTHON) -c "import shutil, sys; [shutil.rmtree(d, ignore_errors=True) for d in sys.argv[1:]]"
 
@@ -53,10 +54,12 @@ deps:
 
 translate:
 	$(BOX) $(PYTHON) tools/build.py --program --preset $(PRESET) $(if $(JOBS),-j $(JOBS))
-	@$(BOX) $(PYTHON) tools/recompile.py $(if $(ISO),--iso "$(ISO)") $(GAME)
+	@$(BOX) $(PYTHON) tools/recompile.py $(if $(ISO),--iso "$(ISO)") $(or $(GAME),$(FIRST))
 
+run: GAME := $(or $(GAME),$(firstword $(VERSIONS)))
+run: FIRST := --first
 run: all
-	$(BOX) "build/$(PRESET)/bin/heros-tail-recompiled$(EXE)" --game work/$(PLAY) $(ARGS)
+	$(BOX) "build/$(PRESET)/bin/heros-tail-recompiled$(EXE)" --game work/$(or $(GAME),$(shell $(FIND_FIRST))) $(ARGS)
 
 test: all
 	$(BOX) $(PYTHON) tools/run.py --preset $(PRESET) --seconds $(SECONDS) $(or $(GAME),$(VERSIONS)) $(ARGS)
