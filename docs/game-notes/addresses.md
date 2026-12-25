@@ -55,6 +55,22 @@ Functions and variables of the program, for both versions.
 | 0x002605D0 | 0x0025F760 | sets up the two pools the game takes its memory from |
 | 0x001D8E50 | 0x001D8090 | sets up one pool and fills it with the byte 0x51 |
 
+## Levels
+
+[levels.md](levels.md)
+
+| Europe | USA | What |
+|---|---|---|
+| 0x00446FD0 | 0x00446000 | how many maps there are |
+| 0x00446FD8 | 0x00446008 | pointers to them |
+| 0x00449A80 | 0x00448AB0 | the map a new game begins on, as a place in that list |
+| 0x00348CE0 | 0x00347D78 | the maps of the mode for playing, 35 pairs of hashes |
+| 0x000242B0 | 0x00023F30 | makes a map and enters it into the list |
+| 0x00024810 | 0x00024490 | finds a map by its hash |
+| 0x00024860 | 0x000244E0 | the same, and answers with its place in the list |
+| 0x00022080 | 0x00021D00 | empties the place of a saved game for a new one |
+| 0x000162F0 | 0x00016110 | switches to the mode for playing |
+
 ## Values
 
 | Europe | USA | What |

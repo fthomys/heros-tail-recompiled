@@ -30,14 +30,15 @@ the order. A box counts for both discs unless it says otherwise.
 - [ ] What our renderer draws compared with `--software`
 - [x] The controller is found, title screen and main menu follow it. So far with buttons pressed by a
       script, not by hand
-- [x] Sound and music, measured in recordings of the logos and the title: no gaps, nothing too loud
+- [x] Sound and music, measured in recordings from the logos to Dragon Village: nothing too loud, no gaps
+      but one while a film ends
 - [ ] The same by ear
 - [ ] Music that goes on for longer than a few minutes
 
 ## 3. Playable from start to end
 
 - [x] A new game: its place is saved, the level loads, the first scene plays
-- [ ] Dragon Village, with Spyro in the player's hands
+- [x] Dragon Village, with Spyro in the player's hands. So far steered by a script, not by hand
 - [ ] Full speed, at 50 Hz on the European disc and 60 Hz on the US one
 - [ ] Saving and loading
 - [ ] All six languages of the European disc. The game takes the language from the console

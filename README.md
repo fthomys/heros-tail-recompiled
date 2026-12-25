@@ -36,8 +36,8 @@
 > affiliated with or endorsed by Activision, Eurocom or Microsoft
 > ([more](LEGAL.md#not-the-original-game-not-affiliated)).
 
-The game cannot be played yet. On Windows both discs get to the title screen and the main menu;
-the program also builds on Linux.
+Not ready for playing yet. On Windows both discs begin a new game and get to Dragon Village, the first
+level, where Spyro can be steered. What comes after that has not been tried. The program also builds on Linux.
 
 ## Features
 
