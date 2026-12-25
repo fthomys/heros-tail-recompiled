@@ -1,0 +1,22 @@
+Never show a swizzled surface, not after its clear either
+
+A flip presents the largest surface drawn since the last one, and swizzled ones
+are left out, as they are textures. D3D clears a swizzled texture as a linear
+surface, though, so its clear still counted. A game that draws its shadows into
+one of 1024x1024 has a larger surface than its picture of 640x480: from the first
+frame with a shadow on, the shadow map was shown and the screen stayed black. The
+size in the format, which only a swizzled surface has, gives it away.
+
+--- a/src/kernel/nv2a_pb_exec.c
++++ b/src/kernel/nv2a_pb_exec.c
+@@ -623,6 +623,10 @@
+ 
+ static void note_drawn(void)
+ {
++    /* The CRTC reads rows of pixels, so a flip never shows a swizzled surface.
++     * D3D clears one as linear, but only a swizzled one's format has a size. */
++    if (s_gpu.format >> 16)
++        return;
+     if (!s_gpu.drawn_stale && s_gpu.drawn_offset
+         && s_gpu.clip_w * s_gpu.clip_h < s_gpu.drawn_w * s_gpu.drawn_h)
+         return;
