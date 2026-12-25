@@ -257,6 +257,16 @@ static void handle(const SDL_Event *event)
     }
 }
 
+/* HT_WINDOW_AT=2560,0 for several games side by side. */
+static void place_window(void)
+{
+    const char *at = getenv("HT_WINDOW_AT");
+    int x, y;
+
+    if (at && SDL_sscanf(at, "%d,%d", &x, &y) == 2)
+        SDL_SetWindowPosition(window, x, y);
+}
+
 int window_run(int (*game)(void), int visible)
 {
     int width, height;
@@ -276,6 +286,7 @@ int window_run(int (*game)(void), int visible)
             fprintf(stderr, "[WINDOW] %s\n", SDL_GetError());
             return 1;
         }
+        place_window();
     }
     use_settings();
     gpu_on_frame(frame_ready);

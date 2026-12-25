@@ -28,23 +28,22 @@ the order. A box counts for both discs unless it says otherwise.
 - [x] The logo films play
 - [x] The title screen: the world in 3D, shadows, glow, text
 - [ ] What our renderer draws compared with `--software`
-- [x] The controller is found, title screen and main menu follow it. So far with buttons pressed by a
-      script, not by hand
+- [x] The controller is found and steers the title screen, the menus and the game
 - [x] Sound and music, measured in recordings from the logos to Dragon Village: nothing too loud, no gaps
       but one while a film ends
-- [ ] The same by ear
+- [x] The same by ear, on the European disc
 - [ ] Music that goes on for longer than a few minutes
 
 ## 3. Playable from start to end
 
 - [x] A new game: its place is saved, the level loads, the first scene plays
-- [x] Dragon Village, with Spyro in the player's hands. So far steered by a script, not by hand
+- [x] Dragon Village, with Spyro in the player's hands
 - [ ] Full speed, at 50 Hz on the European disc and 60 Hz on the US one
 - [ ] Saving and loading
 - [ ] All six languages of the European disc. The game takes the language from the console
       ([discs.md](game-notes/discs.md#language))
 - [ ] The keyboard and mouse without a controller
-- [ ] Every level loads and runs (`tools/levels.py`, not written yet)
+- [ ] Every level loads and runs (`tools/levels.py`)
 - [ ] Even frames, measured in a level
 - [ ] The whole game played through
 

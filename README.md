@@ -44,8 +44,8 @@ level, where Spyro can be steered. What comes after that has not been tried. The
 - Both discs are recognised, unpacked and translated to C, every code section included.
 - The graphics card draws the game through Vulkan, Direct3D 12 or Metal.
 - The films play with the game's own decoder.
-- Controllers of the Xbox, the PlayStation and the Switch are passed on to the game. Not tried
-  by hand yet.
+- Controllers of the Xbox, the PlayStation and the Switch are passed on to the game. One has been
+  played with so far.
 
 What comes next, and what is planned after that, is on the [roadmap](docs/roadmap.md).
 
