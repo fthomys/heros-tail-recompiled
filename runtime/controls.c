@@ -7,7 +7,6 @@
 
 #include <SDL3/SDL.h>
 
-#include "button_pictures.h"
 #include "imports.h"
 #include "keys.h"
 #include "library_host.h"
@@ -248,30 +247,34 @@ static uint32_t breath_beside(const ControlAddresses *game, int step)
 
 typedef struct { KeyAct act; uint32_t bits; } Meaning;
 
-/* What an act is for the game's own functions. Its hints in the levels say the same. */
+/* What an act is for the game's own functions. Its hints in the levels say the same, and show the first act here for a
+ * button. */
 static const Meaning on_foot[] = {
     { KEY_JUMP, A }, { KEY_ATTACK, X }, { KEY_AIM, L }, { KEY_CHARGE, B }, { KEY_SPECIAL, R }, { KEY_USE, Y },
     { KEY_BRAKE, 0 }
 }, in_the_ball[] = {
-    { KEY_JUMP, A }, { KEY_ATTACK, B }, { KEY_AIM, X }, { KEY_CHARGE, B }, { KEY_SPECIAL, B }, { KEY_USE, Y },
-    { KEY_BRAKE, X }
+    { KEY_JUMP, A }, { KEY_CHARGE, B | R }, { KEY_BRAKE, X | L }, { KEY_USE, Y }, { KEY_ATTACK, B }, { KEY_AIM, X },
+    { KEY_SPECIAL, B }
 }, flying_byrd[] = {
-    { KEY_JUMP, A }, { KEY_ATTACK, R }, { KEY_AIM, L }, { KEY_CHARGE, X }, { KEY_SPECIAL, L }, { KEY_USE, Y },
+    { KEY_JUMP, A }, { KEY_ATTACK, R }, { KEY_AIM, L }, { KEY_CHARGE, X }, { KEY_USE, Y }, { KEY_SPECIAL, L },
     { KEY_BRAKE, 0 }
 }, flying_sparx[] = {
-    { KEY_JUMP, A }, { KEY_ATTACK, A }, { KEY_AIM, X }, { KEY_CHARGE, R }, { KEY_SPECIAL, Y }, { KEY_USE, Y },
-    { KEY_BRAKE, L }
+    { KEY_ATTACK, A }, { KEY_AIM, X }, { KEY_CHARGE, R }, { KEY_SPECIAL, Y }, { KEY_BRAKE, L }, { KEY_JUMP, A },
+    { KEY_USE, Y }
+}, everywhere[] = {
+    { KEY_BREATH_FIRE, LEFT }, { KEY_BREATH_ELECTRIC, UP }, { KEY_BREATH_WATER, RIGHT }, { KEY_BREATH_ICE, DOWN },
+    { KEY_CAMERA_BEHIND, STICK_CLICK }, { KEY_COUNTS, BLACK }, { KEY_ATLAS, BACK }
 };
+
+static const Meaning *meaning_now(void)
+{
+    return figure_is("XSEItemHandler_BallGadget") ? in_the_ball : figure_is("XSEItemHandler_SgtBird") ? flying_byrd
+         : figure_is("XSEItemHandler_Player_Sparx") ? flying_sparx : on_foot;
+}
 
 static uint32_t playing_bits(const ControlAddresses *game, uint32_t *pressed)
 {
-    static const Meaning everywhere[] = {
-        { KEY_BREATH_FIRE, LEFT }, { KEY_BREATH_ELECTRIC, UP }, { KEY_BREATH_WATER, RIGHT }, { KEY_BREATH_ICE, DOWN },
-        { KEY_CAMERA_BEHIND, STICK_CLICK }, { KEY_COUNTS, BLACK }, { KEY_ATLAS, BACK }
-    };
-    const Meaning *meaning = figure_is("XSEItemHandler_BallGadget") ? in_the_ball
-                           : figure_is("XSEItemHandler_SgtBird") ? flying_byrd
-                           : figure_is("XSEItemHandler_Player_Sparx") ? flying_sparx : on_foot;
+    const Meaning *meaning = meaning_now();
     uint32_t bits = keys[SDL_SCANCODE_ESCAPE] ? START : 0;
 
     for (size_t i = 0; i < SDL_arraysize(on_foot) + SDL_arraysize(everywhere); i++) {
@@ -287,16 +290,49 @@ static uint32_t playing_bits(const ControlAddresses *game, uint32_t *pressed)
     return bits;
 }
 
+static const struct { int code; uint32_t bits; } menu[] = {
+    { SDL_SCANCODE_UP, UP }, { SDL_SCANCODE_DOWN, DOWN }, { SDL_SCANCODE_LEFT, LEFT }, { SDL_SCANCODE_RIGHT, RIGHT },
+    { SDL_SCANCODE_W, UP }, { SDL_SCANCODE_S, DOWN }, { SDL_SCANCODE_A, LEFT }, { SDL_SCANCODE_D, RIGHT },
+    { SDL_SCANCODE_RETURN, A }, { SDL_SCANCODE_KP_ENTER, A }, { SDL_SCANCODE_SPACE, A }, { MOUSE_LEFT, A },
+    { SDL_SCANCODE_ESCAPE, B }, { SDL_SCANCODE_BACKSPACE, B }, { MOUSE_RIGHT, B },
+    { SDL_SCANCODE_E, Y }, { SDL_SCANCODE_F, X }, { SDL_SCANCODE_M, BACK }, { SDL_SCANCODE_TAB, BLACK },
+    { SDL_SCANCODE_PAGEUP, L }, { SDL_SCANCODE_PAGEDOWN, R }
+};
+
+bool controls_by_keys(void)
+{
+    return SDL_GetAtomicInt(&by_keys);
+}
+
+int controls_key_for(char letter)
+{
+    static const struct { char letter; uint32_t bit; } buttons[] = {
+        { 'A', A }, { 'B', B }, { 'E', B }, { 'X', X }, { 'Y', Y }, { 'L', L }, { 'R', R }, { 'K', BLACK }, { 'S', BACK }
+    };
+    const Meaning *meaning = figure ? meaning_now() : on_foot;
+    uint32_t bit = 0;
+
+    for (size_t i = 0; i < SDL_arraysize(buttons); i++)
+        if (buttons[i].letter == letter)
+            bit = buttons[i].bit;
+    if (!SDL_GetAtomicInt(&playing_now)) {
+        for (size_t i = 0; i < SDL_arraysize(menu); i++)
+            if (menu[i].bits & bit)
+                return menu[i].code;
+        return 0;
+    }
+    for (size_t i = 0; i < SDL_arraysize(on_foot) + SDL_arraysize(everywhere); i++) {
+        const Meaning *m = i < SDL_arraysize(on_foot) ? &meaning[i] : &everywhere[i - SDL_arraysize(on_foot)];
+        const int id = SETTING_KEYS + 2 * (int)m->act;
+
+        if (m->bits & bit)
+            return setting((SettingId)id) ? setting((SettingId)id) : setting((SettingId)(id + 1));
+    }
+    return 0;
+}
+
 static uint32_t menu_bits(uint32_t *pressed)
 {
-    static const struct { int code; uint32_t bits; } menu[] = {
-        { SDL_SCANCODE_UP, UP }, { SDL_SCANCODE_DOWN, DOWN }, { SDL_SCANCODE_LEFT, LEFT }, { SDL_SCANCODE_RIGHT, RIGHT },
-        { SDL_SCANCODE_W, UP }, { SDL_SCANCODE_S, DOWN }, { SDL_SCANCODE_A, LEFT }, { SDL_SCANCODE_D, RIGHT },
-        { SDL_SCANCODE_RETURN, A }, { SDL_SCANCODE_KP_ENTER, A }, { SDL_SCANCODE_SPACE, A }, { MOUSE_LEFT, A },
-        { SDL_SCANCODE_ESCAPE, B }, { SDL_SCANCODE_BACKSPACE, B }, { MOUSE_RIGHT, B },
-        { SDL_SCANCODE_E, Y }, { SDL_SCANCODE_F, X }, { SDL_SCANCODE_M, BACK },
-        { SDL_SCANCODE_PAGEUP, L }, { SDL_SCANCODE_PAGEDOWN, R }
-    };
     uint32_t bits = 0;
 
     for (size_t i = 0; i < SDL_arraysize(menu); i++) {
@@ -344,7 +380,6 @@ void controls_read(const ControlAddresses *game)
     controller = MEM32(words + PAD_HELD);
 
     frame_number++;
-    button_pictures_choose(game->button_pictures);
     run_test();
     for (int code = 1; code < KEY_CODES; code++) {
         const int count = SDL_SetAtomicInt(&presses[code], 0);
@@ -374,6 +409,7 @@ void controls_read(const ControlAddresses *game)
         turn_x += speed * ((float)act(KEY_CAMERA_RIGHT) - (float)act(KEY_CAMERA_LEFT));
         turn_y += speed * ((float)act(KEY_CAMERA_DOWN) - (float)act(KEY_CAMERA_UP));
     }
+    button_pictures_choose(&game->pictures);
     bits |= controller;
     MEM32(words + PAD_HELD) = bits;
     MEM32(words + PAD_BEFORE) = before;

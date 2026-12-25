@@ -103,8 +103,8 @@ decided.
 - [x] Button pictures that match the controller in use: those of the PlayStation 2 and the GameCube are on
       the disc ([archives.md](game-notes/archives.md#button-pictures)). Not seen yet with such a controller,
       only with `--button-pictures`
-- [ ] Keys and mouse buttons in the hints for the keyboard, on the disc's blank plate and in the game's font. LB
-      and RB for today's Xbox controllers, in place of black and white
+- [x] Keys and mouse buttons in the hints for the keyboard, made of the disc's stone and in the game's font
+- [ ] LB and RB in the hints for today's Xbox controllers, in place of black and white
 - [ ] The developers' menu for cheats and debugging
       ([program.md](game-notes/program.md#traces-of-the-developers))
 - [ ] Saved games as on a PC: one file per place with level, playing time and date in its name, backups,

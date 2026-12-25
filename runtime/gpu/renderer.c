@@ -906,6 +906,16 @@ void gpu_set_picture(const GpuPicture *wanted)
     SDL_UnlockMutex(picture.lock);
 }
 
+int gpu_picture_scale(void)
+{
+    int scale;
+
+    SDL_LockMutex(picture.lock);
+    scale = picture.wanted.scale;
+    SDL_UnlockMutex(picture.lock);
+    return SDL_max(scale, 1);
+}
+
 static void change_picture(void)
 {
     GpuPicture wanted;

@@ -51,6 +51,7 @@ set(RUNTIME_SOURCES
     runtime/files.c
     runtime/gamepads.c
     runtime/guest_threads.c
+    runtime/key_art.c
     runtime/imports.c
     runtime/library_host.c
     runtime/manual.c

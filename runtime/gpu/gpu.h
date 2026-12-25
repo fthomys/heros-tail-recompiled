@@ -25,6 +25,8 @@ typedef struct {
 } GpuPicture;
 
 void gpu_set_picture(const GpuPicture *picture);
+/* The scale that was asked for last. On any thread. */
+int gpu_picture_scale(void);
 
 /* Writes the next finished frame to a BMP file. */
 void gpu_screenshot(const char *path);

@@ -9,6 +9,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
+#include "button_pictures.h"
+
 union SDL_Event;
 struct SDL_Window;
 
@@ -17,7 +19,7 @@ typedef struct {
     uint32_t follow, follow_ball;   /* the functions that ask how far to turn the cameras behind a figure */
     uint32_t port;              /* which controller plays */
     uint32_t breath, breaths;   /* which breath Spyro has, and which he may have */
-    uint32_t button_pictures;   /* the table of the letters in texts */
+    ButtonPictureAddresses pictures;
 } ControlAddresses;
 
 /* In place of read_pads, follow and follow_ball. */
@@ -31,6 +33,11 @@ void controls_eyes(void);
 void controls_figure(void);
 /* On entry of the frame of the title, which waits for START. */
 void controls_title(void);
+
+/* Whether the keyboard or the mouse was used last. */
+bool controls_by_keys(void);
+/* The key that does now what a button does, by its letter in the game's texts. 0 when there is none. */
+int controls_key_for(char letter);
 
 /* The window's thread. */
 void controls_event(const union SDL_Event *event);

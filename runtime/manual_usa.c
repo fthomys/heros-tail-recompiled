@@ -19,7 +19,7 @@ static void new_game(void)
 
 static const ControlAddresses controls = {
     .read_pads = 0x001D2200, .follow = 0x00143BE0, .follow_ball = 0x001397B0, .port = 0x0044CC90,
-    .breath = 0x0043CD10, .breaths = 0x0043CD38, .button_pictures = 0x00347F10
+    .breath = 0x0043CD10, .breaths = 0x0043CD38, .pictures = { .table = 0x00347F10, .archives = 0x0034ECA4 }
 };
 
 static void read_pads(void)

@@ -36,8 +36,21 @@ version.
 | GameCube | 0x06000075 A, 76 B, 77 L, 78 R, 79 X, 7A Y, 7B Z |
 | none | 0x06000080, a plate of stone like that of L1 with nothing on it |
 
+A loaded archive is found through the list at `[0x0034FC2C]`, pairs of a hash and an object, their number before it. The
+object's word at +0x14 is where the file lies, as it is on the disc.
+
+## Fonts
+
+The table at 0xB8 has rows of 16 bytes, whose third word is where a font lies in the file. `panel.edb` has the font of all
+texts (0x07000001, picture 0x8600008E) and one of digits (0x07000002). From +4 on there is a word for each 256
+characters of UTF-16, then one for each character; each says how far it is from itself to what it means, 0 for
+nothing. A character has its place in the picture as four floats from 0 to 1, then width, height and the space after it
+as 16 bits each.
+
+## Buttons in texts
+
 The texts only name a button by a letter. The table at 0x00348E78 turns it into a picture, ten rows of 20 bytes: letter,
-picture, archive, width, height.
+picture, archive, width, height. Only the middle of the picture is shown, as much as that.
 
 | Letter | Picture |
 |---|---|

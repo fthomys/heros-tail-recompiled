@@ -26,7 +26,7 @@ static void language_chosen(void)
 
 static const ControlAddresses controls = {
     .read_pads = 0x001D2FA0, .follow = 0x001444E0, .follow_ball = 0x0013A0F0, .port = 0x0044DC60,
-    .breath = 0x0043DCE0, .breaths = 0x0043DD08, .button_pictures = 0x00348E78
+    .breath = 0x0043DCE0, .breaths = 0x0043DD08, .pictures = { .table = 0x00348E78, .archives = 0x0034FC2C }
 };
 
 static void read_pads(void)

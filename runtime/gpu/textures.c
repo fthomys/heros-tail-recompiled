@@ -4,6 +4,10 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <SDL3/SDL_atomic.h>
+#include <SDL3/SDL_mutex.h>
+#include <SDL3/SDL_stdinc.h>
+
 #include "commands.h"
 #include "guest.h"
 #include "hash.h"
@@ -67,7 +71,19 @@ typedef struct {
 
 enum { ENTRIES = 2048, KEEP_FRAMES = 600, LEVELS = 12 };
 
+/* What textures_show() was given. */
+typedef struct {
+    uint32_t address, side;
+    uint32_t *pixels;           /* not on the card yet */
+    SDL_GPUTexture *picture;
+} Shown;
+
+enum { SHOWN = 32 };
+
 static SDL_GPUDevice *device;
+static Shown shown[SHOWN];
+static SDL_Mutex *shown_lock;
+static SDL_AtomicInt shown_count;
 static Entry entries[ENTRIES];
 static uint32_t frame = 1;
 static uint32_t anisotropy = 1;
@@ -88,6 +104,7 @@ void textures_start(SDL_GPUDevice *gpu)
                                              SDL_GPU_TEXTUREFORMAT_BC3_RGBA_UNORM };
 
     device = gpu;
+    shown_lock = SDL_CreateMutex();
     blocks_on_card = !getenv("HT_GPU_NO_BLOCKS");
     for (size_t i = 0; i < SDL_arraysize(formats); i++)
         blocks_on_card &= SDL_GPUTextureSupportsFormat(gpu, formats[i], SDL_GPU_TEXTURETYPE_2D, SDL_GPU_TEXTUREUSAGE_SAMPLER);
@@ -478,6 +495,71 @@ static int usable(const Texture *texture)
            && (!texture_is_linear(texture->format) || texture->pitch);
 }
 
+void textures_show(uint32_t address, uint32_t side, const uint32_t *pixels)
+{
+    const size_t size = sizeof *pixels * side * side;
+    Shown *place = NULL;
+
+    SDL_LockMutex(shown_lock);
+    /* The picture on the card is let go on the renderer's thread. */
+    for (int i = 0; i < SHOWN; i++)
+        if (shown[i].address && (!address || shown[i].address == address)) {
+            SDL_free(shown[i].pixels);
+            shown[i].pixels = NULL;
+            shown[i].address = 0;
+        }
+    for (int i = 0; pixels && !place && i < SHOWN; i++)
+        if (!shown[i].address && !shown[i].picture)
+            place = &shown[i];
+    if (place && (place->pixels = SDL_malloc(size))) {
+        memcpy(place->pixels, pixels, size);
+        place->address = address;
+        place->side = side;
+    }
+    SDL_SetAtomicInt(&shown_count, 1);
+    SDL_UnlockMutex(shown_lock);
+}
+
+/* Ours for this address, or NULL. */
+static SDL_GPUTexture *shown_picture(uint32_t address)
+{
+    SDL_GPUTexture *found = NULL;
+
+    if (!SDL_GetAtomicInt(&shown_count))
+        return NULL;
+    SDL_LockMutex(shown_lock);
+    for (int i = 0; i < SHOWN; i++) {
+        Shown *one = &shown[i];
+
+        if (one->picture && !one->address) {
+            /* It may be in commands that are still being recorded. */
+            commands_flush();
+            SDL_ReleaseGPUTexture(device, one->picture);
+            one->picture = NULL;
+        }
+        if (!one->address || one->address != address)
+            continue;
+        if (one->pixels) {
+            const Texture texture = { .format = TEXTURE_FORMAT_A8R8G8B8, .width = one->side, .height = one->side, .levels = 1 };
+            const uint32_t size = 4 * one->side * one->side;
+
+            one->picture = create_picture(&texture);
+            if (one->picture) {
+                const SDL_GPUTextureRegion region = { .texture = one->picture, .w = one->side, .h = one->side, .d = 1 };
+                void *room = commands_upload(&region, size, one->side);
+
+                if (room)
+                    memcpy(room, one->pixels, size);
+            }
+            SDL_free(one->pixels);
+            one->pixels = NULL;
+        }
+        found = one->picture;
+    }
+    SDL_UnlockMutex(shown_lock);
+    return found;
+}
+
 SDL_GPUTexture *texture_picture(const Texture *wanted)
 {
     Texture texture = *wanted;
@@ -486,7 +568,10 @@ SDL_GPUTexture *texture_picture(const Texture *wanted)
     uint32_t bytes, largest;
     uint64_t hash;
     Entry *entry;
+    SDL_GPUTexture *ours = shown_picture(texture.address);
 
+    if (ours)
+        return ours;
     if (!usable(&texture))
         return NULL;
     largest = texture.width > texture.height ? texture.width : texture.height;
