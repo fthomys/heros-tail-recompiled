@@ -5,7 +5,8 @@
 /* Vertex programs, four dwords an instruction. The fields are described in the
  * toolkit's interpreter (nv2a_vsh_interp.c), whose results this repeats. */
 
-enum { SOURCE_TEMP = 1, SOURCE_INPUT = 2 };
+enum { SOURCE_TEMP = 1, SOURCE_INPUT = 2, SOURCE_CONSTANT = 3 };
+enum { VIEWPORT_OFFSET = 96 - 37 };
 enum { OUTPUT_POSITION = 0, OUTPUT_POINT_SIZE = 6, OUTPUTS = 13 };
 enum { VECTOR_ARL = 13 };
 
@@ -34,6 +35,20 @@ uint32_t vertex_program_inputs(const uint32_t (*program)[4], uint32_t start)
             inputs |= 1u << field(ins, 1, 9, 4);
     }
     return inputs;
+}
+
+/* Whether Direct3D's own transform to the screen is in it, which moves everything by 17/32 of a pixel. */
+static int is_moved(const uint32_t (*program)[4], uint32_t start, uint32_t count)
+{
+    for (uint32_t i = 0; i < count; i++) {
+        const uint32_t *ins = program[start + i];
+
+        if (field(ins, 1, 13, 8) == VIEWPORT_OFFSET
+            && (field(ins, 2, 26, 2) == SOURCE_CONSTANT || field(ins, 2, 11, 2) == SOURCE_CONSTANT
+                || field(ins, 3, 28, 2) == SOURCE_CONSTANT))
+            return 1;
+    }
+    return 0;
 }
 
 static const char *const helpers =
@@ -250,13 +265,15 @@ void vertex_shader_write(Text *out, const uint32_t (*program)[4], uint32_t start
      * which are undone here. w is 0 or infinite in what was never projected. */
     /* The chip cuts positions to 1/16 of a pixel. D3D counts on it and moves everything by 17/32: uncut, that is
      * behind the middle of the first pixel, and a picture as large as the screen leaves a row and a column free.
-     * Drawn larger, the first of the smaller pixels has its middle elsewhere. */
+     * Drawn larger, the first of the smaller pixels has its middle elsewhere. Flat things get 17/32 from the
+     * game or not at all: then their edges are between two pixels and stay there. */
     /* Depth is kept upside down, 1 being nearest, in floats, which are finest near 0. For a W buffer it is 1 / w:
      * the card draws that evenly across a triangle, as it cannot draw w, and it puts the same things in front. */
     text_add(out, "    vec4 p = r[12];\n"
                   "    if ((p.w == 0.0 || isinf(p.w)) && floatBitsToInt(p.w) >= 0)\n"
                   "        p.w = 1.0;\n"
-                  "    p.xy = floor(p.xy * 16.0) / 16.0 + 0.5 / point.y - 0.5;\n"
+                  "    vec2 moved = %s;\n"
+                  "    p.xy = floor(p.xy * 16.0) / 16.0 + moved * (0.5 / point.y - 0.5);\n"
                   "    gl_Position = vec4((p.x * screen.x - 1.0) * p.w,\n"
                   "                       (1.0 - p.y * screen.y) * p.w,\n"
                   "                       point.z == 0.0 ? (1.0 - (p.z + point.w) * screen.z) * p.w\n"
@@ -267,5 +284,7 @@ void vertex_shader_write(Text *out, const uint32_t (*program)[4], uint32_t start
                   "    fog_amount = fog_factor(o[5].x);\n"
                   "    coord0 = o[9];\n    coord1 = o[10];\n"
                   "    coord2 = o[11];\n    coord3 = o[12];\n"
-                  "}\n", sizes_points ? "o[6].x" : "point.x");
+                  "}\n", is_moved(program, start, count) ? "vec2(1.0)"
+                         : "vec2(lessThan(abs(fract(p.xy) - 17.0 / 32.0), vec2(0.001)))",
+             sizes_points ? "o[6].x" : "point.x");
 }

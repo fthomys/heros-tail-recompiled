@@ -35,6 +35,12 @@ The chip cuts positions to 1/16 of a pixel, and Direct3D counts on that: it move
 is the middle of a pixel only once it is cut. `vertex_shader.c` cuts the same way, or a picture as large as the
 screen would leave the first row and column free.
 
+With `--render-scale` the middle of the first pixel is elsewhere, and what was moved goes with it. That is every
+program with Direct3D's transform to the screen (constant -37) and every position the game moved by 17/32 itself.
+The rectangles of the glow are not moved. Their edges lie between two pixels and stay there: otherwise the draw that
+replaces the last picture would miss the last row, and the draws that add to it would make it brighter with every
+frame.
+
 ## Depth
 
 The depth buffer holds floats and is upside down: 1 is nearest, 0 farthest, and `less` becomes `greater`. For a W
