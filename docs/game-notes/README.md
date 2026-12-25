@@ -6,6 +6,7 @@ as one.
 
 | Page | What |
 |---|---|
+| [controls.md](controls.md) | buttons, what each figure does with them, the cameras |
 | [discs.md](discs.md) | the two discs, how they differ, their files |
 | [program.md](program.md) | what the program is made of, its sections, traces of the developers |
 | [archives.md](archives.md) | the files in the archives, pictures, the buttons of all three consoles |

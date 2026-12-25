@@ -5,6 +5,7 @@
 
 #include <SDL3/SDL.h>
 
+#include "controls.h"
 #include "gpu/gpu.h"
 #include "gpu/timing.h"
 #include "recomp_exit_hook.h"
@@ -235,6 +236,7 @@ static void close_game(void)
 
 static void handle(const SDL_Event *event)
 {
+    controls_event(event);
     switch (event->type) {
     case SDL_EVENT_QUIT:
     case SDL_EVENT_WINDOW_CLOSE_REQUESTED:
@@ -308,6 +310,8 @@ int window_run(int (*game)(void), int visible)
                 handle(&event);
         }
         use_settings();
+        if (window)
+            controls_window(window);
         show_rate();
     }
     SDL_WaitThread(thread, &status);

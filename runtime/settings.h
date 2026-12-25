@@ -1,6 +1,8 @@
 #ifndef HEROS_TAIL_SETTINGS_H
 #define HEROS_TAIL_SETTINGS_H
 
+#include "keys.h"
+
 /* What the player can change, kept in settings.ini in the user folder. Each can
  * be read and changed at any time on any thread. */
 
@@ -14,7 +16,12 @@ typedef enum {
     SETTING_VSYNC,              /* 1 a picture waits for the screen, 0 it is shown at once and may tear */
     SETTING_SOUND_MODE,         /* SoundMode */
     SETTING_LANGUAGE,           /* Language */
-    SETTINGS
+    SETTING_MOUSE_CAMERA,       /* the mouse turns the camera */
+    SETTING_MOUSE_SPEED,        /* percent */
+    SETTING_MOUSE_INVERT,       /* mouse forwards looks down */
+    SETTING_CAMERA_RETURN,      /* seconds without the mouse until the game turns the camera again, 0: never */
+    SETTING_KEYS,               /* two for each KeyAct */
+    SETTINGS = SETTING_KEYS + 2 * KEYS
 } SettingId;
 
 /* -1 when there is none with this name. */

@@ -44,6 +44,8 @@ and runs, but each was only tried for a moment. The program also builds on Linux
 - Both discs are recognised, unpacked and translated to C, every code section included.
 - The graphics card draws the game through Vulkan, Direct3D 12 or Metal.
 - The films play with the game's own decoder.
+- A keyboard and a mouse play every figure: the mouse turns the camera and aims
+  ([keys](docs/development/running.md#keys)).
 - Controllers of the Xbox, the PlayStation and the Switch are passed on to the game. One has been
   played with so far.
 

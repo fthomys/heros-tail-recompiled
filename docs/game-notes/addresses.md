@@ -57,6 +57,26 @@ Functions and variables of the program, for both versions.
 | 0x002605D0 | 0x0025F760 | sets up the two pools the game takes its memory from |
 | 0x001D8E50 | 0x001D8090 | sets up one pool and fills it with the byte 0x51 |
 
+## Controls
+
+[controls.md](controls.md)
+
+| Europe | USA | What |
+|---|---|---|
+| 0x001D2FA0 | 0x001D2200 | reads all controllers |
+| 0x00470F68 | 0x0046FF98 | points to what they said |
+| 0x0044DC60 | 0x0044CC90 | which one plays |
+| 0x000C5240 | 0x000C4A20 | takes a figure's direction from the left stick |
+| 0x000C51C0 | 0x000C49A0 | whether an action is held |
+| 0x000C81D0 | 0x000C79B0 | whether it was just pressed |
+| 0x001444E0 | 0x00143BE0 | how far to turn the follow camera |
+| 0x0013A0F0 | 0x001397B0 | the same for the camera behind the ball |
+| 0x0013EDA0 | 0x0013E3E0 | a frame of the camera in a figure's eyes |
+| 0x0007E1D0 | 0x0007DAF0 | brings a value closer to another one |
+| 0x00033550 | 0x00033190 | a frame of the title, which waits for START |
+| 0x0043DCE0 | 0x0043CD10 | Spyro's breath |
+| 0x0043DD08 | 0x0043CD38 | what he has learned |
+
 ## Buttons in texts
 
 | Europe | USA | What |

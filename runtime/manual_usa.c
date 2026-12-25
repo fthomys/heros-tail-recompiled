@@ -1,3 +1,4 @@
+#include "controls.h"
 #include "d3d.h"
 #include "disc.h"
 #include "disc_constants.h"
@@ -16,9 +17,36 @@ static void new_game(void)
     start_map_choose(&list);
 }
 
+static const ControlAddresses controls = {
+    .read_pads = 0x001D2200, .follow = 0x00143BE0, .follow_ball = 0x001397B0, .port = 0x0044CC90,
+    .breath = 0x0043CD10, .breaths = 0x0043CD38
+};
+
+static void read_pads(void)
+{
+    controls_read(&controls);
+}
+
+static void follow(void)
+{
+    controls_follow(controls.follow);
+}
+
+static void follow_ball(void)
+{
+    controls_follow(controls.follow_ball);
+}
+
 static const DiscHook hooks[] = {
     HOOK_ENTER(0x00283020, device_made),
     HOOK_ENTER(0x00021D00, new_game),
+    HOOK_REPLACE(0x001D2200, read_pads),
+    HOOK_REPLACE(0x00143BE0, follow),
+    HOOK_REPLACE(0x001397B0, follow_ball),
+    HOOK_ENTER(0x0013E3E0, controls_eyes),
+    HOOK_ENTER(0x000C4A20, controls_figure),
+    HOOK_ENTER(0x0007DAF0, controls_ease),
+    HOOK_ENTER(0x00033190, controls_title),
 };
 
 const Disc disc_usa = {

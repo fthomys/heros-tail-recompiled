@@ -42,7 +42,10 @@ the order. A box counts for both discs unless it says otherwise.
 - [x] Saving, saving by itself and loading, on the US disc
 - [x] All six languages of the European disc, menus and subtitles. The first start is in the computer's,
       the choice in the game's options is kept ([discs.md](game-notes/discs.md#language))
-- [ ] The keyboard and mouse without a controller
+- [x] The keyboard and the mouse, without imitating a controller: every figure's own acts, the camera, aiming
+      through a figure's eyes, the menus. Keys of one's own choice are in `settings.ini` so far
+- [ ] The mouse aims at the guns and cannons and moves Sparx's cross, and points in menus
+- [ ] Keyboard and mouse played by hand: the feel of the mouse, its capture and return
 - [x] Every level, boss and minigame loads and runs, each for 20 seconds steered by a script
       (`tools/levels.py`)
 - [x] Even frames: none left out in 23 and 33 seconds of the Dragon Swamp, with a window
@@ -80,7 +83,21 @@ decided.
 - [ ] Widescreen without stretching, the interface in place. The game has a wide mode of its own,
       which it takes from the console's setting ([discs.md](game-notes/discs.md#tv-standard-and-picture))
 - [ ] 60 Hz on the European disc, which the game offers itself, and frame rates above that
-- [ ] Keyboard, mouse camera and keys of one's own choice
+- [ ] Our settings in the game's own options, behind a line "More Options" (working title), drawn by the game so
+      that it looks like the original team's work:
+  - [ ] how the game builds its options written down in the [game notes](game-notes/README.md)
+  - [ ] a list of categories, each with a page of its own: Display, Graphics, Performance, Audio, Controls,
+        Buttons and keys, System
+  - [ ] the game's own pages, fonts, cursor, movements, sounds and button pictures, loaded from the player's copy
+        while it runs
+  - [ ] on and off, choices, sliders, headings, greyed-out lines, long lists that scroll, back to the defaults,
+        changing buttons and keys
+  - [ ] with a controller, the keyboard and the mouse: left click chooses, right click goes back, and the hints
+        show what is in use
+  - [ ] a change counts at once where possible and is kept; what needs a new start says so on the screen
+  - [ ] nothing of ours gets into the game's saved games, a button pressed to be assigned does nothing else, and
+        the game's font has every character in all six languages
+  - [ ] every page tried from the title and from the pause, with a copy of the saves
 - [ ] A quick start, straight to the title screen
 - [ ] Texture packs, and a remaster from the player's own disc
 - [ ] Button pictures that match the controller in use, keys for the keyboard. The disc has those of the

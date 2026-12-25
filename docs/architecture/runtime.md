@@ -23,6 +23,7 @@ The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
 
 | File | Does |
 |---|---|
+| `controls.c`, `keys.h` | [keyboard and mouse](#keyboard-and-mouse) |
 | `console.c` | the console's language, its TV standard and picture setting, which have to [fit together](../game-notes/discs.md#tv-standard-and-picture), and its sound setting, which follows the sound mode |
 | `imports.c` | the kernel functions we answer instead of the toolkit, by their number in the XBE |
 | `guest_threads.c` | ids of the game's threads |
@@ -64,6 +65,24 @@ toolkit answers at register level:
 All of them are described in
 [the toolkit's list](../../xboxrecomp/docs/runtime/environment-variables.md).
 
+## Keyboard and mouse
+
+No controller is imitated. A key stands for something a figure can do, such as attack or aim, and `controls.c` knows what
+that is called for the one that is played ([controls.md](../game-notes/controls.md#what-the-buttons-do)): the left
+mouse button is Spyro's breath, Hunter's bow and Sgt. Byrd's missiles.
+
+| What | How |
+|---|---|
+| acts, walking | go into the game's own words after it has read the controllers, together with what a controller says |
+| the camera behind the figure | the mouse adds its way to the turn of the frame and changes the pitch the camera wants; the game goes on looking after walls. After `camera-return` seconds without the mouse only the game decides |
+| through a figure's eyes | the mouse changes both angles |
+| breath | the wheel goes to the next one that was learned |
+| the pointer | belongs to the game while a figure can be moved, and is free otherwise |
+| menus | arrows or W, A, S, D, Enter or a click to choose, Escape or the right button to go back |
+
+The window's thread notes what is down and counts presses, so that one shorter than a frame is not lost; the game's
+thread takes both when it reads the controllers.
+
 ## Threads
 
 The program's main thread belongs to the window, as macOS demands. The
@@ -80,4 +99,6 @@ disc with their addresses, one a line, which `recomp arrange` reads too:
 |---|---|---|
 | `new_game` | before the game lays out a new game | `HT_START_MAP` puts another map in as the first one, to look at a level without playing up to it |
 | `language_chosen` | before the game changes its language, on the European disc | the choice in its menu goes into `settings.ini`, or the next start would be in the console's language again |
+| `read_pads`, `follow`, `follow_ball` | in place of the game's, which run inside | the keys and the mouse |
+| `controls_figure`, `controls_eyes`, `controls_ease`, `controls_title` | before the game's | who is played, the camera in his eyes, how fast the camera may tilt, that START is awaited |
 | `device_made` | before Direct3D makes its pushbuffer | the GPU's semaphore exists, and no command has been sent yet: the toolkit has to know where to report progress |

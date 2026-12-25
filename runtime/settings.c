@@ -18,6 +18,10 @@ typedef struct {
     int overridden;
 } Setting;
 
+#define KEY_ROWS(name, text, first, second) \
+    [SETTING_KEYS + 2 * KEY_##name] = { "key-" text, 0, KEY_CODES - 1, first, { first } }, \
+    [SETTING_KEYS + 2 * KEY_##name + 1] = { "key-" text "-2", 0, KEY_CODES - 1, second, { second } },
+
 /* As on the Xbox: whatever changes the picture is for the player to turn on. */
 static Setting settings[SETTINGS] = {
     [SETTING_WINDOW_SIZE] = { "window-size", 1, 8, 2, { 2 } },
@@ -29,6 +33,11 @@ static Setting settings[SETTINGS] = {
     [SETTING_VSYNC] = { "vsync", 0, 1, 1, { 1 } },
     [SETTING_SOUND_MODE] = { "sound-mode", 0, 4, 0, { 0 } },
     [SETTING_LANGUAGE] = { "language", 0, LANGUAGES - 1, 0, { 0 } },
+    [SETTING_MOUSE_CAMERA] = { "mouse-camera", 0, 1, 1, { 1 } },
+    [SETTING_MOUSE_SPEED] = { "mouse-speed", 10, 400, 100, { 100 } },
+    [SETTING_MOUSE_INVERT] = { "mouse-invert", 0, 1, 0, { 0 } },
+    [SETTING_CAMERA_RETURN] = { "camera-return", 0, 10, 3, { 3 } },
+    KEY_ACTS(KEY_ROWS)
 };
 
 static char path[1200];
@@ -76,7 +85,7 @@ void settings_print(void)
     char line[512];
     int used = snprintf(line, sizeof line, "[BOOT] settings:");
 
-    for (int i = 0; i < SETTINGS && used < (int)sizeof line; i++)
+    for (int i = 0; i < SETTING_KEYS && used < (int)sizeof line; i++)
         used += snprintf(line + used, sizeof line - (size_t)used, " %s %d", settings[i].name, setting(i));
     fprintf(stderr, "%s\n", line);
 }

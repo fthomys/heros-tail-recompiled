@@ -1,0 +1,454 @@
+#include "controls.h"
+
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include <SDL3/SDL.h>
+
+#include "imports.h"
+#include "keys.h"
+#include "library_host.h"
+#include "recomp_types.h"
+#include "settings.h"
+
+/* docs/game-notes/controls.md */
+enum {
+    PAD_HELD = 0x04, PAD_BEFORE = 0x24, PAD_PRESSED = 0x44, PAD_RELEASED = 0x64,    /* a word for each controller */
+    PAD_AXES = 0x84, PAD_AXES_SIZE = 0x40, LEFT_X = 0x0, LEFT_Y = 0x4,
+
+    UP = 1 << 0, DOWN = 1 << 1, LEFT = 1 << 2, RIGHT = 1 << 3,
+    STICK_UP = 1 << 4, STICK_DOWN = 1 << 5, STICK_LEFT = 1 << 6, STICK_RIGHT = 1 << 7,
+    Y = 1 << 12, A = 1 << 13, X = 1 << 14, B = 1 << 15,
+    STICK_CLICK = 1 << 17, START = 1 << 18, BACK = 1 << 19, L = 1 << 20, R = 1 << 22, BLACK = 1 << 23,
+
+    CLASS_NAME = 0x4,
+    FIGURE_FLAGS = 0x54C, FIGURE_HELD_STILL = 0x90,
+
+    FOLLOW_PITCH = 0x238, FOLLOW_FLAGS = 0x388, FOLLOW_IDLE = 0x38C, FOLLOW_GOES_BEHIND = 0x43,
+    EYES_PITCH = 0x3E8, EYES_YAW = 0x3F0
+};
+
+/* What the window's thread writes: whether a key is down, and how often it went down since the last frame, so
+ * that a short press is never lost. The mouse's way is in 1/256 of its counts. */
+static SDL_AtomicInt down[KEY_CODES], presses[KEY_CODES], mouse_x, mouse_y;
+static SDL_AtomicInt by_keys = { 1 }, playing_now;
+
+/* The game's thread. */
+static bool keys[KEY_CODES], again[KEY_CODES];
+/* Of the mouse, in counts, until a camera takes it. */
+static float turn_x, turn_y;
+static uint32_t frame_number, figure_frame, title_frame, turn_frame, figure;
+
+static void press(int code, bool is_down)
+{
+    if (code <= 0 || code >= KEY_CODES)
+        return;
+    if (is_down && !SDL_GetAtomicInt(&down[code]))
+        SDL_AddAtomicInt(&presses[code], 1);
+    SDL_SetAtomicInt(&down[code], is_down);
+    SDL_SetAtomicInt(&by_keys, 1);
+}
+
+void controls_event(const SDL_Event *event)
+{
+    static const int buttons[] = { 0, MOUSE_LEFT, MOUSE_MIDDLE, MOUSE_RIGHT, MOUSE_BACK, MOUSE_FORWARD };
+
+    switch (event->type) {
+    case SDL_EVENT_KEY_DOWN:
+    case SDL_EVENT_KEY_UP:
+        if (!event->key.repeat)
+            press((int)event->key.scancode, event->key.down);
+        break;
+    case SDL_EVENT_MOUSE_BUTTON_DOWN:
+    case SDL_EVENT_MOUSE_BUTTON_UP:
+        if (event->button.button < SDL_arraysize(buttons))
+            press(buttons[event->button.button], event->button.down);
+        break;
+    case SDL_EVENT_MOUSE_WHEEL:
+        /* Every notch is a press of its own, but a fast turn does not go on for long. */
+        if (event->wheel.y != 0) {
+            const int code = event->wheel.y > 0 ? MOUSE_WHEEL_UP : MOUSE_WHEEL_DOWN;
+
+            if (SDL_GetAtomicInt(&presses[code]) < 3)
+                SDL_AddAtomicInt(&presses[code], 1);
+            SDL_SetAtomicInt(&by_keys, 1);
+        }
+        break;
+    case SDL_EVENT_MOUSE_MOTION:
+        if (SDL_GetAtomicInt(&playing_now)) {
+            SDL_AddAtomicInt(&mouse_x, (int)(event->motion.xrel * 256));
+            SDL_AddAtomicInt(&mouse_y, (int)(event->motion.yrel * 256));
+        }
+        /* A table that is bumped into is no reason to take the mouse. */
+        if (fabsf(event->motion.xrel) + fabsf(event->motion.yrel) > 3)
+            SDL_SetAtomicInt(&by_keys, 1);
+        break;
+    case SDL_EVENT_WINDOW_FOCUS_LOST:
+        for (int i = 0; i < KEY_CODES; i++)
+            SDL_SetAtomicInt(&down[i], 0);
+        break;
+    default:
+        break;
+    }
+}
+
+/* While somebody can be moved the mouse belongs to the game. In menus and films it is free. */
+void controls_window(SDL_Window *window)
+{
+    const bool focus = SDL_GetWindowFlags(window) & SDL_WINDOW_INPUT_FOCUS;
+    const bool take = focus && SDL_GetAtomicInt(&playing_now) && SDL_GetAtomicInt(&by_keys)
+                      && setting(SETTING_MOUSE_CAMERA);
+
+    if (SDL_GetWindowRelativeMouseMode(window) != take && !SDL_SetWindowRelativeMouseMode(window, take))
+        fprintf(stderr, "[KEYS] %s\n", SDL_GetError());
+}
+
+/* HT_KEYS=60000:W+Space:1500,62000:mouse:200:-50 holds keys, by SDL's names with _ for a space, and moves the
+ * mouse, at that many milliseconds. It goes the whole way through the window's thread. */
+static void run_test(void)
+{
+    static const char *const names[] = { "mouse-left", "mouse-middle", "mouse-right", "mouse-back", "mouse-forward",
+                                         "wheel-up", "wheel-down" };
+    static const Uint8 buttons[] = { SDL_BUTTON_LEFT, SDL_BUTTON_MIDDLE, SDL_BUTTON_RIGHT, SDL_BUTTON_X1, SDL_BUTTON_X2 };
+    static const char *next;
+    static bool started;
+    static Uint64 until[KEY_CODES];
+    const Uint64 now = SDL_GetTicks();
+    unsigned at;
+    char what[96], *rest = what, *name;
+    int first, second = 0, length;
+
+    if (!started) {
+        started = true;
+        next = getenv("HT_KEYS");
+    }
+    for (int code = 1; code < KEY_CODES; code++)
+        if (until[code] && now >= until[code]) {
+            until[code] = 0;
+            press(code, false);
+        }
+    while (next && *next && SDL_sscanf(next, "%u:%95[^:]:%d%n", &at, what, &first, &length) == 3 && now >= at) {
+        next += length;
+        if (*next == ':') {
+            second = SDL_strtol(next + 1, NULL, 10);
+            next += strcspn(next, ",");
+        }
+        next += *next == ',';
+        if (!strcmp(what, "mouse")) {
+            SDL_Event event = { .type = SDL_EVENT_MOUSE_MOTION };
+
+            event.motion.xrel = (float)first;
+            event.motion.yrel = (float)second;
+            SDL_PushEvent(&event);
+            continue;
+        }
+        while ((name = SDL_strtok_r(rest, "+", &rest))) {
+            int code = 0;
+
+            for (int i = 0; i < (int)SDL_arraysize(names); i++)
+                if (!strcmp(name, names[i]))
+                    code = MOUSE_LEFT + i;
+            for (char *c = name; *c; c++)
+                if (*c == '_')
+                    *c = ' ';
+            if (!code)
+                code = (int)SDL_GetScancodeFromName(name);
+            fprintf(stderr, "[KEYS] %u ms: %s for %d ms\n", at, code ? name : "no such key", first);
+            if (code == MOUSE_WHEEL_UP || code == MOUSE_WHEEL_DOWN) {
+                SDL_Event event = { .type = SDL_EVENT_MOUSE_WHEEL };
+
+                event.wheel.y = code == MOUSE_WHEEL_UP ? 1.0f : -1.0f;
+                SDL_PushEvent(&event);
+            } else if (code) {
+                SDL_Event event = { .type = SDL_EVENT_KEY_DOWN };
+
+                if (code >= MOUSE_LEFT) {
+                    event.type = SDL_EVENT_MOUSE_BUTTON_DOWN;
+                    event.button.button = buttons[code - MOUSE_LEFT];
+                    event.button.down = true;
+                } else {
+                    event.key.scancode = (SDL_Scancode)code;
+                    event.key.down = true;
+                }
+                SDL_PushEvent(&event);
+                until[code] = now + (Uint64)first;
+            }
+        }
+        rest = what;
+    }
+}
+
+static bool lately(uint32_t frame)
+{
+    return frame && frame_number - frame <= 2;
+}
+
+void controls_figure(void)
+{
+    figure = g_ecx;
+    if (!(MEM32(figure + FIGURE_FLAGS) & FIGURE_HELD_STILL))
+        figure_frame = frame_number;
+}
+
+void controls_title(void)
+{
+    title_frame = frame_number;
+}
+
+/* Every class of the game starts with a function that only returns its record: mov eax, record; ret. */
+static bool figure_is(const char *name)
+{
+    const uint32_t function = MEM32(MEM32(figure));
+    const uint32_t record = MEM8(function) == 0xB8 ? MEM32(function + 1) : 0;
+    const uint32_t text = record ? MEM32(record + CLASS_NAME) : 0;
+
+    for (uint32_t i = 0; text; i++) {
+        if ((char)MEM8(text + i) != name[i])
+            return false;
+        if (!name[i])
+            return true;
+    }
+    return false;
+}
+
+static bool act(KeyAct act)
+{
+    return keys[setting((SettingId)(SETTING_KEYS + 2 * (int)act))]
+           || keys[setting((SettingId)(SETTING_KEYS + 2 * (int)act + 1))];
+}
+
+static bool act_again(KeyAct act)
+{
+    return again[setting((SettingId)(SETTING_KEYS + 2 * (int)act))]
+           || again[setting((SettingId)(SETTING_KEYS + 2 * (int)act + 1))];
+}
+
+/* The next breath he has already learned, in the order of the keys. */
+static uint32_t breath_beside(const ControlAddresses *game, int step)
+{
+    static const struct { uint32_t number, learned, bit; } breath[4] = {
+        { 1, 0, LEFT }, { 8, 0x40, UP }, { 2, 0x80, RIGHT }, { 4, 0x20, DOWN }
+    };
+    int at = 0;
+
+    for (int i = 0; i < 4; i++)
+        if (MEM32(game->breath) == breath[i].number)
+            at = i;
+    for (int i = 1; i < 4; i++) {
+        const int other = (at + step * i + 4) % 4;
+
+        if (!breath[other].learned || MEM32(game->breaths) & breath[other].learned)
+            return breath[other].bit;
+    }
+    return 0;
+}
+
+typedef struct { KeyAct act; uint32_t bits; } Meaning;
+
+/* What an act is for the game's own functions. Its hints in the levels say the same. */
+static const Meaning on_foot[] = {
+    { KEY_JUMP, A }, { KEY_ATTACK, X }, { KEY_AIM, L }, { KEY_CHARGE, B }, { KEY_SPECIAL, R }, { KEY_USE, Y },
+    { KEY_BRAKE, 0 }
+}, in_the_ball[] = {
+    { KEY_JUMP, A }, { KEY_ATTACK, B }, { KEY_AIM, X }, { KEY_CHARGE, B }, { KEY_SPECIAL, B }, { KEY_USE, Y },
+    { KEY_BRAKE, X }
+}, flying_byrd[] = {
+    { KEY_JUMP, A }, { KEY_ATTACK, R }, { KEY_AIM, L }, { KEY_CHARGE, X }, { KEY_SPECIAL, L }, { KEY_USE, Y },
+    { KEY_BRAKE, 0 }
+}, flying_sparx[] = {
+    { KEY_JUMP, A }, { KEY_ATTACK, A }, { KEY_AIM, X }, { KEY_CHARGE, R }, { KEY_SPECIAL, Y }, { KEY_USE, Y },
+    { KEY_BRAKE, L }
+};
+
+static uint32_t playing_bits(const ControlAddresses *game, uint32_t *pressed)
+{
+    static const Meaning everywhere[] = {
+        { KEY_BREATH_FIRE, LEFT }, { KEY_BREATH_ELECTRIC, UP }, { KEY_BREATH_WATER, RIGHT }, { KEY_BREATH_ICE, DOWN },
+        { KEY_CAMERA_BEHIND, STICK_CLICK }, { KEY_COUNTS, BLACK }, { KEY_ATLAS, BACK }
+    };
+    const Meaning *meaning = figure_is("XSEItemHandler_BallGadget") ? in_the_ball
+                           : figure_is("XSEItemHandler_SgtBird") ? flying_byrd
+                           : figure_is("XSEItemHandler_Player_Sparx") ? flying_sparx : on_foot;
+    uint32_t bits = keys[SDL_SCANCODE_ESCAPE] ? START : 0;
+
+    for (size_t i = 0; i < SDL_arraysize(on_foot) + SDL_arraysize(everywhere); i++) {
+        const Meaning *m = i < SDL_arraysize(on_foot) ? &meaning[i] : &everywhere[i - SDL_arraysize(on_foot)];
+
+        if (act(m->act))
+            bits |= m->bits;
+        if (act_again(m->act))
+            *pressed |= m->bits;
+    }
+    if (figure_is("XSEItemHandler_Spyro") && act(KEY_BREATH_NEXT) != act(KEY_BREATH_BEFORE))
+        bits |= breath_beside(game, act(KEY_BREATH_NEXT) ? 1 : -1);
+    return bits;
+}
+
+static uint32_t menu_bits(uint32_t *pressed)
+{
+    static const struct { int code; uint32_t bits; } menu[] = {
+        { SDL_SCANCODE_UP, UP }, { SDL_SCANCODE_DOWN, DOWN }, { SDL_SCANCODE_LEFT, LEFT }, { SDL_SCANCODE_RIGHT, RIGHT },
+        { SDL_SCANCODE_W, UP }, { SDL_SCANCODE_S, DOWN }, { SDL_SCANCODE_A, LEFT }, { SDL_SCANCODE_D, RIGHT },
+        { SDL_SCANCODE_RETURN, A }, { SDL_SCANCODE_KP_ENTER, A }, { SDL_SCANCODE_SPACE, A }, { MOUSE_LEFT, A },
+        { SDL_SCANCODE_ESCAPE, B }, { SDL_SCANCODE_BACKSPACE, B }, { MOUSE_RIGHT, B },
+        { SDL_SCANCODE_E, Y }, { SDL_SCANCODE_F, X }, { SDL_SCANCODE_M, BACK },
+        { SDL_SCANCODE_PAGEUP, L }, { SDL_SCANCODE_PAGEDOWN, R }
+    };
+    uint32_t bits = 0;
+
+    for (size_t i = 0; i < SDL_arraysize(menu); i++) {
+        if (keys[menu[i].code])
+            bits |= menu[i].bits;
+        if (again[menu[i].code])
+            *pressed |= menu[i].bits;
+    }
+    /* The title asks for START and nothing else, and the first page of the pause goes away with it. */
+    if (lately(title_frame) ? bits & A : keys[SDL_SCANCODE_ESCAPE])
+        bits |= START;
+    return bits;
+}
+
+static void add_direction(uint32_t axes, uint32_t *bits)
+{
+    float x = (float)act(KEY_RIGHT) - (float)act(KEY_LEFT), y = (float)act(KEY_FORWARD) - (float)act(KEY_BACK);
+    const float length = sqrtf(x * x + y * y), wanted = act(KEY_WALK) ? 0.4f : 1.0f;
+
+    if (length == 0)
+        return;
+    x *= wanted / length;
+    y *= wanted / length;
+    MEMF(axes + LEFT_X) = x;
+    MEMF(axes + LEFT_Y) = -y;
+    *bits |= (y > 0.4f ? STICK_UP : 0u) | (y < -0.4f ? STICK_DOWN : 0u) | (x < -0.4f ? STICK_LEFT : 0u)
+             | (x > 0.4f ? STICK_RIGHT : 0u);
+}
+
+void controls_read(const ControlAddresses *game)
+{
+    static uint32_t controller, before;
+    const uint32_t pads = g_ecx, port = MEM8(game->port);
+    const uint32_t words = pads + 4 * port, axes = pads + PAD_AXES + PAD_AXES_SIZE * port;
+    uint32_t bits, pressed = 0;
+    float stick;
+    bool playing;
+
+    /* What the controller itself said, so that the game finds the changes since then. */
+    MEM32(words + PAD_HELD) = controller;
+    library_original(game->read_pads);
+    stick = fabsf(MEMF(axes)) + fabsf(MEMF(axes + 4)) + fabsf(MEMF(axes + 8)) + fabsf(MEMF(axes + 12));
+    if (MEM32(words + PAD_HELD) & ~controller || stick > 0.5f)
+        SDL_SetAtomicInt(&by_keys, 0);
+    controller = MEM32(words + PAD_HELD);
+
+    frame_number++;
+    run_test();
+    for (int code = 1; code < KEY_CODES; code++) {
+        const int count = SDL_SetAtomicInt(&presses[code], 0);
+
+        again[code] = count > 0;
+        keys[code] = count > 0 || SDL_GetAtomicInt(&down[code]);
+        /* One notch of the wheel a frame. */
+        if (code >= MOUSE_WHEEL_UP && count > 1)
+            SDL_AddAtomicInt(&presses[code], count - 1);
+    }
+    keys[0] = again[0] = false;
+    /* A camera does not run in every frame. One that is not there does not get the way of a whole second later. */
+    if (frame_number - turn_frame > 4)
+        turn_x = turn_y = 0;
+    turn_x += (float)SDL_SetAtomicInt(&mouse_x, 0) / 256;
+    turn_y += (float)SDL_SetAtomicInt(&mouse_y, 0) / 256;
+
+    playing = lately(figure_frame);
+    SDL_SetAtomicInt(&playing_now, playing);
+
+    bits = playing ? playing_bits(game, &pressed) : menu_bits(&pressed);
+    if (playing) {
+        const float speed = 900.0f / (float)SDL_max(setting(SETTING_MOUSE_SPEED), 1);
+
+        add_direction(axes, &bits);
+        /* As fast as a hand that moves the mouse on without a stop. */
+        turn_x += speed * ((float)act(KEY_CAMERA_RIGHT) - (float)act(KEY_CAMERA_LEFT));
+        turn_y += speed * ((float)act(KEY_CAMERA_DOWN) - (float)act(KEY_CAMERA_UP));
+    }
+    bits |= controller;
+    MEM32(words + PAD_HELD) = bits;
+    MEM32(words + PAD_BEFORE) = before;
+    MEM32(words + PAD_PRESSED) = (bits & ~before) | pressed;
+    MEM32(words + PAD_RELEASED) = before & ~bits;
+    before = bits;
+}
+
+static float radians(void)
+{
+    return 0.0025f * (float)setting(SETTING_MOUSE_SPEED) / 100;
+}
+
+/* Moving the mouse away looks up. */
+static float look_up(void)
+{
+    return (setting(SETTING_MOUSE_INVERT) ? turn_y : -turn_y) * radians();
+}
+
+/* The pitch a camera is on its way to because of the mouse, 0 for none. */
+static float pitch_wanted;
+
+/* The game lets the pitch follow slowly, but a turn at once. By hand both have to be the same. */
+void controls_ease(void)
+{
+    enum { WANTED = 1, DIVISOR = 2, FARTHEST = 3 };
+    const uint32_t step_of_pitch = 0x3C80ADFD;
+
+    if (pitch_wanted && MEM32(g_esp + 4 + 4 * FARTHEST) == step_of_pitch && MEMF(g_esp + 4 + 4 * WANTED) == pitch_wanted) {
+        MEMF(g_esp + 4 + 4 * DIVISOR) = 1;
+        MEMF(g_esp + 4 + 4 * FARTHEST) = 1;
+    }
+}
+
+/* The function answers with a zoom and with how far to turn in this frame. */
+void controls_follow(uint32_t original)
+{
+    /* Counted from straight above: not over his head, and not into the ground. */
+    static const float highest = 0.5f, lowest = 1.7f;
+    static uint32_t last;
+    static float own, offset;
+    static Uint64 moved;
+    const uint32_t camera = g_ecx, turn = ARGUMENT(1);
+    const int back = setting(SETTING_CAMERA_RETURN);
+
+    library_original(original);
+    if (camera != last || MEMF(camera + FOLLOW_PITCH) != own + offset)
+        own = MEMF(camera + FOLLOW_PITCH);
+    if (camera != last)
+        offset = 0;
+    last = camera;
+    turn_frame = frame_number;
+    if ((turn_x != 0 || turn_y != 0) && setting(SETTING_MOUSE_CAMERA)) {
+        moved = SDL_GetTicks();
+        MEMF(turn) -= turn_x * radians();
+        offset = SDL_clamp(own + offset + look_up(), highest, lowest) - own;
+        turn_x = turn_y = 0;
+    }
+    if (moved && (!back || SDL_GetTicks() - moved < (Uint64)back * 1000)) {
+        MEM32(camera + FOLLOW_FLAGS) &= ~(uint32_t)FOLLOW_GOES_BEHIND;
+        MEM32(camera + FOLLOW_IDLE) = 0;
+        pitch_wanted = own + offset;
+    } else {
+        offset *= 0.95f;
+        pitch_wanted = 0;
+    }
+    MEMF(camera + FOLLOW_PITCH) = own + offset;
+}
+
+void controls_eyes(void)
+{
+    const uint32_t camera = g_ecx;
+
+    turn_frame = frame_number;
+    if (!setting(SETTING_MOUSE_CAMERA))
+        return;
+    MEMF(camera + EYES_YAW) += turn_x * radians();
+    MEMF(camera + EYES_PITCH) += look_up();
+    turn_x = turn_y = 0;
+}
