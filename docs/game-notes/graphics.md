@@ -22,6 +22,13 @@ tenth of it on the US one. Whether the discs differ or the moment did is not kno
 Colours and alpha count to 0x80, not 0xFF: vertices have 0x80 for full brightness, and the register combiners
 double the product with the texture. The alpha test for things with holes is "greater than 0x96".
 
+## Depth
+
+Everything that is tested against depth uses the W buffer (`SET_CONTROL0`, bit 16), 24 bits deep: it holds the
+distance itself. The matrix multiplies it by 16777.2, so that 1000 units fill the buffer. The near plane is 0.001
+units away, which as ordinary z would leave steps of 2 cm at a distance of 20 units, if a unit is a metre. Shadows
+and moss lie on other surfaces without a depth offset and would flicker.
+
 ## Vertex programs
 
 Known by the name `HT_GPU_BATCHES` gives them ([testing.md](../development/testing.md#environment)).

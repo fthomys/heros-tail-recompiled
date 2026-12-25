@@ -35,6 +35,14 @@ The chip cuts positions to 1/16 of a pixel, and Direct3D counts on that: it move
 is the middle of a pixel only once it is cut. `vertex_shader.c` cuts the same way, or a picture as large as the
 screen would leave the first row and column free.
 
+## Depth
+
+The depth buffer holds floats and is upside down: 1 is nearest, 0 farthest, and `less` becomes `greater`. For a W
+buffer, which this game uses ([graphics.md](../game-notes/graphics.md#depth)), a vertex shader hands over 1 / w. That
+is what a card can draw evenly across a triangle, for every sample and without the pixel shader, and it orders things
+as w does. Floats are finest near 0, where 1 / w has everything that is far away. z and w in the same buffer cannot be
+compared this way; that would be said in the log.
+
 ## Surfaces
 
 With `--anti-aliasing` a surface has two textures: one with several samples a

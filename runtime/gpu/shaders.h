@@ -11,7 +11,7 @@ enum { VERTEX_CONSTANTS = 192, VERTEX_PROGRAM_SLOTS = 136 };
 typedef struct {
     float screen[4];            /* 2 / width, 2 / height, 1 / deepest */
     float fog[4];               /* bias, scale, mode - 0x800, enabled */
-    float point[4];             /* size, what to multiply it by */
+    float point[4];             /* size, what to multiply it by, 1 with a W buffer, depth offset */
 } VertexUniforms;
 
 typedef struct {

@@ -96,7 +96,6 @@ SDL_GPUGraphicsPipeline *pipeline_create(SDL_GPUDevice *device, const PipelineSt
             .front_face = state->front == 0x0901 ? SDL_GPU_FRONTFACE_COUNTER_CLOCKWISE
                                                  : SDL_GPU_FRONTFACE_CLOCKWISE,
             .enable_depth_bias = state->biased != 0,
-            .depth_bias_constant_factor = state->bias,
             .depth_bias_slope_factor = state->bias_slope,
             .enable_depth_clip = !state->depth_clamp
         },

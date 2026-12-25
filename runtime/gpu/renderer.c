@@ -83,6 +83,19 @@ static SDL_GPUShader *pixel_shader(const PixelState *state)
     return shader;
 }
 
+/* The W buffer keeps the distance itself: with a near plane as close as this game's, z would be too coarse to
+ * tell a shadow from the ground it lies on. */
+static int has_w_buffer(const uint32_t *reg)
+{
+    return REG(SET_CONTROL0) >> 16 & 1;
+}
+
+/* Our depth is upside down: less becomes greater. */
+static uint32_t upside_down(uint32_t compare)
+{
+    return (compare & ~5u) | (compare & 1) << 2 | (compare >> 2 & 1);
+}
+
 static void read_pipeline(PipelineState *state, const uint32_t *reg, int has_depth)
 {
     uint32_t mask = REG(SET_COLOR_MASK);
@@ -97,7 +110,9 @@ static void read_pipeline(PipelineState *state, const uint32_t *reg, int has_dep
     if (has_depth) {
         state->depth_test = REG(SET_DEPTH_TEST_ENABLE) != 0;
         state->depth_write = state->depth_test && REG(SET_DEPTH_MASK);
-        state->depth_func = state->depth_test ? REG(SET_DEPTH_FUNC) : 0;
+        state->depth_func = state->depth_test ? upside_down(REG(SET_DEPTH_FUNC)) : 0;
+        if (state->depth_test && REG(SET_CONTROL0) >> 12 & 1)
+            missing("a depth buffer of floats");
         if (REG(SET_STENCIL_TEST_ENABLE)) {
             state->stencil_test = 1;
             state->stencil_func = REG(SET_STENCIL_FUNC);
@@ -111,8 +126,9 @@ static void read_pipeline(PipelineState *state, const uint32_t *reg, int has_dep
     state->depth_clamp = REG(SET_ZMIN_MAX_CONTROL) >> 4 & 1;
     if (REG(SET_POLY_OFFSET_FILL_ENABLE)) {
         state->biased = 1;
-        state->bias = bits_to_float(REG(SET_POLYGON_OFFSET_BIAS));
-        state->bias_slope = bits_to_float(REG(SET_POLYGON_OFFSET_SCALE_FACTOR));
+        state->bias_slope = -bits_to_float(REG(SET_POLYGON_OFFSET_SCALE_FACTOR));
+        if (has_w_buffer(reg))
+            missing("a depth offset in a W buffer");
     }
     if (REG(SET_BLEND_ENABLE)) {
         state->blend = 1;
@@ -179,6 +195,8 @@ static void read_vertex_uniforms(VertexUniforms *out, const uint32_t *reg, const
     }
     out->point[0] = (float)REG(SET_POINT_SIZE) / 8.0f;
     out->point[1] = (float)surfaces_scale();
+    out->point[2] = has_w_buffer(reg) ? 1.0f : 0.0f;
+    out->point[3] = REG(SET_POLY_OFFSET_FILL_ENABLE) ? bits_to_float(REG(SET_POLYGON_OFFSET_BIAS)) : 0.0f;
 }
 
 static void read_pixel_uniforms(PixelUniforms *out, const uint32_t *reg)
@@ -364,7 +382,9 @@ static void list_batch(const Nv2aRawBatch *batch, const uint32_t *reg)
             REG(SET_STENCIL_TEST_ENABLE), REG(SET_STENCIL_FUNC), REG(SET_STENCIL_FUNC_REF),
             REG(SET_STENCIL_FUNC_MASK), REG(SET_STENCIL_OP_FAIL), REG(SET_STENCIL_OP_ZFAIL),
             REG(SET_STENCIL_OP_ZPASS), REG(SET_STENCIL_MASK));
-    fprintf(batch_list, "  stages %08X\n", REG(SET_SHADER_STAGE_PROGRAM));
+    fprintf(batch_list, "  stages %08X control0 %08X depth offset %u bias %g slope %g\n", REG(SET_SHADER_STAGE_PROGRAM), REG(SET_CONTROL0),
+            REG(SET_POLY_OFFSET_FILL_ENABLE), bits_to_float(REG(SET_POLYGON_OFFSET_BIAS)),
+            bits_to_float(REG(SET_POLYGON_OFFSET_SCALE_FACTOR)));
     for (int i = 0; i < 4; i++)
         if (pixel_stage_samples(REG(SET_SHADER_STAGE_PROGRAM), i)) {
             const uint8_t *data;
@@ -475,8 +495,23 @@ static void draw(const Nv2aRawBatch *batch)
     SDL_DrawGPUIndexedPrimitives(pass, range.index_count, 1, 0, 0, 0);
     surface_was_drawn(color, 1);
     color->drawn = 1;
-    if (depth)
+    if (depth) {
+        const DepthKind kind = has_w_buffer(reg) ? DEPTH_W : DEPTH_Z;
+
         depth->drawn = 1;
+        if (state.depth_test && depth->holds != DEPTH_NOTHING && depth->holds != kind)
+            missing("z and w in the same depth buffer");
+        if (state.depth_write)
+            depth->holds = kind;
+    }
+}
+
+/* What the vertex shaders make of the farthest is 0, and a clear to it lets everything through. */
+static float cleared_depth(uint32_t value, uint32_t farthest, int w_buffer)
+{
+    if (value == farthest)
+        return 0.0f;
+    return w_buffer ? 1.0f / (float)SDL_max(value, 1u) : 1.0f - (float)value / (float)farthest;
 }
 
 enum { CLEAR_DEPTH = 1, CLEAR_STENCIL = 2 };
@@ -596,8 +631,8 @@ static void clear(uint32_t flags)
     targets.clear_depth = depth && flags & CLEAR_DEPTH;
     targets.clear_stencil = depth && deep && flags & CLEAR_STENCIL;
     unpack_clear(REG(SET_SURFACE_FORMAT), REG(SET_COLOR_CLEAR_VALUE), targets.color_value);
-    targets.depth_value = deep ? (float)(value >> 8) / 16777215.0f
-                               : (float)(value & 0xFFFF) / 65535.0f;
+    targets.depth_value = deep ? cleared_depth(value >> 8, 0xFFFFFF, has_w_buffer(reg))
+                               : cleared_depth(value & 0xFFFF, 0xFFFF, has_w_buffer(reg));
     targets.stencil_value = (uint8_t)value;
     if (!targets.clear_color && !targets.clear_depth && !targets.clear_stencil)
         return;
@@ -615,6 +650,8 @@ static void clear(uint32_t flags)
     color->drawn |= targets.clear_color;
     if (depth)
         depth->drawn = 1;
+    if (targets.clear_depth && whole)
+        depth->holds = DEPTH_NOTHING;
 }
 
 static SDL_GPUBlitRegion region_of(const Surface *surface, SDL_GPUTexture *picture,
@@ -700,7 +737,7 @@ static struct {
     void (*on_frame)(void);
 } output = { .newest = -1, .shown = -1 };
 
-static char screenshot_path[1200];
+static char screenshot_path[1200], shots_folder[1200];
 
 static void write_bmp(const char *path, const uint32_t *pixels, uint32_t width, uint32_t height)
 {
@@ -743,9 +780,44 @@ static void save_all_surfaces(void)
     }
 }
 
+/* HT_GPU_FRAMES=60:120 saves 120 frames in a row from second 60 on, beside the screenshots. Several of them
+ * with commas between. Flicker shows only between neighbours. */
+static void save_every_frame(Surface *surface)
+{
+    static const char *next;
+    static unsigned from, left, number;
+    static int started, more;
+    char path[sizeof shots_folder + 32];
+
+    if (!started) {
+        started = 1;
+        next = getenv("HT_GPU_FRAMES");
+        more = next && SDL_sscanf(next, "%u:%u", &from, &left) == 2;
+    }
+    if (!more || !shots_folder[0] || SDL_GetTicks() < from * 1000ull)
+        return;
+    snprintf(path, sizeof path, "%s/frame-%03u-%04u.bmp", shots_folder, from, number++);
+    save_surface(surface, path);
+    if (--left) {
+        /* The list is that of the next frame. */
+        if (getenv("HT_GPU_BATCHES")) {
+            if (batch_list)
+                fclose(batch_list);
+            snprintf(path, sizeof path, "%s/frame-%03u-%04u.txt", shots_folder, from, number);
+            batch_list = fopen(path, "w");
+        }
+        return;
+    }
+    next = strchr(next, ',');
+    more = next && SDL_sscanf(++next, "%u:%u", &from, &left) == 2;
+    number = 0;
+}
+
 void gpu_screenshot(const char *path)
 {
     SDL_LockMutex(output.lock);
+    SDL_strlcpy(shots_folder, path, sizeof shots_folder);
+    *SDL_max(SDL_max(strrchr(shots_folder, '/'), strrchr(shots_folder, '\\')), shots_folder) = 0;
     SDL_strlcpy(screenshot_path, path, sizeof screenshot_path);
     SDL_UnlockMutex(output.lock);
 }
@@ -869,6 +941,7 @@ static void present(uint32_t address, uint32_t pitch)
             if (getenv("HT_GPU_BATCHES"))
                 batch_list = fopen(getenv("HT_GPU_BATCHES"), "w");
         }
+        save_every_frame(surface);
         publish(surface);
     } else {
         commands_flush();

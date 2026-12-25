@@ -40,7 +40,7 @@ typedef struct { uint32_t kind, bytes; } Record;
 typedef struct { uint32_t flat, program[VERTEX_PROGRAM_SLOTS][4]; } VertexRecord;
 typedef struct { uint64_t vertex, pixel; PipelineState state; } PipelineRecord;    /* without its shaders */
 
-static const Header header = { "HTSHADE1", sizeof(PixelState), sizeof(PipelineState) };
+static const Header header = { "HTSHADE2", sizeof(PixelState), sizeof(PipelineState) };
 static FILE *file;
 
 /* Called with the lock held. */

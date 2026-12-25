@@ -34,12 +34,14 @@ void surfaces_start(SDL_GPUDevice *gpu)
 #else
     resolve_in_pass = getenv("HT_GPU_RESOLVE_IN_PASS") != NULL;
 #endif
-    /* The game's own format first: its depth bias counts in steps of it. */
-    depth_format = SDL_GPUTextureSupportsFormat(gpu, SDL_GPU_TEXTUREFORMAT_D24_UNORM_S8_UINT,
+    /* Floats: the 1 / w of a W buffer comes close to 0, where whole numbers are far too coarse. */
+    depth_format = SDL_GPUTextureSupportsFormat(gpu, SDL_GPU_TEXTUREFORMAT_D32_FLOAT_S8_UINT,
                                                 SDL_GPU_TEXTURETYPE_2D,
                                                 SDL_GPU_TEXTUREUSAGE_DEPTH_STENCIL_TARGET)
-                   ? SDL_GPU_TEXTUREFORMAT_D24_UNORM_S8_UINT
-                   : SDL_GPU_TEXTUREFORMAT_D32_FLOAT_S8_UINT;
+                   ? SDL_GPU_TEXTUREFORMAT_D32_FLOAT_S8_UINT
+                   : SDL_GPU_TEXTUREFORMAT_D24_UNORM_S8_UINT;
+    if (depth_format != SDL_GPU_TEXTUREFORMAT_D32_FLOAT_S8_UINT)
+        fprintf(stderr, "[GPU] no depth buffer of floats on this card: surfaces close to each other will flicker\n");
 }
 
 static SDL_GPUSampleCount supported(uint32_t samples)
@@ -251,7 +253,7 @@ static void release_samples(Surface *surface)
 static void clear_new_depth(const Surface *surface)
 {
     const SDL_GPUDepthStencilTargetInfo target = {
-        .texture = surface->picture, .clear_depth = 1.0f,
+        .texture = surface->picture, .clear_depth = 0.0f,
         .load_op = SDL_GPU_LOADOP_CLEAR, .store_op = SDL_GPU_STOREOP_STORE,
         .stencil_load_op = SDL_GPU_LOADOP_CLEAR, .stencil_store_op = SDL_GPU_STOREOP_STORE
     };

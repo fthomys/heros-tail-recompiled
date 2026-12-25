@@ -8,6 +8,8 @@
 
 #include "textures.h"
 
+typedef enum { DEPTH_NOTHING, DEPTH_Z, DEPTH_W } DepthKind;
+
 typedef struct {
     uint32_t address, pitch, bytes;     /* bytes of one pixel */
     uint32_t width, height;             /* in the game's pixels */
@@ -18,6 +20,7 @@ typedef struct {
     enum { SAME, SAMPLES_NEWER, PICTURE_NEWER } state;
     int resolves;                       /* the pass that drew last makes the picture when it ends */
     int drawn;                          /* holds more than the game's memory does */
+    DepthKind holds;                    /* since the last clear */
 
     SDL_GPUTexture *upload;             /* in the game's size */
     uint32_t uploaded;                  /* the commands it was last filled in */

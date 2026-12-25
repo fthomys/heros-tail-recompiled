@@ -14,7 +14,7 @@ typedef struct {
     uint32_t cull, front;               /* 0: draw both sides */
     uint32_t has_depth, depth_test, depth_write, depth_func, depth_clamp;
     uint32_t biased;
-    float bias, bias_slope;
+    float bias_slope;
     uint32_t stencil_test, stencil_func, stencil_fail, stencil_zfail, stencil_zpass;
     uint32_t stencil_read, stencil_write;
     uint32_t blend, blend_source, blend_target, blend_equation;

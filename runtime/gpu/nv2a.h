@@ -17,6 +17,7 @@ enum {
     SET_COMBINER_ALPHA_ICW = 0x0260,
     SET_COMBINER_SPECULAR_FOG_CW0 = 0x0288,
     SET_COMBINER_SPECULAR_FOG_CW1 = 0x028C,
+    SET_CONTROL0 = 0x0290,                  /* depth of floats: bit 12, w for z: bit 16 */
     SET_FOG_MODE = 0x029C,
     SET_FOG_ENABLE = 0x02A4,
     SET_FOG_COLOR = 0x02A8,                 /* red in the low byte */
