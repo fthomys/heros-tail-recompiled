@@ -4,7 +4,7 @@ What is planned, in order: `[x]` done, `[ ]` open. Tick a box in the
 commit that finishes it and add what it leaves open. The owner decides
 the order. A box counts for both discs unless it says otherwise.
 
-## 1. Translate and build
+## 1. Translate and build: done
 
 - [x] Unpack the European and the US disc and recognise them by hash
 - [x] The toolkit with our patches, the program and the translator build on Windows with
@@ -15,19 +15,19 @@ the order. A box counts for both discs unless it says otherwise.
 - [x] The library of each disc compiles
 - [x] The instructions even the toolkit leaves out looked at: code, or data read as code
       ([coverage.md](coverage.md#without-a-translation))
-- [ ] Functions that are reached only through a pointer (`tools/find_seeds.py`)
-- [ ] One command for everything (`make`)
+- [x] Functions that are reached only through a pointer, as far as `tools/find_seeds.py` is sure of
+      them; a run shows the rest
+- [x] One command for everything (`make`)
 
 ## 2. Boot to the menu
 
-- [ ] C runtime, kernel imports, the game's own threads
-- [ ] Direct3D device with the TV standard of the disc, and the refresh rate of each confirmed
-      (`refresh` in `config/`)
-- [ ] The engine starts and reads its archives (`Filelist.bin`)
-- [ ] The main loop runs
-- [ ] The first picture with our renderer: company logos or the title. What it reports as not
-      supported is compared with `--software`
-- [ ] The films
+- [x] C runtime, kernel imports, the game's own threads
+- [x] Direct3D device with the TV standard of the disc: 50 Hz on the European one, 60 Hz on the US one
+- [x] The engine starts and reads its archives
+- [x] The first pictures with our renderer: company logos and the title logo with the legal text
+- [x] The logo films play
+- [ ] The picture after the title logo, which stays black while the game goes on drawing
+- [ ] `main` waits in an endless loop once the game runs, which keeps a whole core busy here
 - [ ] The controller is found, title screen and main menu follow it
 - [ ] Sound, and music that goes on
 
@@ -36,7 +36,8 @@ the order. A box counts for both discs unless it says otherwise.
 - [ ] A new game to Dragon Village, with Spyro in the player's hands
 - [ ] Full speed, at 50 Hz on the European disc and 60 Hz on the US one
 - [ ] Saving and loading
-- [ ] All six languages of the European disc
+- [ ] All six languages of the European disc. The game takes the language from the console
+      ([discs.md](game-notes/discs.md#language))
 - [ ] The keyboard and mouse without a controller
 - [ ] Every level loads and runs (`tools/levels.py`, not written yet)
 - [ ] Even frames, measured in a level
@@ -44,7 +45,8 @@ the order. A box counts for both discs unless it says otherwise.
 
 ## 4. Linux and macOS
 
-- [ ] The CI builds the program and the translator on Linux (no game there)
+- [x] The CI builds the program and the translator on Linux and checks translated instructions there
+      (no game)
 - [ ] The same on Windows and macOS
 - [ ] The game runs on Linux
 - [ ] The game runs on a Mac with Apple silicon
@@ -69,8 +71,9 @@ decided.
 
 - [ ] Higher render resolutions, smooth edges, sharper textures at an angle. The renderer and
       the settings have them, untried with this game
-- [ ] Widescreen without stretching, the interface in place
-- [ ] Frame rates of 60 and more
+- [ ] Widescreen without stretching, the interface in place. The game has a wide mode of its own,
+      which it takes from the console's setting ([discs.md](game-notes/discs.md#tv-standard-and-picture))
+- [ ] 60 Hz on the European disc, which the game offers itself, and frame rates above that
 - [ ] Keyboard, mouse camera and keys of one's own choice
 - [ ] A quick start, straight to the title screen
 - [ ] The language chosen by the player on the European disc

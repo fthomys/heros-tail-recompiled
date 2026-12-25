@@ -13,8 +13,8 @@ between them, the rest is switch tables, constants and code no pass has found.
 | `XGRPH` | 8 KiB | 33 | 8 KiB | 0 KiB | 0.1 KiB | 99.2% |
 | `DSOUND` | 39 KiB | 381 | 37 KiB | 0 KiB | 2.6 KiB | 93.4% |
 | `XMV` | 159 KiB | 70 | 132 KiB | 0 KiB | 27.5 KiB | 82.8% |
-| `XPP` | 30 KiB | 228 | 29 KiB | 0 KiB | 0.7 KiB | 97.5% |
-| **all** | 2921 KiB | 14024 | 2764 KiB | 86 KiB | 71.0 KiB | 97.5% |
+| `XPP` | 30 KiB | 229 | 29 KiB | 0 KiB | 0.5 KiB | 98.4% |
+| **all** | 2921 KiB | 14025 | 2764 KiB | 86 KiB | 70.8 KiB | 97.5% |
 
 943,260 instructions.
 
@@ -46,6 +46,7 @@ They are in `config/<version>.seeds.json`:
 | 0x00122CC0 | 0x001225E0 | a virtual method, in the table at 0x0031EF28 |
 | 0x00126C5C, 0x00126CBE | 0x0012653C, 0x0012659E | two arms of a switch whose table is at 0x00126EDC; the function around them ends at its jump for the analysis |
 | 0x0027902C, 0x002790CE | 0x002781CC, 0x0027826E | the C runtime's `pow` with zeros, infinities and numbers that are none, from the table at 0x0042A2C4 |
+| 0x002E7A80 | found without a seed | starts the USB driver for the controllers, from the table at 0x002E7908 |
 
 ## Without a translation
 
