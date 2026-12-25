@@ -1,0 +1,42 @@
+# Builds the program and the translator on Linux and runs what needs no disc. Private repositories pay
+# for minutes, so only changes to code start it, and only this one system.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    paths: ['recomp/**', 'runtime/**', 'tools/**', 'cmake/**', 'patches/**', 'config/**', 'packaging/**',
+            'CMakeLists.txt', 'CMakePresets.json', 'xboxrecomp', '.github/workflows/build.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - name: Check
+        run: python3 tools/check.py
+      # what the run before compiled the same comes from here
+      - uses: hendrikmuhs/ccache-action@v1.2
+        with:
+          key: linux
+          max-size: 500M
+      - name: Packages
+        run: python3 tools/deps.py
+      - name: Build
+        env:
+          CMAKE_C_COMPILER_LAUNCHER: ccache
+          CMAKE_CXX_COMPILER_LAUNCHER: ccache
+        run: .venv/bin/python tools/build.py --program -j 4
+      - name: Translated instructions against the processor
+        run: .venv/bin/python tools/lift_test.py

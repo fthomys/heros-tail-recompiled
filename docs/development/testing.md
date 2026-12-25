@@ -33,6 +33,11 @@ nothing then.
 | see what is translated | `coverage.py` |
 | compare the draws of two frames | `frame_diff.py`, and `vertex_program.py` for a vertex program one of them names |
 
+## Continuous integration
+
+`.github/workflows/build.yml` builds the program and the translator on Linux when code changes, and runs
+`check.py`, `sound-check` and `lift_test.py`. It never sees the game.
+
 ## Environment
 
 | Variable | What it does |
