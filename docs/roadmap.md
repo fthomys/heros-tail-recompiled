@@ -47,7 +47,7 @@ the order. A box counts for both discs unless it says otherwise.
 - [x] The mouse points in menus: rows, values, bars, questions and places for saved games. In the atlas, the shop and
       other lists the wheel turns the pages
 - [ ] The mouse points at the lines of the atlas and the shop
-- [ ] The mouse aims at the guns and cannons and moves Sparx's cross
+- [x] The mouse aims the guns and steers Sparx. The cannons on their pedestals work the same way and were not tried
 - [ ] Keyboard and mouse played by hand: the feel of the mouse, its capture and return
 - [x] Every level, boss and minigame loads and runs, each for 20 seconds steered by a script
       (`tools/levels.py`)

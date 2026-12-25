@@ -73,6 +73,13 @@ Functions and variables of the program, for both versions.
 | 0x0013A0F0 | 0x001397B0 | the same for the camera behind the ball |
 | 0x0013EDA0 | 0x0013E3E0 | a frame of the camera in a figure's eyes |
 | 0x0007E1D0 | 0x0007DAF0 | brings a value closer to another one |
+| 0x000F9570 | 0x000F8C80 | a frame of Spyro at a gun |
+| 0x000A9AE0 | 0x000A93A0 | where a part of the gun points |
+| 0x000F7490 | 0x000F6BA0 | a frame of Spyro in a cannon |
+| 0x0007E500 | 0x0007DE20 | where a part of the cannon points |
+| 0x00115160 | 0x00114AB0 | a frame of Sparx's flight |
+| 0x0034FBE4 | 0x0034EC5C | how long this frame is, 1 at full speed |
+| 0x00348530, 0x00348538 | 0x00347610, 0x00347618 | up and down turned around in a figure's eyes, for Sparx |
 | 0x00033550 | 0x00033190 | a frame of the title, which waits for START |
 | 0x0043DCE0 | 0x0043CD10 | Spyro's breath |
 | 0x0043DD08 | 0x0043CD38 | what he has learned |

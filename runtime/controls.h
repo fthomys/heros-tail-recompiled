@@ -20,6 +20,10 @@ typedef struct {
     uint32_t follow, follow_ball;   /* the functions that ask how far to turn the cameras behind a figure */
     uint32_t port;              /* which controller plays */
     uint32_t breath, breaths;   /* which breath Spyro has, and which he may have */
+    uint32_t turret_angle, cannon_angle;    /* the functions that say where these two point */
+    uint32_t sparx_flight;      /* a frame of Sparx in his own levels */
+    uint32_t pads;              /* points to what the controllers said */
+    uint32_t frame_time, sparx_invert;
     ButtonPictureAddresses pictures;
 } ControlAddresses;
 
@@ -32,6 +36,12 @@ void controls_ease(void);
 void controls_eyes(void);
 /* On entry of the function that takes a figure's direction: it can be moved now. */
 void controls_figure(void);
+/* In place of these three functions: the mouse turns what they are about. */
+void controls_turret_angle(uint32_t original);
+void controls_cannon_angle(uint32_t original);
+void controls_sparx_flight(const ControlAddresses *game);
+/* On entry of the frame of a figure in a cannon. */
+void controls_cannon(void);
 /* On entry of the frame of the title, which waits for START. */
 void controls_title(void);
 

@@ -28,7 +28,9 @@ enum {
     FIGURE_FLAGS = 0x54C, FIGURE_HELD_STILL = 0x90,
 
     FOLLOW_PITCH = 0x238, FOLLOW_FLAGS = 0x388, FOLLOW_IDLE = 0x38C, FOLLOW_GOES_BEHIND = 0x43,
-    EYES_PITCH = 0x3E8, EYES_YAW = 0x3F0
+    EYES_PITCH = 0x3E8, EYES_YAW = 0x3F0,
+
+    ANGLE_PITCH = 0x0, ANGLE_YAW = 0x4, OF_YAW = 0, OF_PITCH = 1, CANNON_PITCH = 0x6D8
 };
 
 /* What the window's thread writes: whether a key is down, and how often it went down since the last frame, so
@@ -541,4 +543,64 @@ void controls_eyes(void)
     MEMF(camera + EYES_YAW) += turn_x * radians();
     MEMF(camera + EYES_PITCH) += look_up();
     turn_x = turn_y = 0;
+}
+
+/* A gun has one part that turns and one that tilts. The game adds the stick's speed to what it reads here and keeps its
+ * limits afterwards. */
+void controls_turret_angle(uint32_t original)
+{
+    const uint32_t angle = ARGUMENT(0), part = ARGUMENT(1);
+
+    library_original(original);
+    turn_frame = frame_number;
+    if (!setting(SETTING_MOUSE_CAMERA))
+        return;
+    if (part == OF_YAW) {
+        MEMF(angle + ANGLE_YAW) += turn_x * radians();
+        turn_x = 0;
+    } else if (part == OF_PITCH) {
+        MEMF(angle + ANGLE_PITCH) += look_up();
+        turn_y = 0;
+    }
+}
+
+void controls_cannon_angle(uint32_t original)
+{
+    const uint32_t angle = ARGUMENT(0), part = ARGUMENT(1);
+
+    library_original(original);
+    turn_frame = frame_number;
+    if (part == OF_YAW && setting(SETTING_MOUSE_CAMERA)) {
+        MEMF(angle + ANGLE_YAW) += turn_x * radians();
+        turn_x = 0;
+    }
+}
+
+/* The height goes in steps with the stick, from a number the figure keeps. */
+void controls_cannon(void)
+{
+    controls_figure();
+    if (!setting(SETTING_MOUSE_CAMERA))
+        return;
+    MEMF(g_ecx + CANNON_PITCH) += look_up();
+    turn_y = 0;
+}
+
+/* The flight turns by the stick times these two and the time of a frame, without a limit: the mouse asks for the
+ * stick that gives its angle. */
+void controls_sparx_flight(const ControlAddresses *game)
+{
+    const float yaw = 0.025f, pitch = 0.0225f, time = MEMF(game->frame_time);
+    const uint32_t axes = MEM32(game->pads) + PAD_AXES + PAD_AXES_SIZE * MEM8(game->port);
+    const float x = MEMF(axes + LEFT_X), y = MEMF(axes + LEFT_Y);
+
+    turn_frame = frame_number;
+    if (setting(SETTING_MOUSE_CAMERA) && time > 0) {
+        MEMF(axes + LEFT_X) = x + turn_x * radians() / (yaw * time);
+        MEMF(axes + LEFT_Y) = y + (MEM32(game->sparx_invert) ? look_up() : -look_up()) / (pitch * time);
+        turn_x = turn_y = 0;
+    }
+    library_original(game->sparx_flight);
+    MEMF(axes + LEFT_X) = x;
+    MEMF(axes + LEFT_Y) = y;
 }

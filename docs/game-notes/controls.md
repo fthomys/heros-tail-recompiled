@@ -57,5 +57,13 @@ Every camera is a class of its own. These two follow the player:
 Without any button or stick for 120 frames, counted at +0x38C, the follow camera goes behind the figure, unless the
 option "Camera" says passive.
 
+## Guns, cannons and Sparx
+
+| What | How it is aimed |
+|---|---|
+| `XSEItemHandler_Turret`, the gun of Spyro's four minigames | 0x000F9570 is the figure's frame at it. 0x000A9AE0 says where a part of it points: 0 the one that turns, with the angle at +0x4 of the answer, 1 the one that tilts, at +0x0. The stick's speed is added, then the limits count. X fires |
+| `XSEItemHandler_CannonOnPedestal` | 0x000F7490 and 0x0007E500, the same way. The height is the figure's number at +0x6D8, which the stick moves in steps of 0.05 between -0.1 and a limit of the cannon |
+| Sparx in his own levels | 0x00115160. Each frame turns him by the stick times 0.025 and tilts him by the stick times 0.0225, both times the length of the frame at 0x0034FBE4, 1 at full speed. The stick has no limit there. [0x00348538] turns up and down around |
+
 Each class of the game begins its table of functions with one that only returns the record of the class
 ([levels.md](levels.md#classes)), which has its name. That tells who is played.

@@ -80,6 +80,8 @@ mouse button is Spyro's breath, Hunter's bow and Sgt. Byrd's missiles.
 | acts, walking | go into the game's own words after it has read the controllers, together with what a controller says |
 | the camera behind the figure | the mouse adds its way to the turn of the frame and changes the pitch the camera wants; the game goes on looking after walls. After `camera-return` seconds without the mouse only the game decides |
 | through a figure's eyes | the mouse changes both angles |
+| guns, cannons | the mouse adds to the angles the game reads from them, and the game keeps its limits |
+| Sparx's flight | the mouse asks for the stick that turns him by its angle, as the game has no other way in |
 | breath | the wheel goes to the next one that was learned |
 | the pointer | belongs to the game while a figure can be moved, and is free otherwise. It disappears when it rests for three seconds |
 | menus | keys become buttons. `menu_pointer.c` asks the game where the rows of a menu are ([menus.md](../game-notes/menus.md)), chooses the one under the pointer, and turns a click into what the row does: confirming, the next value, a bar that follows, or the button a question's row stands for. A click beside the rows does nothing; where there are none it confirms |
@@ -105,5 +107,6 @@ disc with their addresses, one a line, which `recomp arrange` reads too:
 | `language_chosen` | before the game changes its language, on the European disc | the choice in its menu goes into `settings.ini`, or the next start would be in the console's language again |
 | `read_pads`, `follow`, `follow_ball` | in place of the game's, which run inside | the keys and the mouse |
 | `menu_frame` | before the frame of a menu | the mouse points at its rows |
-| `controls_figure`, `controls_eyes`, `controls_ease`, `controls_title` | before the game's | who is played, the camera in his eyes, how fast the camera may tilt, that START is awaited |
+| `turret_angle`, `cannon_angle`, `sparx_flight` | in place of the game's, which run inside | the mouse aims |
+| `controls_figure`, `controls_cannon`, `controls_eyes`, `controls_ease`, `controls_title` | before the game's | who is played, the camera in his eyes, how fast the camera may tilt, that START is awaited |
 | `device_made` | before Direct3D makes its pushbuffer | the GPU's semaphore exists, and no command has been sent yet: the toolkit has to know where to report progress |

@@ -20,7 +20,10 @@ static void new_game(void)
 
 static const ControlAddresses controls = {
     .read_pads = 0x001D2200, .follow = 0x00143BE0, .follow_ball = 0x001397B0, .port = 0x0044CC90,
-    .breath = 0x0043CD10, .breaths = 0x0043CD38, .pictures = { .table = 0x00347F10, .archives = 0x0034ECA4 }
+    .breath = 0x0043CD10, .breaths = 0x0043CD38,
+    .turret_angle = 0x000A93A0, .cannon_angle = 0x0007DE20, .sparx_flight = 0x00114AB0,
+    .pads = 0x0046FF98, .frame_time = 0x0034EC5C, .sparx_invert = 0x00347618,
+    .pictures = { .table = 0x00347F10, .archives = 0x0034ECA4 }
 };
 
 static void read_pads(void)
@@ -36,6 +39,21 @@ static void follow(void)
 static void follow_ball(void)
 {
     controls_follow(controls.follow_ball);
+}
+
+static void turret_angle(void)
+{
+    controls_turret_angle(controls.turret_angle);
+}
+
+static void cannon_angle(void)
+{
+    controls_cannon_angle(controls.cannon_angle);
+}
+
+static void sparx_flight(void)
+{
+    controls_sparx_flight(&controls);
 }
 
 static const MenuAddresses menus = {
@@ -58,6 +76,11 @@ static const DiscHook hooks[] = {
     HOOK_ENTER(0x000C4A20, controls_figure),
     HOOK_ENTER(0x0007DAF0, controls_ease),
     HOOK_ENTER(0x00033190, controls_title),
+    HOOK_ENTER(0x000F8C80, controls_figure),
+    HOOK_REPLACE(0x000A93A0, turret_angle),
+    HOOK_ENTER(0x000F6BA0, controls_cannon),
+    HOOK_REPLACE(0x0007DE20, cannon_angle),
+    HOOK_REPLACE(0x00114AB0, sparx_flight),
     HOOK_ENTER(0x001AE640, menu_frame),
 };
 
