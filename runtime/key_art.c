@@ -3,7 +3,7 @@
 #include <math.h>
 #include <string.h>
 
-#include <SDL3/SDL_keyboard.h>
+#include <SDL3/SDL_scancode.h>
 #include <SDL3/SDL_stdinc.h>
 
 #include "keys.h"
@@ -67,15 +67,24 @@ static void sample(const uint32_t *picture, uint32_t width, uint32_t height, flo
     }
 }
 
-/* The stone of the disc's plate, whose rim is left out, with a dark edge and the light from above. */
-static void draw_body(const Canvas *canvas, float x, float y, float w, float h, float round)
+typedef struct {
+    float x, y, w, h;
+    float round;                /* of the corners */
+    float shoulder;             /* of the upper corner on one side: left below 0, right above */
+    const float *color;         /* NULL for stone */
+} Body;
+
+/* Stone from the disc's plate, whose rim is left out, or one colour, with a dark edge and the light from above. */
+static void draw_body(const Canvas *canvas, const Body *body)
 {
+    const float x = body->x, y = body->y, w = body->w, h = body->h;
     enum { PLATE_LEFT = 5, PLATE_TOP = 12, PLATE_WIDTH = 22, PLATE_HEIGHT = 8 };
     const float unit = canvas->unit, edge = 1.1f * unit, rim = 1.4f * unit;
 
     for (int row = 0; row < canvas->side; row++)
         for (int column = 0; column < canvas->side; column++) {
-            const float dx = (float)column + 0.5f - x, dy = (float)row + 0.5f - y, far = outside(dx, dy, w, h, round);
+            const float dx = (float)column + 0.5f - x, dy = (float)row + 0.5f - y;
+            const float far = outside(dx, dy, w, h, dy < 0 && dx * body->shoulder > 0 ? fabsf(body->shoulder) : body->round);
             const float inner = far + edge, light = 0.55f - 0.45f * dy / (h / 2) - 0.12f * dx / (w / 2);
             float stone[4];
 
@@ -84,6 +93,7 @@ static void draw_body(const Canvas *canvas, float x, float y, float w, float h, 
             sample(canvas->source->plate, KEY_ART_UNITS, KEY_ART_UNITS, PLATE_LEFT + PLATE_WIDTH * (dx / w + 0.5f),
                    PLATE_TOP + PLATE_HEIGHT * (dy / h + 0.5f), stone);
             for (int i = 0; i < 3; i++) {
+                stone[i] = body->color ? body->color[i] : stone[i];
                 stone[i] = mixed(stone[i], stone[i] * (0.55f + 1.35f * light), SDL_clamp(1 + inner / rim, 0.0f, 1.0f));
                 stone[i] = mixed(stone[i], 12, SDL_clamp(inner + 0.5f, 0.0f, 1.0f));
             }
@@ -118,20 +128,36 @@ static void draw_lines(const Canvas *canvas, const char *lines, float x, float y
         }
 }
 
+/* The empty part of a character on one side, in pixels of the font. */
+static float blank(const KeyArtSource *source, const float place[4], bool right)
+{
+    const int left = (int)(place[0] * (float)source->font_width), end = (int)(place[2] * (float)source->font_width);
+    const int top = (int)(place[1] * (float)source->font_height), bottom = (int)(place[3] * (float)source->font_height);
+
+    for (int i = 0; i < end - left; i++)
+        for (int y = top; y < bottom; y++)
+            if (source->font[y * (int)source->font_width + (right ? end - 1 - i : left + i)] >> 24 > 0x60)
+                return (float)i;
+    return 0;
+}
+
 /* A word in the game's font around x, y, as large as it goes in there but not larger than `most` times. */
 static void draw_word(const Canvas *canvas, const char *word, float x, float y, float w, float most)
 {
     const KeyArtSource *source = canvas->source;
-    float wide = 0, high = 0, place[4], width, height, size;
+    float wide = 0, high = 0, place[4], width, height, size, first = 0, last = 0;
 
     for (const char *at = word; *at;)
         if (source->glyph(SDL_StepUTF8(&at, NULL), place, &width, &height)) {
+            first = wide > 0 ? first : blank(source, place, false);
+            last = blank(source, place, true);
             wide += width;
             high = SDL_max(high, height);
         }
     if (wide <= 0)
         return;
     size = SDL_min(most * canvas->unit, w / wide);
+    x += (last - first) * size / 2;
     for (int pass = 0; pass < 9; pass++) {
         /* The dark edge comes first, from all sides. */
         const float angle = (float)pass * SDL_PI_F / 4, off = pass < 8 ? 0.8f * canvas->unit : 0;
@@ -149,8 +175,10 @@ static void draw_word(const Canvas *canvas, const char *word, float x, float y, 
 
                     if (u < 0 || u > 1 || v < 0 || v > 1)
                         continue;
-                    sample(source->font, source->font_width, source->font_height, mixed(place[0], place[2], u) * (float)source->font_width,
-                           mixed(place[1], place[3], v) * (float)source->font_height, ink);
+                    /* Half a pixel inside, where the next character does not shine in. */
+                    sample(source->font, source->font_width, source->font_height,
+                           mixed(place[0] * (float)source->font_width + 0.5f, place[2] * (float)source->font_width - 0.5f, u),
+                           mixed(place[1] * (float)source->font_height + 0.5f, place[3] * (float)source->font_height - 0.5f, v), ink);
                     lay_grey(&canvas->pixels[row * canvas->side + column], pass < 8 ? 10 : 236, ink[3] / 255);
                 }
             left += width * size;
@@ -163,9 +191,17 @@ static void draw_mouse(const Canvas *canvas, int code)
 {
     const float unit = canvas->unit, middle = (float)canvas->side / 2;
     const bool wheel = code == MOUSE_WHEEL_UP || code == MOUSE_WHEEL_DOWN;
+    const bool side = code == MOUSE_BACK || code == MOUSE_FORWARD;
     const float w = 17 * unit, h = 23 * unit, round = 8 * unit, y = middle, buttons = y - h / 2 + 10 * unit;
 
-    draw_body(canvas, middle, middle, w, h, round);
+    /* The buttons for the thumb look out from behind the mouse. */
+    for (int i = 0; side && i < 2; i++) {
+        static const float lit[3] = { 250, 250, 250 }, dark[3] = { 95, 95, 95 };
+
+        draw_body(canvas, &(Body){ .x = middle - w / 2, .y = y + (i ? 4.6f : -2.6f) * unit, .w = 7 * unit, .h = 6.6f * unit,
+                                   .round = 2.4f * unit, .color = (code == MOUSE_BACK) == i ? lit : dark });
+    }
+    draw_body(canvas, &(Body){ .x = middle, .y = middle, .w = w, .h = h, .round = round });
     for (int row = 0; row < canvas->side; row++)
         for (int column = 0; column < canvas->side; column++) {
             const float px = (float)column + 0.5f - middle, py = (float)row + 0.5f;
@@ -184,8 +220,6 @@ static void draw_mouse(const Canvas *canvas, int code)
         }
     if (wheel)
         draw_lines(canvas, code == MOUSE_WHEEL_UP ? "044084" : "004480", middle - 2.6f * unit, y + 3 * unit, 0.65f * unit, 0.8f * unit, 236);
-    if (code == MOUSE_BACK || code == MOUSE_FORWARD)
-        draw_word(canvas, code == MOUSE_BACK ? "4" : "5", middle, y + 4.5f * unit, 9 * unit, 0.6f);
 }
 
 typedef struct { int code; const char *word, *german, *lines[2]; int columns, rows; } Label;
@@ -210,6 +244,55 @@ static const Label labels[] = {
     { SDL_SCANCODE_PAGEUP, "PgUp", "Bild+" }, { SDL_SCANCODE_PAGEDOWN, "PgDn", "Bild-" },
 };
 
+/* Lines first dark and wide, then light. */
+static void draw_sign(const Canvas *canvas, const char *const lines[2], int columns, int rows)
+{
+    const float unit = canvas->unit, middle = (float)canvas->side / 2;
+    const float x = middle - (float)columns * unit / 2, y = middle - (float)rows * unit / 2;
+
+    for (int pass = 0; pass < 2; pass++)
+        for (int i = 0; i < 2 && lines[i]; i++)
+            draw_lines(canvas, lines[i], x, y, unit, (pass ? 0.9f : 1.7f) * unit, pass ? 236 : 10);
+}
+
+/* What stands on a button and its shape: round, or that of a shoulder button or trigger on one side. */
+static const struct { const char *word, *lines[2]; int columns, rows, w, h, shoulder; } buttons[] = {
+    [ART_LB - BUTTON_ART] = { "LB", .w = 27, .h = 17, .shoulder = -8 },
+    [ART_RB - BUTTON_ART] = { "RB", .w = 27, .h = 17, .shoulder = 8 },
+    [ART_LT - BUTTON_ART] = { "LT", .w = 27, .h = 22, .shoulder = -10 },
+    [ART_RT - BUTTON_ART] = { "RT", .w = 27, .h = 22, .shoulder = 10 },
+    /* Two windows, one behind the other. */
+    [ART_VIEW - BUTTON_ART] = { .lines = { "0060650500", "939838" }, .columns = 9, .rows = 8, .w = 22, .h = 22 },
+    [ART_SWITCH_A - BUTTON_ART] = { "A", .w = 21, .h = 21 },
+    [ART_SWITCH_B - BUTTON_ART] = { "B", .w = 21, .h = 21 },
+    [ART_SWITCH_X - BUTTON_ART] = { "X", .w = 21, .h = 21 },
+    [ART_SWITCH_Y - BUTTON_ART] = { "Y", .w = 21, .h = 21 },
+    [ART_SWITCH_L - BUTTON_ART] = { "L", .w = 25, .h = 17, .shoulder = -8 },
+    [ART_SWITCH_R - BUTTON_ART] = { "R", .w = 25, .h = 17, .shoulder = 8 },
+    [ART_SWITCH_ZL - BUTTON_ART] = { "ZL", .w = 27, .h = 22, .shoulder = -10 },
+    [ART_SWITCH_ZR - BUTTON_ART] = { "ZR", .w = 27, .h = 22, .shoulder = 10 },
+    [ART_SWITCH_MINUS - BUTTON_ART] = { .lines = { "0080" }, .columns = 8, .rows = 0, .w = 21, .h = 21 },
+    [ART_SELECT - BUTTON_ART] = { "Select", .w = 31, .h = 15 },
+    [ART_SHARE - BUTTON_ART] = { "Share", .w = 31, .h = 15 },
+    [ART_CREATE - BUTTON_ART] = { "Create", .w = 31, .h = 15 },
+};
+
+static void draw_button(const Canvas *canvas, int code, int *width, int *height)
+{
+    static const float graphite[3] = { 62, 64, 72 };
+    const float unit = canvas->unit, middle = (float)canvas->side / 2;
+    const int i = code - BUTTON_ART, w = buttons[i].w, h = buttons[i].h;
+
+    draw_body(canvas, &(Body){ .x = middle, .y = middle, .w = (float)w * unit, .h = (float)h * unit, .color = graphite,
+                               .round = (buttons[i].shoulder ? 4 : (float)h / 2) * unit, .shoulder = (float)buttons[i].shoulder * unit });
+    if (buttons[i].word)
+        draw_word(canvas, buttons[i].word, middle, middle, (float)(w - 8) * unit, 0.75f);
+    else
+        draw_sign(canvas, buttons[i].lines, buttons[i].columns, buttons[i].rows);
+    *width = w + 1;
+    *height = h + 1;
+}
+
 void key_art_make(uint32_t *pixels, int times, int code, const KeyArtSource *source, int *width, int *height)
 {
     const Canvas canvas = { pixels, KEY_ART_UNITS * times, (float)times, source };
@@ -219,9 +302,13 @@ void key_art_make(uint32_t *pixels, int times, int code, const KeyArtSource *sou
     float w;
 
     memset(pixels, 0, sizeof *pixels * (size_t)canvas.side * (size_t)canvas.side);
+    if (code >= BUTTON_ART) {
+        draw_button(&canvas, code, width, height);
+        return;
+    }
     if (code >= MOUSE_LEFT) {
         draw_mouse(&canvas, code);
-        *width = 18;
+        *width = code == MOUSE_BACK || code == MOUSE_FORWARD ? 26 : 18;
         *height = 24;
         return;
     }
@@ -235,19 +322,14 @@ void key_art_make(uint32_t *pixels, int times, int code, const KeyArtSource *sou
     else if (code >= SDL_SCANCODE_1 && code <= SDL_SCANCODE_0)
         SDL_snprintf(name, sizeof name, "%d", (code - SDL_SCANCODE_1 + 1) % 10);
     else if (!label)
-        SDL_strlcpy(name, SDL_GetKeyName(SDL_GetKeyFromScancode((SDL_Scancode)code, SDL_KMOD_NONE, false)), sizeof name);
+        source->key_name(code, name, sizeof name);
 
     w = label && label->columns ? (float)SDL_max(label->columns + 11, 21) : SDL_utf8strlen(name) > 1 ? 31.0f : 21.0f;
-    draw_body(&canvas, middle, middle, w * unit, 21 * unit, 4 * unit);
-    if (label && label->columns) {
-        const float x = middle - (float)label->columns * unit / 2, y = middle - (float)label->rows * unit / 2;
-
-        for (int pass = 0; pass < 2; pass++)
-            for (int i = 0; i < 2 && label->lines[i]; i++)
-                draw_lines(&canvas, label->lines[i], x, y, unit, (pass ? 0.9f : 1.7f) * unit, pass ? 236 : 10);
-    } else {
+    draw_body(&canvas, &(Body){ .x = middle, .y = middle, .w = w * unit, .h = 21 * unit, .round = 4 * unit });
+    if (label && label->columns)
+        draw_sign(&canvas, label->lines, label->columns, label->rows);
+    else
         draw_word(&canvas, name, middle, middle, (w - 8) * unit, 0.9f);
-    }
     *width = (int)w + 1;
     *height = 22;
 }

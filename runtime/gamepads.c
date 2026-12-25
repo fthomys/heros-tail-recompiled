@@ -7,6 +7,7 @@
 #include <SDL3/SDL.h>
 
 #include "gamepads.h"
+#include "settings.h"
 #include "switch2.h"
 #include "xinput_xbox.h"
 
@@ -76,6 +77,33 @@ static SHORT upward(SDL_Gamepad *gamepad, SDL_GamepadAxis axis)
     return (SHORT)(-1 - axis_of(gamepad, axis));
 }
 
+static ButtonKind buttons_of(SDL_Gamepad *gamepad)
+{
+    switch (SDL_GetGamepadType(gamepad)) {
+    case SDL_GAMEPAD_TYPE_PS3:
+        return BUTTONS_PLAYSTATION;
+    case SDL_GAMEPAD_TYPE_PS4:
+        return BUTTONS_PLAYSTATION_4;
+    case SDL_GAMEPAD_TYPE_PS5:
+        return BUTTONS_PLAYSTATION_5;
+    case SDL_GAMEPAD_TYPE_GAMECUBE:
+        return BUTTONS_GAMECUBE;
+    case SDL_GAMEPAD_TYPE_XBOXONE:
+        return BUTTONS_XBOX_TODAY;
+    case SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_PRO:
+    case SDL_GAMEPAD_TYPE_NINTENDO_SWITCH_JOYCON_PAIR:
+        return BUTTONS_SWITCH;
+    default:
+        return BUTTONS_XBOX_360;
+    }
+}
+
+/* The GameCube's has only one on the right. */
+bool gamepads_shoulders(ButtonKind kind)
+{
+    return setting(SETTING_SHOULDER_BUTTONS) && kind != BUTTONS_XBOX && kind != BUTTONS_GAMECUBE;
+}
+
 static void read_pad(SDL_Gamepad *gamepad, XBOX_GAMEPAD *out)
 {
     static const struct { SDL_GamepadButton button; WORD bit; } digital[] = {
@@ -88,6 +116,7 @@ static void read_pad(SDL_Gamepad *gamepad, XBOX_GAMEPAD *out)
         { SDL_GAMEPAD_BUTTON_LEFT_STICK, XBOX_GAMEPAD_LEFT_THUMB },
         { SDL_GAMEPAD_BUTTON_RIGHT_STICK, XBOX_GAMEPAD_RIGHT_THUMB }
     };
+    const bool shoulders = gamepads_shoulders(buttons_of(gamepad));
 
     for (size_t i = 0; i < SDL_arraysize(digital); i++)
         if (SDL_GetGamepadButton(gamepad, digital[i].button))
@@ -96,11 +125,13 @@ static void read_pad(SDL_Gamepad *gamepad, XBOX_GAMEPAD *out)
     out->bAnalogButtons[XBOX_BUTTON_B] = pressed(gamepad, SDL_GAMEPAD_BUTTON_EAST);
     out->bAnalogButtons[XBOX_BUTTON_X] = pressed(gamepad, SDL_GAMEPAD_BUTTON_WEST);
     out->bAnalogButtons[XBOX_BUTTON_Y] = pressed(gamepad, SDL_GAMEPAD_BUTTON_NORTH);
-    out->bAnalogButtons[XBOX_BUTTON_BLACK] = pressed(gamepad, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER);
-    out->bAnalogButtons[XBOX_BUTTON_WHITE] = pressed(gamepad, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER);
-    out->bAnalogButtons[XBOX_BUTTON_LTRIGGER] =
+    out->bAnalogButtons[shoulders ? XBOX_BUTTON_LTRIGGER : XBOX_BUTTON_BLACK] =
+        pressed(gamepad, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER);
+    out->bAnalogButtons[shoulders ? XBOX_BUTTON_RTRIGGER : XBOX_BUTTON_WHITE] =
+        pressed(gamepad, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER);
+    out->bAnalogButtons[shoulders ? XBOX_BUTTON_BLACK : XBOX_BUTTON_LTRIGGER] =
         (BYTE)(SDL_GetGamepadAxis(gamepad, SDL_GAMEPAD_AXIS_LEFT_TRIGGER) >> 7);
-    out->bAnalogButtons[XBOX_BUTTON_RTRIGGER] =
+    out->bAnalogButtons[shoulders ? XBOX_BUTTON_WHITE : XBOX_BUTTON_RTRIGGER] =
         (BYTE)(SDL_GetGamepadAxis(gamepad, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) >> 7);
     out->sThumbLX = axis_of(gamepad, SDL_GAMEPAD_AXIS_LEFTX);
     out->sThumbLY = upward(gamepad, SDL_GAMEPAD_AXIS_LEFTY);
@@ -132,20 +163,6 @@ static int in_hand(SDL_Gamepad *gamepad)
 ButtonKind gamepads_buttons(void)
 {
     return (ButtonKind)SDL_GetAtomicInt(&first_buttons);
-}
-
-static ButtonKind buttons_of(SDL_Gamepad *gamepad)
-{
-    switch (SDL_GetGamepadType(gamepad)) {
-    case SDL_GAMEPAD_TYPE_PS3:
-    case SDL_GAMEPAD_TYPE_PS4:
-    case SDL_GAMEPAD_TYPE_PS5:
-        return BUTTONS_PLAYSTATION;
-    case SDL_GAMEPAD_TYPE_GAMECUBE:
-        return BUTTONS_GAMECUBE;
-    default:
-        return BUTTONS_XBOX;
-    }
 }
 
 /* The game may listen to port 1 alone, so the controller someone plays with goes there. */

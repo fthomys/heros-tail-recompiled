@@ -35,6 +35,13 @@ enum {
 static SDL_AtomicInt down[KEY_CODES], presses[KEY_CODES], mouse_x, mouse_y;
 static SDL_AtomicInt by_keys = { 1 }, playing_now;
 
+enum { KEY_NAME = 16 };
+static struct {
+    SDL_SpinLock lock;
+    char names[SDL_SCANCODE_COUNT][KEY_NAME];
+    SDL_AtomicInt version;
+} layout;
+
 /* The game's thread. */
 static bool keys[KEY_CODES], again[KEY_CODES];
 /* Of the mouse, in counts, until a camera takes it. */
@@ -49,6 +56,36 @@ static void press(int code, bool is_down)
         SDL_AddAtomicInt(&presses[code], 1);
     SDL_SetAtomicInt(&down[code], is_down);
     SDL_SetAtomicInt(&by_keys, 1);
+}
+
+void controls_learn_keys(void)
+{
+    for (int code = 1; code < SDL_SCANCODE_COUNT; code++) {
+        const char *name = SDL_GetKeyName(SDL_GetKeyFromScancode((SDL_Scancode)code, SDL_KMOD_NONE, false));
+
+        SDL_LockSpinlock(&layout.lock);
+        SDL_utf8strlcpy(layout.names[code], name, KEY_NAME);
+        SDL_UnlockSpinlock(&layout.lock);
+    }
+    SDL_AddAtomicInt(&layout.version, 1);
+}
+
+int controls_key_names(void)
+{
+    return SDL_GetAtomicInt(&layout.version);
+}
+
+void controls_key_name(int code, char *name, size_t size)
+{
+    *name = 0;
+    if (code <= 0 || code >= SDL_SCANCODE_COUNT)
+        return;
+    SDL_LockSpinlock(&layout.lock);
+    SDL_utf8strlcpy(name, layout.names[code], size);
+    SDL_UnlockSpinlock(&layout.lock);
+    /* That of an American keyboard, for keys the layout has no name for. */
+    if (!*name)
+        SDL_utf8strlcpy(name, SDL_GetScancodeName((SDL_Scancode)code), size);
 }
 
 void controls_event(const SDL_Event *event)
@@ -84,6 +121,9 @@ void controls_event(const SDL_Event *event)
         /* A table that is bumped into is no reason to take the mouse. */
         if (fabsf(event->motion.xrel) + fabsf(event->motion.yrel) > 3)
             SDL_SetAtomicInt(&by_keys, 1);
+        break;
+    case SDL_EVENT_KEYMAP_CHANGED:
+        controls_learn_keys();
         break;
     case SDL_EVENT_WINDOW_FOCUS_LOST:
         for (int i = 0; i < KEY_CODES; i++)

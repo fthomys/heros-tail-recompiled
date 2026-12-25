@@ -291,6 +291,7 @@ int window_run(int (*game)(void), int visible)
         place_window();
     }
     use_settings();
+    controls_learn_keys();
     gpu_on_frame(frame_ready);
     game_start = game;
     SDL_SetPointerProperty(properties, SDL_PROP_THREAD_CREATE_ENTRY_FUNCTION_POINTER,

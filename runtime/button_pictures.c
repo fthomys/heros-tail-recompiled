@@ -23,24 +23,31 @@ enum {
 };
 
 typedef struct { uint8_t picture, width, height; } Look;
-typedef struct { char letter; Look look[BUTTONS_KEYS]; } Row;
+/* `drawn` is what key_art.h makes instead of the look on the disc, 0 for none. */
+typedef struct { char letter; Look look[BUTTONS_KEYS]; int drawn[BUTTON_KINDS]; } Row;
 
 /* By where a button is on the controller. Black and white are the shoulder buttons of today's. What a console has
  * no picture for stays as on the Xbox. The game shows only the middle of a picture, as much as is said here. */
 static const Row rows[] = {
-    { 'A', { { 0x64, 16, 16 }, { 0x5D, 24, 24 }, { 0x75, 26, 26 } } },
-    { 'B', { { 0x65, 16, 16 }, { 0x5C, 24, 24 }, { 0x79, 24, 28 } } },
-    { 'E', { { 0x65, 16, 16 }, { 0x5C, 24, 24 }, { 0x79, 24, 28 } } },
-    { 'X', { { 0x68, 16, 16 }, { 0x62, 24, 24 }, { 0x76, 26, 26 } } },
-    { 'Y', { { 0x69, 16, 16 }, { 0x63, 24, 24 }, { 0x7A, 26, 24 } } },
-    { 'L', { { 0x66, 16, 16 }, { 0x5F, 28, 24 }, { 0x77, 32, 32 } } },
-    { 'R', { { 0x67, 16, 16 }, { 0x61, 28, 24 }, { 0x78, 32, 32 } } },
-    { 'K', { { 0x7E, 16, 16 }, { 0x5E, 28, 24 }, { 0x7E, 16, 16 } } },
-    { 'W', { { 0x7F, 16, 16 }, { 0x60, 28, 24 }, { 0x7B, 30, 18 } } },
-    { 'S', { { 0x7D, 32, 24 }, { 0x7D, 32, 24 }, { 0x7D, 32, 24 } } },
+    { 'A', { { 0x64, 16, 16 }, { 0x5D, 24, 24 }, { 0x75, 26, 26 } }, { [BUTTONS_SWITCH] = ART_SWITCH_B } },
+    { 'B', { { 0x65, 16, 16 }, { 0x5C, 24, 24 }, { 0x79, 24, 28 } }, { [BUTTONS_SWITCH] = ART_SWITCH_A } },
+    { 'E', { { 0x65, 16, 16 }, { 0x5C, 24, 24 }, { 0x79, 24, 28 } }, { [BUTTONS_SWITCH] = ART_SWITCH_A } },
+    { 'X', { { 0x68, 16, 16 }, { 0x62, 24, 24 }, { 0x76, 26, 26 } }, { [BUTTONS_SWITCH] = ART_SWITCH_Y } },
+    { 'Y', { { 0x69, 16, 16 }, { 0x63, 24, 24 }, { 0x7A, 26, 24 } }, { [BUTTONS_SWITCH] = ART_SWITCH_X } },
+    { 'L', { { 0x66, 16, 16 }, { 0x5F, 28, 24 }, { 0x77, 32, 32 } },
+      { [BUTTONS_XBOX_TODAY] = ART_LT, [BUTTONS_XBOX_360] = ART_LT, [BUTTONS_SWITCH] = ART_SWITCH_ZL } },
+    { 'R', { { 0x67, 16, 16 }, { 0x61, 28, 24 }, { 0x78, 32, 32 } },
+      { [BUTTONS_XBOX_TODAY] = ART_RT, [BUTTONS_XBOX_360] = ART_RT, [BUTTONS_SWITCH] = ART_SWITCH_ZR } },
+    { 'K', { { 0x7E, 16, 16 }, { 0x5E, 28, 24 }, { 0x7E, 16, 16 } },
+      { [BUTTONS_XBOX_TODAY] = ART_LB, [BUTTONS_XBOX_360] = ART_LB, [BUTTONS_SWITCH] = ART_SWITCH_L } },
+    { 'W', { { 0x7F, 16, 16 }, { 0x60, 28, 24 }, { 0x7B, 30, 18 } },
+      { [BUTTONS_XBOX_TODAY] = ART_RB, [BUTTONS_XBOX_360] = ART_RB, [BUTTONS_SWITCH] = ART_SWITCH_R } },
+    { 'S', { { 0x7D, 32, 24 }, { 0x7D, 32, 24 }, { 0x7D, 32, 24 } },
+      { [BUTTONS_XBOX_TODAY] = ART_VIEW, [BUTTONS_SWITCH] = ART_SWITCH_MINUS, [BUTTONS_PLAYSTATION] = ART_SELECT,
+        [BUTTONS_PLAYSTATION_4] = ART_SHARE, [BUTTONS_PLAYSTATION_5] = ART_CREATE } },
 };
 
-/* While nobody needs the pictures of the two other consoles, their places hold those of keys. */
+/* The pictures of a console nobody uses give their places to those drawn here. */
 static struct { uint8_t picture; int code; Look look; uint32_t used; } places[] = {
     { 0x5C }, { 0x5D }, { 0x5E }, { 0x5F }, { 0x60 }, { 0x61 }, { 0x62 }, { 0x63 },
     { 0x75 }, { 0x76 }, { 0x77 }, { 0x78 }, { 0x79 }, { 0x7A }, { 0x7B }
@@ -112,22 +119,31 @@ static bool glyph(uint32_t character, float place[4], float *width, float *heigh
     return true;
 }
 
-static void forget_keys(void)
+static void forget_drawn(void)
 {
     for (size_t i = 0; i < SDL_arraysize(places); i++)
         places[i].code = 0;
     textures_show(0, 0, NULL);
 }
 
-/* The picture of a key, made when it is needed for the first time. */
-static Look look_of_key(int code)
+/* What the disc has for a kind, or comes closest to it. */
+static ButtonKind on_disc(ButtonKind kind)
+{
+    return kind < BUTTONS_KEYS ? kind
+         : kind == BUTTONS_PLAYSTATION_4 || kind == BUTTONS_PLAYSTATION_5 ? BUTTONS_PLAYSTATION : BUTTONS_XBOX;
+}
+
+/* The picture of a key or button, made when it is needed for the first time. */
+static Look drawn_look(int code, ButtonKind kind)
 {
     static KeyArtSource source;
-    size_t oldest = 0;
+    /* The first eight are the PlayStation's, the others the GameCube's. */
+    const size_t from = on_disc(kind) == BUTTONS_PLAYSTATION ? 8 : 0;
+    size_t oldest = from;
     int width, height;
     uint32_t *pixels;
 
-    for (size_t i = 0; i < SDL_arraysize(places); i++) {
+    for (size_t i = from; i < SDL_arraysize(places); i++) {
         if (places[i].code == code) {
             places[i].used = now;
             return places[i].look;
@@ -141,6 +157,7 @@ static Look look_of_key(int code)
         source.plate = decoded(PLATE, &side, &side);
         source.font = decoded((uint32_t)FONT_PICTURE, &source.font_width, &source.font_height);
         source.glyph = glyph;
+        source.key_name = controls_key_name;
     }
     source.german = setting_language() == LANGUAGE_GERMAN;
     pixels = SDL_malloc(4ull * KEY_ART_UNITS * KEY_ART_UNITS * (size_t)times * (size_t)times);
@@ -164,33 +181,51 @@ static ButtonKind kind_now(void)
     return chosen ? (ButtonKind)(chosen - 1) : controls_by_keys() ? BUTTONS_KEYS : gamepads_buttons();
 }
 
+/* Which button of the controller is the game's, by the letter that button had on the Xbox. */
+static const Row *row_on(char letter, bool shoulders)
+{
+    if (shoulders)
+        letter = letter == 'L' ? 'K' : letter == 'R' ? 'W' : letter == 'K' ? 'L' : letter == 'W' ? 'R' : letter;
+    for (size_t i = 0; i < SDL_arraysize(rows); i++)
+        if (rows[i].letter == letter)
+            return &rows[i];
+    return NULL;
+}
+
 void button_pictures_choose(const ButtonPictureAddresses *game)
 {
     static ButtonKind shown = BUTTONS_XBOX;
+    static bool shown_shoulders;
+    static int shown_names;
     const uint32_t found = panel_file(game->archives);
     const int wanted = gpu_picture_scale();
-    ButtonKind kind = kind_now();
+    const ButtonKind kind = kind_now();
+    const int names = controls_key_names();
+    const bool shoulders = kind != BUTTONS_KEYS && gamepads_shoulders(kind);
 
     now++;
-    if (found != file || wanted != times || kind != shown) {
+    if (found != file || wanted != times || kind != shown || shoulders != shown_shoulders || names != shown_names) {
         file = found;
         times = wanted;
         font = file ? file + MEM32(file + FILE_FONTS + MEM32(file + FILE_FONTS) + FONT_ROW_PLACE) : 0;
-        forget_keys();
+        forget_drawn();
     } else if (kind != BUTTONS_KEYS) {
         return;
     }
-    if (kind == BUTTONS_KEYS && !file)
-        kind = BUTTONS_XBOX;
     shown = kind;
-    for (uint32_t at = game->table; at < game->table + ROWS * ROW; at += ROW)
-        for (size_t i = 0; i < SDL_arraysize(rows); i++)
-            if (MEM32(at + ROW_LETTER) == (uint32_t)rows[i].letter) {
-                const int code = kind == BUTTONS_KEYS ? controls_key_for(rows[i].letter) : 0;
-                const Look look = code ? look_of_key(code) : rows[i].look[kind == BUTTONS_KEYS ? BUTTONS_XBOX : kind];
+    shown_shoulders = shoulders;
+    shown_names = names;
+    for (uint32_t at = game->table; at < game->table + ROWS * ROW; at += ROW) {
+        const Row *row = row_on((char)MEM32(at + ROW_LETTER), shoulders);
+        int code;
+        Look look;
 
-                MEM32(at + ROW_PICTURE) = PICTURE | look.picture;
-                MEM32(at + ROW_WIDTH) = look.width;
-                MEM32(at + ROW_HEIGHT) = look.height;
-            }
+        if (!row)
+            continue;
+        code = !file ? 0 : kind == BUTTONS_KEYS ? controls_key_for(row->letter) : row->drawn[kind];
+        look = code ? drawn_look(code, kind) : row->look[on_disc(kind)];
+        MEM32(at + ROW_PICTURE) = PICTURE | look.picture;
+        MEM32(at + ROW_WIDTH) = look.width;
+        MEM32(at + ROW_HEIGHT) = look.height;
+    }
 }

@@ -7,6 +7,7 @@
  * what is pressed, the game's thread takes it once a frame. */
 
 #include <stdbool.h>
+#include <stddef.h>
 #include <stdint.h>
 
 #include "button_pictures.h"
@@ -39,7 +40,13 @@ bool controls_by_keys(void);
 /* The key that does now what a button does, by its letter in the game's texts. 0 when there is none. */
 int controls_key_for(char letter);
 
-/* The window's thread. */
+/* What stands on a key with the player's keyboard layout. SDL may only be asked for that on the window's thread, so
+ * these are copies; the number grows when they change. On any thread. */
+void controls_key_name(int code, char *name, size_t size);
+int controls_key_names(void);
+
+/* The window's thread. Reads the names of the keys: once before the game starts, then with every new layout. */
+void controls_learn_keys(void);
 void controls_event(const union SDL_Event *event);
 void controls_window(struct SDL_Window *window);
 
