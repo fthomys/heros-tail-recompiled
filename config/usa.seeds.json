@@ -1,11 +1,31 @@
 [
   {
+    "start": "0x001225E0",
+    "note": "pointer at 0x0031E06C"
+  },
+  {
+    "start": "0x0012653C",
+    "note": "pointer at 0x001267C4"
+  },
+  {
+    "start": "0x0012659E",
+    "note": "pointer at 0x001267BC"
+  },
+  {
     "start": "0x001788B0",
     "note": "jump at 0x00282975"
   },
   {
     "start": "0x001F2B70",
     "note": "jump at 0x00282E75"
+  },
+  {
+    "start": "0x002781CC",
+    "note": "pointer at 0x00429364"
+  },
+  {
+    "start": "0x0027826E",
+    "note": "pointer at 0x00429358"
   },
   {
     "start": "0x00282970",
