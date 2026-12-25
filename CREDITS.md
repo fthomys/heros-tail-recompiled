@@ -8,7 +8,7 @@ their own disc.
 
 | What | Where | License |
 |---|---|---|
-| [The Found Expedition](https://github.com/fthomys/the-found-expedition) by Fabian Thomys: the translator, the runtime with its renderer, the build, the tools and the toolkit patches began as copies of its parts | `recomp/`, `runtime/`, `cmake/`, `tools/`, `patches/xboxrecomp/` | GPL-3.0-or-later |
+| [The Found Expedition](https://github.com/fthomys/the-found-expedition) by fthomys: the translator, the runtime with its renderer, the build, the tools and the toolkit patches began as copies of its parts | `recomp/`, `runtime/`, `cmake/`, `tools/`, `patches/xboxrecomp/` | GPL-3.0-or-later |
 | [xboxrecomp](https://github.com/sp00nznet/xboxrecomp) 0.19.0 by sp00nznet and contributors: the x86 to C translator, the Xbox kernel replacement and the graphics, sound and USB models | submodule `xboxrecomp/` | MIT, with the parts below |
 | APU and NV2A code from [xemu](https://github.com/xemu-project/xemu) (espes, Jannik Vogel, Matt Borgerson) | `xboxrecomp/src/apu/`, `xboxrecomp/src/nv2a/`, files listed in `xboxrecomp/NOTICE` | LGPL-2.1-or-later |
 | [SDL3](https://www.libsdl.org/) 3.4.22 by Sam Lantinga and contributors: window, input and the graphics card | downloaded by the build | zlib |
