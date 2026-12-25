@@ -30,9 +30,7 @@ metadata:
   checkout of a newer tag. Fixes to it are patches in
   `patches/xboxrecomp/`, applied to a copy in `build/toolkit`. Kernel
   answers that only this game needs are in `runtime/imports.c` instead.
-- Patches 0001 to 0020 are those of The Found Expedition, unchanged. New
-  ones start at 0022, so that a number means the same in both projects;
-  0021 is Android.
+- New patches start at 0022: 0021 is kept for Android.
 - The renderer uses SDL3's GPU interface, not OpenGL (deprecated on macOS)
   and not Vulkan directly (macOS would need a translation layer, and it is
   far more code for no speed). It draws with Vulkan, Direct3D 12 or Metal;

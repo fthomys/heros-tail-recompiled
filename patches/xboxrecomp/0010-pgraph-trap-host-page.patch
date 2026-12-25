@@ -2,8 +2,8 @@ PGRAPH trap on 16 KB host pages
 
 The software-method trap protects 4 KB from NV_PGRAPH on, but mprotect works
 in host pages, and on Apple silicon those are 16 KB. The first write to a
-PGRAPH register after the first 4 KB (0xFD401A88 in Pitfall: The Lost
-Expedition) then faults outside the range pgraph_posix_fault accepts, and the
+PGRAPH register after the first 4 KB (0xFD401A88 with the Direct3D
+of XDK 5659) then faults outside the range pgraph_posix_fault accepts, and the
 title's handler reports it as a crash. The trapped range is now the host page
 on POSIX, so those writes are performed by the decoder like the others.
 Windows keeps 4 KB.

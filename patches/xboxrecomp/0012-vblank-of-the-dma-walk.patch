@@ -4,8 +4,8 @@ The flip hold measures a frame from the vblank count its walk began in
 (nv2a_pb_exec_walk_begin), but only the segment scan took that sample. Under
 RECOMP_PB_WALK=dma the count stayed 0, so every flip was held for the one
 after the last target, however late the title was. Each vblank it missed
-became a credit, and it worked them off without any pacing: Pitfall: The Lost
-Expedition ran at 99 frames a second after loading a level.
+became a credit, and it worked them off without any pacing: a game for
+60 Hz ran at 99 frames a second after loading a level.
 
 diff --git a/src/kernel/nv2a_pb_scan.c b/src/kernel/nv2a_pb_scan.c
 index a339477..f405c34 100644

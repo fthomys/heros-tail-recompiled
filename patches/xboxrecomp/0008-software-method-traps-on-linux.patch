@@ -2,7 +2,7 @@ Software-method traps on Linux
 
 RECOMP_PGRAPH_TRAP was Windows only: on POSIX xbox_Nv2aPgraphTrapOn answered
 0, so a title that waits for D3D's software methods (XDK 3925 flips this way,
-and Pitfall: The Lost Expedition on XDK 5659 too) waited for its first frame
+and XDK 5659 too) waited for its first frame
 forever. The Windows code is reused as it stands, since the platform layer has
 critical sections, events and VirtualProtect. Only the write is done
 differently: there is no single step from a signal handler, so the x86-64 or

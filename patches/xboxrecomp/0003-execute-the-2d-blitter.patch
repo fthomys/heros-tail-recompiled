@@ -1,9 +1,8 @@
 Execute the 2D blitter
 
 D3D's CopyRects does not draw, it uses the GPU's image blit class. The
-executor ran only the 3D class, so every copy was dropped. Pitfall: The Lost
-Expedition copies each film frame into the back buffer this way and showed
-black films.
+executor ran only the 3D class, so every copy was dropped. A game
+that copies each film frame into the back buffer this way showed black films.
 
 --- a/src/kernel/nv2a_pb_exec.c
 +++ b/src/kernel/nv2a_pb_exec.c

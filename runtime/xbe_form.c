@@ -8,8 +8,8 @@
 
 enum { BASE = 0x104, CERTIFICATE = 0x118, HEADERS = 0x180, MEDIA = 0x9C };
 
-/* The two places tools change: which kinds of disc the certificate names, and the branch
- * behind this call. The values are those of the copies that config/ was made from. */
+/* The two places tools are known to change: which kinds of disc the certificate names, and the
+ * branch behind this call. */
 static const uint8_t media[] = { 0x02, 0x02, 0, 0 };
 static const uint8_t before_branch[] = { 0xE8, 0xCA, 0xFD, 0xFF, 0xFF, 0x85, 0xC0 };
 enum { BRANCH = sizeof before_branch, UNTOUCHED = 0x7D, IN_COPIES = 0xEB };
