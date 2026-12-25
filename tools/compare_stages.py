@@ -21,7 +21,7 @@ import tempfile
 import time
 from pathlib import Path
 
-from recompile import CONFIG, GEN, IMAGES, ORIG, load_configs
+from recompile import CONFIG, GEN, WORK, load_configs
 from toolkit import PATCHES, ROOT, commit, prepare, translator_program
 
 OUT = ROOT / "build" / "compare"
@@ -75,7 +75,7 @@ def toolkit_key(version):
 
 def parse(version, work, out, log, ours):
     out.mkdir(parents=True, exist_ok=True)
-    xbe, target = ORIG / version / "default.xbe", out / "default_analysis.json"
+    xbe, target = WORK / version / "default.xbe", out / "default_analysis.json"
     if ours:
         run_stage([translator_program(), "parse", xbe, "--json", target], log)
     else:
@@ -84,7 +84,7 @@ def parse(version, work, out, log, ours):
 
 def disasm(version, work, out, log, ours):
     seeds = [arg for path in seed_files(version) for arg in ("--seed-functions", path)]
-    arguments = [ORIG / version / "default.xbe", "--analysis-json", work / "default_analysis.json", "-o", out, *seeds]
+    arguments = [WORK / version / "default.xbe", "--analysis-json", work / "default_analysis.json", "-o", out, *seeds]
     if ours:
         (out / "asm").mkdir(parents=True, exist_ok=True)
         run_stage([translator_program(), "disasm", *arguments, "--listing"], log)
@@ -93,7 +93,7 @@ def disasm(version, work, out, log, ours):
 
 
 def lift(version, work, out, log, ours):
-    xbe, found = ORIG / version / "default.xbe", work / "disasm"
+    xbe, found = WORK / version / "default.xbe", work / "disasm"
     if ours:
         out.mkdir(parents=True, exist_ok=True)
         run_stage([translator_program(), "lift", xbe, "--analysis-json", work / "default_analysis.json",
@@ -180,7 +180,7 @@ def main():
     versions = sys.argv[1:] or [v for v in load_configs() if (GEN / v / "stamp.json").exists()]
     if not versions or not translator_program():
         raise SystemExit("Translate a disc and build the program first.")
-    jobs = [lambda image=image: compare_disc(image) for image in sorted(IMAGES.glob("*.iso"))]
+    jobs = [lambda image=image: compare_disc(image) for image in sorted(WORK.glob("*.iso"))]
     jobs += [lambda job=(version, stage): compare(*job) for stage in STAGES for version in versions]
     with concurrent.futures.ThreadPoolExecutor(6) as pool:
         results = list(pool.map(lambda job: job(), jobs))

@@ -38,7 +38,7 @@ endif
 endif
 endif
 
-VERSIONS := $(patsubst orig/%/default.xbe,%,$(wildcard orig/*/default.xbe))
+VERSIONS := $(patsubst work/%/default.xbe,%,$(wildcard work/*/default.xbe))
 PLAY := $(or $(GAME),$(firstword $(VERSIONS)))
 # The recipes also run in cmd.exe, which has no rm
 REMOVE = $(PYTHON) -c "import shutil, sys; [shutil.rmtree(d, ignore_errors=True) for d in sys.argv[1:]]"
@@ -56,7 +56,7 @@ translate:
 	@$(BOX) $(PYTHON) tools/recompile.py $(if $(ISO),--iso "$(ISO)") $(GAME)
 
 run: all
-	$(BOX) "build/$(PRESET)/bin/heros-tail-recompiled$(EXE)" --game orig/$(PLAY) $(ARGS)
+	$(BOX) "build/$(PRESET)/bin/heros-tail-recompiled$(EXE)" --game work/$(PLAY) $(ARGS)
 
 test: all
 	$(BOX) $(PYTHON) tools/run.py --preset $(PRESET) --seconds $(SECONDS) $(or $(GAME),$(VERSIONS)) $(ARGS)

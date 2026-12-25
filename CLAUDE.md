@@ -20,8 +20,8 @@ Personal preferences and paths of one machine stay out of it.
   emulator such as xemu is fine for comparing.
 - Both discs have to work: Europe and USA. A change made for one is applied to
   the other, with its own addresses.
-- Never commit the game or anything made from it: `work/`, `orig/`, `gen/`,
-  `build/`, no extracted assets, no screenshots, no recordings. Check
+- Never commit the game or anything made from it: `work/`, `gen/`, `build/`,
+  no extracted assets, no screenshots, no recordings. Check
   `git status` before every commit.
 - The original behaviour comes first and stays available. Improvements are
   switchable on top.

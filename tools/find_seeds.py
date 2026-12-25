@@ -37,7 +37,7 @@ def load(version):
     analysis = json.loads((work / "default_analysis.json").read_text(encoding="utf-8"))
     functions = json.loads((work / "disasm" / "functions.json").read_text(encoding="utf-8"))
     labels = json.loads((work / "disasm" / "labels.json").read_text(encoding="utf-8"))
-    xbe = (ROOT / "orig" / version / "default.xbe").read_bytes()
+    xbe = (ROOT / "work" / version / "default.xbe").read_bytes()
     code = {}
     for name in sorted({f["section"] for f in functions}):
         listing = work / "disasm" / "asm" / f"{name.lstrip('.')}.asm"

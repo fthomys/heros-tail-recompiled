@@ -32,14 +32,14 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def unpacked():
-    """The versions whose disc is in orig/."""
-    return [v for v in VERSIONS if (ROOT / "orig" / v / "default.xbe").exists()]
+    """The versions whose disc is in work/."""
+    return [v for v in VERSIONS if (ROOT / "work" / v / "default.xbe").exists()]
 
 
 def version_here():
-    """The first disc unpacked in orig/."""
+    """The first disc unpacked in work/."""
     if not unpacked():
-        sys.exit("no disc in orig/: put an image into work/ and run tools/recompile.py")
+        sys.exit("no disc is unpacked in work/: put an image there and run tools/recompile.py")
     return unpacked()[0]
 
 
@@ -113,7 +113,7 @@ def start(version, folder, options=(), env=(), preset="release", hidden=True, pr
         program = ROOT / "build" / preset / "bin" / "heros-tail-recompiled"
         if sys.platform == "win32":
             program = program.with_suffix(".exe")
-    command = [program, "--game", ROOT / "orig" / version, "--user-dir", folder / "user",
+    command = [program, "--game", ROOT / "work" / version, "--user-dir", folder / "user",
                *(["--shots", folder] if shots else []), *options]
     if hidden:
         command += ["--headless", "--mute"]
@@ -208,7 +208,7 @@ def main():
         if args.seeds:
             work = ROOT / "gen" / version / "analysis"
             subprocess.run([sys.executable, "-m", "tools.seed_from_log", results[version][0],
-                            ROOT / "orig" / version / "default.xbe",
+                            ROOT / "work" / version / "default.xbe",
                             "--functions", work / "disasm" / "functions.json",
                             "--seeds", ROOT / "config" / f"{version}.seeds.json",
                             "--analysis-json", work / "default_analysis.json"],

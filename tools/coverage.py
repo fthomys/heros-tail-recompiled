@@ -43,7 +43,7 @@ def load(version):
     analysis = json.loads((work / "default_analysis.json").read_text(encoding="utf-8"))
     summary = json.loads((work / "disasm" / "summary.json").read_text(encoding="utf-8"))
     functions = json.loads((work / "disasm" / "functions.json").read_text(encoding="utf-8"))
-    xbe = (ROOT / "orig" / version / "default.xbe").read_bytes()
+    xbe = (ROOT / "work" / version / "default.xbe").read_bytes()
     raw = {s["name"]: s for s in analysis["sections"]}
     return summary, functions, xbe, raw
 

@@ -4,8 +4,8 @@ How to set up, build and test: [docs/development](docs/development/README.md).
 
 ## Rules
 
-- Never commit the game or anything made from it: `work/`, `orig/`, `gen/`,
-  `build/`, no extracted assets, screenshots or recordings. `make check`
+- Never commit the game or anything made from it: `work/`, `gen/`, `build/`,
+  no extracted assets, screenshots or recordings. `make check`
   looks for them.
 - The game's code is recompiled, not rewritten and not emulated. Fixes
   and features are small additions on top, switchable, with the original

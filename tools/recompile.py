@@ -1,6 +1,6 @@
 """Translate a disc of Spyro: A Hero's Tail to C, with recomp prepare.
 
-    python tools/recompile.py                      every disc in work/ and orig/
+    python tools/recompile.py                      every disc in work/
     python tools/recompile.py europe               only this version
     python tools/recompile.py --iso path/to.iso    a disc image from elsewhere
     python tools/recompile.py --from recomp        redo this stage and the later ones
@@ -9,7 +9,7 @@ A stage whose inputs have not changed since the last run is skipped. recomp has 
 built first: python tools/build.py --program.
 
 A version is recognised by the sha256 of its default.xbe (config/<version>.json).
-Output goes to gen/<version>/, the unpacked disc to orig/<version>/.
+Output goes to gen/<version>/, the unpacked disc to work/<version>/.
 """
 
 import argparse
@@ -23,8 +23,7 @@ from progress import Board
 from toolkit import HOME, translator_program
 
 ROOT = Path(__file__).resolve().parent.parent
-ORIG = HOME / "orig"
-IMAGES = HOME / "work"
+WORK = HOME / "work"
 GEN = HOME / "gen"
 CONFIG = ROOT / "config"
 
@@ -82,12 +81,12 @@ def prepare(arguments, name, board):
 
 def translate(args, configs, board):
     images = [Path(p).resolve() for p in args.iso]
-    if not images and not all((ORIG / v / "default.xbe").exists() for v in args.versions or configs):
-        images = sorted(IMAGES.glob("*.iso"))
+    if not images and not all((WORK / v / "default.xbe").exists() for v in args.versions or configs):
+        images = sorted(WORK.glob("*.iso"))
     from_images = {}
     for image in images:
         from_images.setdefault(disc_version(image), image)
-    found = set(from_images) | {v for v in configs if (ORIG / v / "default.xbe").exists()}
+    found = set(from_images) | {v for v in configs if (WORK / v / "default.xbe").exists()}
     if args.iso and not args.versions:
         found = set(from_images)
 
@@ -95,11 +94,11 @@ def translate(args, configs, board):
     missing = [v for v in versions if v not in found]
     if missing or not versions:
         raise SystemExit(f"No disc found for {', '.join(missing) or 'any version'}. "
-                         f"Put the image into {IMAGES} or pass --iso.")
+                         f"Put the image into {WORK} or pass --iso.")
     later = ["--from", args.first_stage] if args.first_stage else []
 
     def one(version):
-        installed = (ORIG / version / "default.xbe").exists()
+        installed = (WORK / version / "default.xbe").exists()
         arguments = ["--again", version, *later] if installed or version not in from_images else [from_images[version]]
         return prepare(arguments, version, board)
 

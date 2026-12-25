@@ -73,7 +73,7 @@ struct SDL_Process;
 struct SDL_Process *start_program(const char *const *arguments);
 /* Waits for its end; NULL if it does not start. */
 char *run_program(const char *const *arguments, int *code);
-/* Where orig/ and gen/ are: the folder named, or HT_HOME, or the checkout. */
+/* Where work/ and gen/ are: the folder named, or HT_HOME, or the checkout. */
 const char *home_folder(const char *given);
 /* With slashes on every system. */
 const char *program_path(void);

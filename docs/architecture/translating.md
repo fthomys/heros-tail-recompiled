@@ -1,6 +1,6 @@
 # Translating
 
-`recomp prepare` unpacks a disc image into `orig/<version>/`, or copies a folder with an
+`recomp prepare` unpacks a disc image into `work/<version>/`, or copies a folder with an
 unpacked disc there, recognises the version by its hash, runs these stages and compiles the
 library. `tools/recompile.py` has it do the stages for both versions side by side:
 
@@ -27,7 +27,7 @@ its target up in a table of all functions.
 
 | Command | Files | What they do |
 |---|---|---|
-| `recomp prepare` | `prepare.c` | all of it for one disc image, which may be the standard input (`-`), or `--again` for a disc in `orig/`, with the lines below |
+| `recomp prepare` | `prepare.c` | all of it for one disc image, which may be the standard input (`-`), or `--again` for a disc in `work/`, with the lines below |
 | `recomp disc` | `disc.c`, `system.c` | recognises the version in a disc image by the sha256 of its `default.xbe`, and unpacks the image, as the toolkit's `xiso` does |
 | `recomp parse` | `xbe.c`, `kernel_names.c` | the header of the XBE, as the toolkit's `xbe_parser` writes it. The names of the kernel's exports are the toolkit's, written to C by `tools/kernel_names.py` |
 | `recomp disasm` | `decode.c`, `functions.c`, `disasm.c` | the instructions, the passes of the toolkit's `functions.py` in the same order, the files |
@@ -66,5 +66,5 @@ A stage runs again only when its inputs changed: the seeds, the sources of `reco
 whose sha256 is built into the program (`cmake/RecompKey.cmake`), or the list of hooks
 for the last stage (`gen/<version>/stamp.json`).
 
-`HT_HOME` names another folder for `orig/` and `gen/`, `HT_CLANG` the folder of another
+`HT_HOME` names another folder for `work/` and `gen/`, `HT_CLANG` the folder of another
 clang, `HT_TRANSLATOR` the folder of what `recomp` reads.

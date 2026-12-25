@@ -197,7 +197,7 @@ int options_parse(Options *o, int argc, char **argv)
         }
     }
     if (!o->game_dir[0]) {
-        fprintf(stderr, "No disc named: --game orig/<version>\n");
+        fprintf(stderr, "No disc named: --game work/<version>\n");
         return 2;
     }
     if (!o->user_dir[0])

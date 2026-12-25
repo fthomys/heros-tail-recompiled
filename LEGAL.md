@@ -8,7 +8,7 @@ disc of *Spyro: A Hero's Tail* as an image.
 
 The tools unpack that image and translate the game on your computer. What
 they make holds the game's code and content, which stays under its
-owners' copyright. Keep it on your computer and never share it: `orig/`,
+owners' copyright. Keep it on your computer and never share it: `work/`,
 `gen/` with the game libraries in it (`game.dll`, `game.so`,
 `game.dylib`), and the pictures and logs of test runs in `build/`. The program
 itself holds nothing of the game. The project's license, GPL-3.0-or-later,
@@ -46,5 +46,5 @@ project cannot change or remove them.
 ## No piracy
 
 Requests for game files or disc images, links to them, and uploads of the
-game's files or of anything in `work/`, `orig/` and `gen/` are not allowed in
+game's files or of anything in `work/` and `gen/` are not allowed in
 issues or pull requests. They are deleted.

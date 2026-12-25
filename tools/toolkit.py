@@ -20,7 +20,7 @@ SOURCE = ROOT / "xboxrecomp"
 PATCHES = ROOT / "patches" / "xboxrecomp"
 TOOLKIT = ROOT / "build" / "toolkit"
 STATE = ".state"
-# Where orig/ and gen/ are: here, or in the folder HT_HOME names.
+# Where work/ and gen/ are: here, or in the folder HT_HOME names.
 HOME = Path(os.environ.get("HT_HOME") or ROOT)
 
 

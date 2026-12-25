@@ -14,4 +14,4 @@ enough to find a regression in.
 
 **How to apply:** not every tiny edit by itself, but also no collected
 commit at the end of the day. Look at `git status` first: nothing from
-`orig/`, `gen/` or `build/`, no screenshots.
+`work/`, `gen/` or `build/`, no screenshots.

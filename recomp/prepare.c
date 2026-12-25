@@ -396,7 +396,7 @@ static void read_times(const char *path, long *times)
 static void translate(const char *home, const char *version, int from)
 {
     const char *self = program_path();
-    char *game = text_format("%s/gen/%s", home, version), *xbe = text_format("%s/orig/%s/default.xbe", home, version);
+    char *game = text_format("%s/gen/%s", home, version), *xbe = text_format("%s/work/%s/default.xbe", home, version);
     char *work = path_join(game, "analysis"), *log = path_join(game, "recompile.log");
     char *stamp_path = path_join(game, "stamp.json"), *times_path = path_join(game, "times.json");
     char *analysis = path_join(work, "default_analysis.json"), *disasm = path_join(work, "disasm");
@@ -498,10 +498,12 @@ static void count_bytes(uint64_t bytes, void *total)
     SDL_UnlockMutex(bar.lock);
 }
 
-/* Unpacks the image into orig/<version>/, which is there only when it is complete. */
+/* Unpacks the image into work/<version>/, which is there only when it is complete. The player keeps files of
+ * their own in work/, so nothing but our leftovers is deleted there. */
 static const char *unpack(const char *home, const char *disc_image)
 {
-    char *orig = path_join(home, "orig"), *gen = path_join(home, "gen"), **names, *installed, *partial, *xbe;
+    char *work = path_join(home, "work"), *gen = path_join(home, "gen"), **names, *installed, *partial, *xbe;
+    static const char unfinished[] = ".unpacking-";
     const char *version;
     uint64_t size;
     size_t count;
@@ -509,13 +511,13 @@ static const char *unpack(const char *home, const char *disc_image)
     Disc *disc;
 
     begin(READ, false);
-    if (!make_folders(orig) || !make_folders(gen))
+    if (!make_folders(work) || !make_folders(gen))
         fail("Cannot make the folders in %s.", home);
     /* What is left when the last time was cut short. */
-    names = folder_names(orig, &count);
+    names = folder_names(work, &count);
     for (size_t i = 0; i < count; i++) {
-        if (names[i][0] == '.' && strchr(names[i], '-')) {
-            char *left = path_join(orig, names[i]);
+        if (!strncmp(names[i], unfinished, sizeof unfinished - 1)) {
+            char *left = path_join(work, names[i]);
 
             remove_tree(left);
             free(left);
@@ -528,22 +530,26 @@ static const char *unpack(const char *home, const char *disc_image)
         stop_with(!disc_readable(disc_image) ? "no-file" : disc_unknown ? "unknown-disc" : "not-a-disc", disc_problem);
     end();
     say("@disc %s", version);
-    installed = text_format("%s/%s", orig, version);
-    partial = text_format("%s/.unpacking-%s", orig, version);
+    installed = text_format("%s/%s", work, version);
+    partial = text_format("%s/%s%s", work, unfinished, version);
     xbe = path_join(installed, "default.xbe");
     if (!is_file(xbe)) {
-        if (free_space(orig) < SPACE_NEEDED) {
+        if (free_space(work) < SPACE_NEEDED) {
             char gigabytes[16];
 
             snprintf(gigabytes, sizeof gigabytes, "%llu", (unsigned long long)(SPACE_NEEDED >> 30));
             stop_with("no-space", gigabytes);
         }
+        /* Only an empty folder goes away by this. */
+        SDL_RemovePath(installed);
+        if (SDL_GetPathInfo(installed, NULL))
+            fail("%s is in the way: it has files but no default.xbe.", installed);
         size = disc_size(disc);
         remove_tree(partial);
         begin(UNPACK, true);
         if (!disc_unpack(disc, partial, count_bytes, &size))
             stop_with(disc_readable(disc_image) ? "failed" : "no-file", disc_problem);
-        if (!remove_tree(installed) || !rename_path(partial, installed))
+        if (!rename_path(partial, installed))
             fail("Cannot move %s to %s: %s", partial, installed, SDL_GetError());
         end();
     }
@@ -552,7 +558,7 @@ static const char *unpack(const char *home, const char *disc_image)
     free(partial);
     free(installed);
     free(gen);
-    free(orig);
+    free(work);
     return version;
 }
 
@@ -581,13 +587,13 @@ static int most_compilers(void)
 /* A disc that is unpacked already has to be the version it is named after. */
 static const char *installed_version(const char *home, const char *version)
 {
-    char *path = text_format("%s/orig/%s/default.xbe", home, version), hash[65];
+    char *path = text_format("%s/work/%s/default.xbe", home, version), hash[65];
     size_t size;
     uint8_t *data;
     const char *found;
 
     if (!is_file(path))
-        fail("No disc of %s in %s/orig.", version, home);
+        fail("No disc of %s in %s/work.", version, home);
     data = read_whole(path, &size);
     xbe_known_hash(data, size, hash);
     free(data);

@@ -45,7 +45,7 @@ def show(version, addresses):
 
 
 def references(version, address):
-    program = Program(ROOT / "orig" / version / "default.xbe")
+    program = Program(ROOT / "work" / version / "default.xbe")
     pattern = struct.pack("<I", address)
     for name, start, raw, size in program.sections:
         at = program.data.find(pattern, raw, raw + size)
@@ -59,7 +59,7 @@ def references(version, address):
 
 
 def words(version, address, count):
-    program = Program(ROOT / "orig" / version / "default.xbe")
+    program = Program(ROOT / "work" / version / "default.xbe")
     for place in range(address, address + 4 * count, 4):
         value, = struct.unpack_from("<I", program.data, program.offset(place))
         text = program.text(value, re.compile(rb"[\x20-\x7E]{3,60}\0")) or ""

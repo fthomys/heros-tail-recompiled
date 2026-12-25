@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DASHES = re.compile("[\N{EN DASH}\N{EM DASH}]")
 LINK = re.compile(r"\]\(([^)\s]+)\)")
-GAME_FILE = re.compile(r"\.(xbe|iso|xiso|edb|sfx|xmv|xbx|bmp|wav|exe|dll)$|(^|/)Filelist\.|^(work|orig|gen|build)/",
+GAME_FILE = re.compile(r"\.(xbe|iso|xiso|edb|sfx|xmv|xbx|bmp|wav|exe|dll)$|(^|/)Filelist\.|^(work|gen|build)/",
                        re.IGNORECASE)
 
 

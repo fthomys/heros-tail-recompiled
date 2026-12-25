@@ -1,6 +1,5 @@
 # The game: never committed, every player supplies their own disc.
 /work/
-/orig*/
 *.iso
 *.xiso
 *.xbe

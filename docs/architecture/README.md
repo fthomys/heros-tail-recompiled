@@ -37,4 +37,4 @@ runtime/, toolkit's src/, SDL3 ------> CMake --------------> heros-tail-recompil
 | `packaging/` | the manifest of the Windows programs |
 | `xboxrecomp/` | the toolkit, an unmodified submodule: translator, Xbox kernel, GPU, sound, USB |
 | `docs/` | this documentation |
-| `work/`, `orig/`, `gen/`, `build/` | the disc images, the unpacked discs, the translated code, the programs; ignored by git |
+| `work/`, `gen/`, `build/` | the disc images with each disc unpacked in `work/<version>/`, the translated code, the programs; ignored by git |

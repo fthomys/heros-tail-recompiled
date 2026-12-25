@@ -1,7 +1,7 @@
 """The game's program, default.xbe, for the other tools: its sections, and what lies at an address.
 
     from program import VERSIONS, Program
-    program = Program(ROOT / "orig" / "europe" / "default.xbe")
+    program = Program(ROOT / "work" / "europe" / "default.xbe")
     program.data[program.offset(0x26E189)]
 """
 
