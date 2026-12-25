@@ -34,6 +34,15 @@ void *must(void *memory)
     return memory;
 }
 
+size_t room_for(size_t length, size_t more)
+{
+    enum { SPARE = 256 };
+
+    if (length > SIZE_MAX / 2 - SPARE || more > SIZE_MAX / 2 - SPARE - length)
+        fail("A text of %zu and %zu bytes is too long.", length, more);
+    return 2 * (length + more) + SPARE;
+}
+
 void list_add(List *list, uint32_t value)
 {
     if (list->count == list->room) {

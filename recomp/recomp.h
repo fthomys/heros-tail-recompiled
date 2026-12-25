@@ -21,6 +21,8 @@ typedef struct {
     uint32_t *at;
     size_t count, room;
 } List;
+/* What to allocate for `more` bytes and a zero behind `length` bytes, with some to spare. */
+size_t room_for(size_t length, size_t more);
 void list_add(List *list, uint32_t value);
 void list_sort(List *list);
 

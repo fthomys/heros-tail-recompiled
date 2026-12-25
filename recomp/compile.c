@@ -146,8 +146,8 @@ typedef struct {
 
 static void append(Bytes *bytes, const void *part, size_t length)
 {
-    if (bytes->length + length + 1 > bytes->room) {
-        bytes->room = 2 * (bytes->length + length) + 256;
+    if (length >= bytes->room - bytes->length) {
+        bytes->room = room_for(bytes->length, length);
         bytes->data = must(realloc(bytes->data, bytes->room));
     }
     memcpy(bytes->data + bytes->length, part, length);
