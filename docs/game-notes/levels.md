@@ -86,3 +86,6 @@ The engine knows its classes by records of four words, such as `Map_DragonVillag
 | 1 | the name |
 | 2 | the size of an object |
 | 3 | the function that makes one |
+
+Every class's table of functions begins with one that only returns the record. `tools/classes.py` finds them that way and
+lists them all.

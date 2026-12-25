@@ -2,6 +2,7 @@
 #include "d3d.h"
 #include "disc.h"
 #include "disc_constants.h"
+#include "menu_pointer.h"
 #include "recomp_types.h"
 #include "start_map.h"
 
@@ -37,6 +38,16 @@ static void follow_ball(void)
     controls_follow(controls.follow_ball);
 }
 
+static const MenuAddresses menus = {
+    .pads = 0x0046FF98, .port = 0x0044CC90, .choose = 0x001AE780, .place = 0x001AB100, .sound = 0x001542E0, .bar_frame = 0x000157A0, .choice_frame = 0x00014C60,
+    .question = 0x0034E6C0, .saving = 0x00348578
+};
+
+static void menu_frame(void)
+{
+    menu_pointer_menu(&menus);
+}
+
 static const DiscHook hooks[] = {
     HOOK_ENTER(0x00283020, device_made),
     HOOK_ENTER(0x00021D00, new_game),
@@ -47,6 +58,7 @@ static const DiscHook hooks[] = {
     HOOK_ENTER(0x000C4A20, controls_figure),
     HOOK_ENTER(0x0007DAF0, controls_ease),
     HOOK_ENTER(0x00033190, controls_title),
+    HOOK_ENTER(0x001AE640, menu_frame),
 };
 
 const Disc disc_usa = {

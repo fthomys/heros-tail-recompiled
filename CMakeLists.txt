@@ -48,6 +48,7 @@ set(RUNTIME_SOURCES
     runtime/crash.c
     runtime/d3d.c
     runtime/disc.c
+    runtime/engine.c
     runtime/files.c
     runtime/gamepads.c
     runtime/guest_threads.c
@@ -57,6 +58,7 @@ set(RUNTIME_SOURCES
     runtime/manual.c
     runtime/manual_europe.c
     runtime/manual_usa.c
+    runtime/menu_pointer.c
     runtime/packs.c
     runtime/sha256.c
     runtime/sound_device.c

@@ -24,6 +24,8 @@ The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
 | File | Does |
 |---|---|
 | `controls.c`, `keys.h` | [keyboard and mouse](#keyboard-and-mouse) |
+| `menu_pointer.c` | the mouse in [menus](#keyboard-and-mouse) |
+| `engine.c` | names of the game's classes, and calls of its functions |
 | `button_pictures.c` | the buttons in the game's texts as they look on the controller in use, by changing the [table](../game-notes/archives.md#button-pictures) of the letters. What the disc has no picture for is drawn by `key_art.c` and shown by the renderer in the place of a button of a console nobody uses |
 | `key_art.c` | draws keys, the mouse and today's buttons, as large as the picture is drawn, from the stone and the font on the player's disc. The names of the keys come from the window's thread, which alone may ask SDL for them |
 | `console.c` | the console's language, its TV standard and picture setting, which have to [fit together](../game-notes/discs.md#tv-standard-and-picture), and its sound setting, which follows the sound mode |
@@ -79,8 +81,8 @@ mouse button is Spyro's breath, Hunter's bow and Sgt. Byrd's missiles.
 | the camera behind the figure | the mouse adds its way to the turn of the frame and changes the pitch the camera wants; the game goes on looking after walls. After `camera-return` seconds without the mouse only the game decides |
 | through a figure's eyes | the mouse changes both angles |
 | breath | the wheel goes to the next one that was learned |
-| the pointer | belongs to the game while a figure can be moved, and is free otherwise |
-| menus | arrows or W, A, S, D, Enter or a click to choose, Escape or the right button to go back |
+| the pointer | belongs to the game while a figure can be moved, and is free otherwise. It disappears when it rests for three seconds |
+| menus | keys become buttons. `menu_pointer.c` asks the game where the rows of a menu are ([menus.md](../game-notes/menus.md)), chooses the one under the pointer, and turns a click into what the row does: confirming, the next value, a bar that follows, or the button a question's row stands for. A click beside the rows does nothing; where there are none it confirms |
 
 The window's thread notes what is down and counts presses, so that one shorter than a frame is not lost; the game's
 thread takes both when it reads the controllers.
@@ -102,5 +104,6 @@ disc with their addresses, one a line, which `recomp arrange` reads too:
 | `new_game` | before the game lays out a new game | `HT_START_MAP` puts another map in as the first one, to look at a level without playing up to it |
 | `language_chosen` | before the game changes its language, on the European disc | the choice in its menu goes into `settings.ini`, or the next start would be in the console's language again |
 | `read_pads`, `follow`, `follow_ball` | in place of the game's, which run inside | the keys and the mouse |
+| `menu_frame` | before the frame of a menu | the mouse points at its rows |
 | `controls_figure`, `controls_eyes`, `controls_ease`, `controls_title` | before the game's | who is played, the camera in his eyes, how fast the camera may tilt, that START is awaited |
 | `device_made` | before Direct3D makes its pushbuffer | the GPU's semaphore exists, and no command has been sent yet: the toolkit has to know where to report progress |

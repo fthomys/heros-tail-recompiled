@@ -30,6 +30,7 @@ nothing then.
 | read machine code | `show_code.py europe 283EC0`, with `--refs` who uses an address |
 | find a function in the other version | `find_same.py europe 0x283EC0` |
 | find functions the analysis missed | `find_seeds.py` |
+| list the classes, or the functions of one | `classes.py europe GUI_Menu --functions` |
 | see what is translated | `coverage.py` |
 | play every level for a moment | `levels.py usa`, with `--window` to watch |
 | look at the pictures in the archives | `textures.py europe 0x01000028 --sheet` |
@@ -56,7 +57,8 @@ nothing it makes is kept or published.
 | `HT_GPU_FRAMES=25:120` | with `--shots`, saves 120 frames in a row from second 25 on, more such pairs after commas; with `HT_GPU_BATCHES` also the list of each |
 | `HT_GPU_FULL_SHOTS=1` | pictures as large as they were drawn, not in the game's size |
 | `HT_START_MAP=0x01000039` | a new game begins on that map ([levels.md](../game-notes/levels.md#the-maps)); one the game does not have prints the list |
-| `HT_KEYS=60000:W+Space:1500,62000:mouse:200:-50` | holds keys for so many milliseconds, by SDL's names with `_` for a space or as `mouse-left` and `wheel-up`, and moves the mouse |
+| `HT_KEYS=60000:W+Space:1500,62000:mouse:200:-50` | holds keys for so many milliseconds, by SDL's names with `_` for a space or as `mouse-left` and `wheel-up`, and moves the mouse; `62000:point:320:240` puts it on that place of the game's 640 by 480 |
+| `HT_MENUS=1` | writes every menu of the game into the log, with the class, the number and the place of each row |
 | `HT_WINDOW_AT=2560,0` | where the window appears, for several games side by side |
 | `HT_SLOW_FRAMES=25` | lists the frames above 25 ms and what they did |
 | `HT_FRAME_TIMES=FILE` | when each frame came: `d` the renderer hands it over, `s` the window shows it, `f` new contents of a surface the game wrote itself, each with beginning, end and the number of vertical blanks |

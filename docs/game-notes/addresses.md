@@ -77,6 +77,22 @@ Functions and variables of the program, for both versions.
 | 0x0043DCE0 | 0x0043CD10 | Spyro's breath |
 | 0x0043DD08 | 0x0043CD38 | what he has learned |
 
+## Menus
+
+[menus.md](menus.md)
+
+| Europe | USA | What |
+|---|---|---|
+| 0x001AF330 | 0x001AE640 | a frame of a menu |
+| 0x001AF470 | 0x001AE780 | chooses a row by its number |
+| 0x001ABE90 | 0x001AB100 | where something is on the screen |
+| 0x00154C40 | 0x001542E0 | plays a sound: 0x1AF00010 for another row, 0x1AF00017 for a change |
+| 0x00014D60 | 0x00014C60 | a frame of a row with one of several values |
+| 0x00015980 | 0x000157A0 | a frame of a row with a bar |
+| 0x0034F648 | 0x0034E6C0 | the buttons of questions |
+| 0x00349500 | 0x00348578 | the buttons for saving |
+| 0x003494E0 | none | the same in the order of the rows |
+
 ## Buttons in texts
 
 | Europe | USA | What |

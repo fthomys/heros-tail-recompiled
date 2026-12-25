@@ -44,7 +44,10 @@ the order. A box counts for both discs unless it says otherwise.
       the choice in the game's options is kept ([discs.md](game-notes/discs.md#language))
 - [x] The keyboard and the mouse, without imitating a controller: every figure's own acts, the camera, aiming
       through a figure's eyes, the menus. Keys of one's own choice are in `settings.ini` so far
-- [ ] The mouse aims at the guns and cannons and moves Sparx's cross, and points in menus
+- [x] The mouse points in menus: rows, values, bars, questions and places for saved games. In the atlas, the shop and
+      other lists the wheel turns the pages
+- [ ] The mouse points at the lines of the atlas and the shop
+- [ ] The mouse aims at the guns and cannons and moves Sparx's cross
 - [ ] Keyboard and mouse played by hand: the feel of the mouse, its capture and return
 - [x] Every level, boss and minigame loads and runs, each for 20 seconds steered by a script
       (`tools/levels.py`)

@@ -64,6 +64,14 @@ none and from 513 on for the mouse: left, middle, right, back, forward, wheel up
 | the strong attack | F, middle button | | pause | Escape |
 | talk, use, shield | E | | brake | left Ctrl |
 
+In menus these do not change:
+
+| | Key | Mouse |
+|---|---|---|
+| choose | arrows, W, A, S, D | the pointer, the wheel |
+| confirm, change a value | Enter, Space | left button; bars can be drawn |
+| back | Escape, Backspace | right button |
+
 ## Environment
 
 Any `RECOMP_*` variable of

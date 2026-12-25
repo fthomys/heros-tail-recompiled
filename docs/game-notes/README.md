@@ -12,6 +12,7 @@ as one.
 | [archives.md](archives.md) | the files in the archives, pictures, the buttons of all three consoles |
 | [graphics.md](graphics.md) | what a frame is made of, the vertex programs |
 | [levels.md](levels.md) | the list of maps, how a new game begins, the classes |
+| [menus.md](menus.md) | the interface: menus, their rows and where they are |
 | [saved-games.md](saved-games.md) | the file, on the Xbox and on the PlayStation 2 |
 | [sound.md](sound.md) | the game's own mixer, the voices |
 | [addresses.md](addresses.md) | every known function and variable, for both versions |

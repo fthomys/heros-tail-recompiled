@@ -9,6 +9,7 @@
 #include "controls.h"
 #include "gpu/gpu.h"
 #include "gpu/timing.h"
+#include "menu_pointer.h"
 #include "packs.h"
 #include "recomp_exit_hook.h"
 #include "settings.h"
@@ -261,8 +262,26 @@ static void next_pack(void)
         SDL_SetWindowTitle(window, notice);
 }
 
+/* From the window to the 640x480 of the game's screen. Tests without a window give those themselves. */
+static void point(float x, float y)
+{
+    const float density = window ? SDL_GetWindowPixelDensity(window) : 1.0f;
+    int width = 640, height = 480;
+    SDL_Rect all, area;
+
+    if (window)
+        SDL_GetWindowSizeInPixels(window, &width, &height);
+    all = free_area(width, height);
+    area = picture_area(all.w, all.h);
+    if (area.w && area.h)
+        menu_pointer_moved((x * density - (float)(all.x + area.x)) * 640 / (float)area.w,
+                           (y * density - (float)(all.y + area.y)) * 480 / (float)area.h);
+}
+
 static void handle(const SDL_Event *event)
 {
+    if (event->type == SDL_EVENT_MOUSE_MOTION)
+        point(event->motion.x, event->motion.y);
     controls_event(event);
     switch (event->type) {
     case SDL_EVENT_QUIT:
