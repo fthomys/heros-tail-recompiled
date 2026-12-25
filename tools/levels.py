@@ -42,8 +42,9 @@ def levels():
 
 def presses(version, seconds):
     menu = MENU[version]
-    script = [f"{t}000:start" for t in range(menu - 3, menu + 3)]
-    script += [f"{menu * 1000 + 2500 + 700 * i}:a" for i in range(24)]
+    # START does nothing in the menu, and with several games at once the title can come late
+    script = [f"{t}000:start" for t in range(menu - 3, menu + 12)]
+    script += [f"{menu * 1000 + 2500 + 1000 * i}:a" for i in range(18)]
     for t in range(menu + TO_LEVEL, seconds, 6):
         script += [f"{t}000:lup:2500", f"{t + 1}500:a", f"{t + 3}000:lright:700", f"{t + 4}000:b", f"{t + 5}000:lup:900"]
     return ",".join(script)

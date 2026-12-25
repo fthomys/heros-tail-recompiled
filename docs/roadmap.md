@@ -39,13 +39,12 @@ the order. A box counts for both discs unless it says otherwise.
 - [x] A new game: its place is saved, the level loads, the first scene plays
 - [x] Dragon Village, with Spyro in the player's hands
 - [ ] Full speed, at 50 Hz on the European disc and 60 Hz on the US one
-- [ ] Saving and loading
+- [x] Saving, saving by itself and loading, on the US disc
 - [ ] All six languages of the European disc. The game takes the language from the console
       ([discs.md](game-notes/discs.md#language))
 - [ ] The keyboard and mouse without a controller
-- [x] Every level, boss and minigame of the US disc loads and runs (`tools/levels.py`), each for
-      20 seconds
-- [ ] The same on the European disc
+- [x] Every level, boss and minigame loads and runs, each for 20 seconds steered by a script
+      (`tools/levels.py`)
 - [ ] Even frames, measured in a level
 - [ ] The whole game played through
 
