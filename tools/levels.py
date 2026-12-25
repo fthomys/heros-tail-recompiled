@@ -21,7 +21,7 @@ import threading
 from pathlib import Path
 
 from program import VERSIONS
-from run import ROOT, read_bmp, start, write_png
+from run import ROOT, convert_pictures, read_bmp, start, write_png
 
 NOTES = ROOT / "docs" / "game-notes" / "levels.md"
 FOLDER = ROOT / "build" / "runs" / "levels"
@@ -80,10 +80,11 @@ def play(version, number, code, args, place):
         said.append(f"ended by itself, {code & 0xffffffff:#x}")
     if not seen or max(seen) < 200:
         said.append("nothing to see")
-    elif seen[-1] < 200:
+    elif max(seen[-8:]) < 200:     # a little black is Spyro dying and starting over
         said.append("empty at the end")
     if len({b"".join(rows) for _, rows in late[-5:]}) == 1:
         said.append("the picture stands still")
+    convert_pictures(folder)
     return said + faults, late[len(late) // 2::max(1, len(late) // 4)][:2]
 
 

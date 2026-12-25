@@ -43,7 +43,9 @@ the order. A box counts for both discs unless it says otherwise.
 - [ ] All six languages of the European disc. The game takes the language from the console
       ([discs.md](game-notes/discs.md#language))
 - [ ] The keyboard and mouse without a controller
-- [ ] Every level loads and runs (`tools/levels.py`)
+- [x] Every level, boss and minigame of the US disc loads and runs (`tools/levels.py`), each for
+      20 seconds
+- [ ] The same on the European disc
 - [ ] Even frames, measured in a level
 - [ ] The whole game played through
 
@@ -86,7 +88,10 @@ decided.
 - [ ] Button pictures that match the controller in use
 - [ ] The developers' menu for cheats and debugging
       ([program.md](game-notes/program.md#traces-of-the-developers))
-- [ ] Saved games as on a PC: one file per place, backups, the same for both discs
+- [ ] Saved games as on a PC: one file per place with level, playing time and date in its name, backups,
+      the same places for both discs
+- [ ] Importing saved games from an Xbox and from the PlayStation 2 version, whose file is nearly the
+      same ([saved-games.md](game-notes/saved-games.md)). The chosen file is only read
 - [ ] The game on the player's Discord profile
 - [ ] Sound modes by ear: surround 5.1, spatial sound on headphones, Pro Logic II
 
