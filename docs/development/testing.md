@@ -31,6 +31,7 @@ nothing then.
 | find a function in the other version | `find_same.py europe 0x283EC0` |
 | find functions the analysis missed | `find_seeds.py` |
 | see what is translated | `coverage.py` |
+| find flicker | `run.py usa --env HT_GPU_FRAMES=25:120`, then `flicker.py build/runs/usa` |
 | compare the draws of two frames | `frame_diff.py`, and `vertex_program.py` for a vertex program one of them names |
 
 ## Continuous integration
@@ -50,6 +51,7 @@ nothing it makes is kept or published.
 | `HT_GPU_FRESH=WORD` | changes every shader with Vulkan and on a Mac, so that a run meets them as on the very first start; take another word each time |
 | `HT_GPU_SURFACES=DIR` | saves everything the game draws into, with each picture of `--shots` |
 | `HT_GPU_BATCHES=FILE` | lists what the frame after such a picture draws and clears, with its textures and their first bytes, vertices, combiners, constants, blending, alpha test and stencil |
+| `HT_GPU_FRAMES=25:120` | with `--shots`, saves 120 frames in a row from second 25 on, more such pairs after commas; with `HT_GPU_BATCHES` also the list of each |
 | `HT_GPU_FULL_SHOTS=1` | pictures as large as they were drawn, not in the game's size |
 | `HT_START_MAP=0x01000039` | a new game begins on that map ([levels.md](../game-notes/levels.md)); one the game does not have prints the list |
 | `HT_SLOW_FRAMES=25` | lists the frames above 25 ms and what they did |
