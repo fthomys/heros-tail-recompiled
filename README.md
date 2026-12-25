@@ -36,8 +36,8 @@
 > affiliated with or endorsed by Activision, Eurocom or Microsoft
 > ([more](LEGAL.md#not-the-original-game-not-affiliated)).
 
-The game cannot be played yet. On Windows both discs show the company logos and the title
-logo; the program also builds on Linux.
+The game cannot be played yet. On Windows both discs get to the title screen and the main menu;
+the program also builds on Linux.
 
 ## Features
 
@@ -45,7 +45,7 @@ logo; the program also builds on Linux.
 - The graphics card draws the game through Vulkan, Direct3D 12 or Metal.
 - The films play with the game's own decoder.
 - Controllers of the Xbox, the PlayStation and the Switch are passed on to the game. Not tried
-  with this game yet.
+  by hand yet.
 
 What comes next, and what is planned after that, is on the [roadmap](docs/roadmap.md).
 

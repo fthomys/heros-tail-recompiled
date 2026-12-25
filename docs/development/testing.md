@@ -49,7 +49,7 @@ nothing it makes is kept or published.
 | `HT_GPU_DEBUG=1` | SDL's checks and, where they are installed, Vulkan's validation layers; prints how long each shader took |
 | `HT_GPU_FRESH=WORD` | changes every shader with Vulkan and on a Mac, so that a run meets them as on the very first start; take another word each time |
 | `HT_GPU_SURFACES=DIR` | saves everything the game draws into, with each picture of `--shots` |
-| `HT_GPU_BATCHES=FILE` | lists what the frame after such a picture draws, with its textures, matrices, blending, alpha test and stencil |
+| `HT_GPU_BATCHES=FILE` | lists what the frame after such a picture draws and clears, with its textures and their first bytes, vertices, combiners, constants, blending, alpha test and stencil |
 | `HT_GPU_FULL_SHOTS=1` | pictures as large as they were drawn, not in the game's size |
 | `HT_SLOW_FRAMES=25` | lists the frames above 25 ms and what they did |
 | `HT_FRAME_TIMES=FILE` | when each frame came: `d` the renderer hands it over, `s` the window shows it, `f` new contents of a surface the game wrote itself, each with beginning, end and the number of vertical blanks |

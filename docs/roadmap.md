@@ -26,14 +26,16 @@ the order. A box counts for both discs unless it says otherwise.
 - [x] The engine starts and reads its archives
 - [x] The first pictures with our renderer: company logos and the title logo with the legal text
 - [x] The logo films play
-- [ ] The picture after the title logo, which stays black while the game goes on drawing
-- [ ] `main` waits in an endless loop once the game runs, which keeps a whole core busy here
-- [ ] The controller is found, title screen and main menu follow it
+- [x] The title screen: the world in 3D, shadows, glow, text
+- [ ] What our renderer draws compared with `--software`
+- [x] The controller is found, title screen and main menu follow it. So far with buttons pressed by a
+      script, not by hand
 - [ ] Sound, and music that goes on
 
 ## 3. Playable from start to end
 
-- [ ] A new game to Dragon Village, with Spyro in the player's hands
+- [x] A new game: its place is saved, the level loads, the first scene plays
+- [ ] Dragon Village, with Spyro in the player's hands
 - [ ] Full speed, at 50 Hz on the European disc and 60 Hz on the US one
 - [ ] Saving and loading
 - [ ] All six languages of the European disc. The game takes the language from the console
@@ -46,7 +48,8 @@ the order. A box counts for both discs unless it says otherwise.
 ## 4. Linux and macOS
 
 - [x] The CI builds the program and the translator on Linux (no game there)
-- [ ] The same on Windows, then on macOS
+- [x] The same on Windows
+- [ ] The same on macOS
 - [ ] The CI runs the tests that need no disc
 - [ ] The game runs on Linux
 - [ ] The game runs on a Mac with Apple silicon
