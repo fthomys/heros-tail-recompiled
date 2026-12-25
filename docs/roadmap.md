@@ -92,7 +92,9 @@ decided.
 - [ ] Importing saved games from an Xbox and from the PlayStation 2 version, whose file is nearly the
       same ([saved-games.md](game-notes/saved-games.md)). The chosen file is only read
 - [ ] The game on the player's Discord profile
-- [ ] Sound modes by ear: surround 5.1, spatial sound on headphones, Pro Logic II
+- [ ] Dolby Digital 5.1, which the Xbox made for its digital output, in place of Pro Logic II, which this
+      version never had
+- [ ] Sound modes by ear: surround 5.1, spatial sound on headphones
 
 ## Android
 
