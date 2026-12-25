@@ -35,8 +35,9 @@ nothing then.
 
 ## Continuous integration
 
-`.github/workflows/build.yml` builds the program and the translator on Linux when code changes, and runs
-`check.py`, `sound-check` and `lift_test.py`. It never sees the game.
+`.github/workflows/build.yml` builds the program and `recomp` on Windows and Linux when code changes. A warning
+in our own code is an error there (`HT_WARNINGS_AS_ERRORS`). It never sees the game, tests nothing yet, and
+nothing it makes is kept or published.
 
 ## Environment
 

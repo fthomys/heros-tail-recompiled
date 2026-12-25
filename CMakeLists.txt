@@ -16,6 +16,8 @@ if(RECOMP_ABI_CHECK)
     add_compile_definitions(RECOMP_ABI_CHECK=1)
 endif()
 
+option(HT_WARNINGS_AS_ERRORS "A warning in our own code ends the build, as in the CI" OFF)
+
 add_compile_definitions(WIN32_LEAN_AND_MEAN NOMINMAX)
 # The game libraries find the guest's registers through this (patch 0011).
 add_compile_definitions(RECOMP_REGS_BLOCK=1)
@@ -159,5 +161,7 @@ if(MSVC)
 else()
     target_compile_options(recomp PRIVATE -Wall -Wextra)
 endif()
+
+set_target_properties(${target} recomp sound-check PROPERTIES COMPILE_WARNING_AS_ERROR ${HT_WARNINGS_AS_ERRORS})
 
 include(cmake/Summary.cmake)

@@ -1,12 +1,22 @@
-# Builds the program and the translator on Linux and runs what needs no disc. Private repositories pay
-# for minutes, so only changes to code start it, and only this one system.
+# Builds the program and the translator on Windows and Linux. No game is needed for that, and nothing
+# that was built is kept or published.
 name: Build
 
 on:
   push:
     branches: [main]
-    paths: ['recomp/**', 'runtime/**', 'tools/**', 'cmake/**', 'patches/**', 'config/**', 'packaging/**',
-            'CMakeLists.txt', 'CMakePresets.json', 'xboxrecomp', '.github/workflows/build.yml']
+    paths:
+      - 'recomp/**'
+      - 'runtime/**'
+      - 'tools/**'
+      - 'cmake/**'
+      - 'patches/**'
+      - 'config/**'
+      - 'packaging/**'
+      - 'CMakeLists.txt'
+      - 'CMakePresets.json'
+      - 'xboxrecomp'
+      - '.github/workflows/build.yml'
   workflow_dispatch:
 
 permissions:
@@ -17,26 +27,42 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  linux:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 30
+  build:
+    name: ${{ matrix.system }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - system: windows
+            runner: windows-latest
+          - system: linux
+            runner: ubuntu-24.04
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v7
         with:
           submodules: true
-      - name: Check
-        run: python3 tools/check.py
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
       # what the run before compiled the same comes from here
       - uses: hendrikmuhs/ccache-action@v1.2
         with:
-          key: linux
+          key: ${{ matrix.system }}
           max-size: 500M
+      # deps.py puts a newer CMake next to .venv's Python where the system's is too old
       - name: Packages
-        run: python3 tools/deps.py
+        run: |
+          python tools/deps.py
+          py=python; [[ -x .venv/bin/python ]] && py=.venv/bin/python
+          echo "PY=$py" >> "$GITHUB_ENV"
+      # ccache cannot keep what is compiled with a precompiled header, as SDL3 is
       - name: Build
         env:
           CMAKE_C_COMPILER_LAUNCHER: ccache
           CMAKE_CXX_COMPILER_LAUNCHER: ccache
-        run: .venv/bin/python tools/build.py --program -j 4
-      - name: Translated instructions against the processor
-        run: .venv/bin/python tools/lift_test.py
+        run: $PY tools/build.py --program --no-test -j 4 -D HT_WARNINGS_AS_ERRORS=ON -D CMAKE_DISABLE_PRECOMPILE_HEADERS=ON

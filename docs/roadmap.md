@@ -45,9 +45,9 @@ the order. A box counts for both discs unless it says otherwise.
 
 ## 4. Linux and macOS
 
-- [x] The CI builds the program and the translator on Linux and checks translated instructions there
-      (no game)
-- [ ] The same on Windows and macOS
+- [x] The CI builds the program and the translator on Linux (no game there)
+- [ ] The same on Windows, then on macOS
+- [ ] The CI runs the tests that need no disc
 - [ ] The game runs on Linux
 - [ ] The game runs on a Mac with Apple silicon
 - [ ] `--software` there: the toolkit's window for it is SDL2 and left out
