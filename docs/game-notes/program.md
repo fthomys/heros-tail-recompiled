@@ -29,6 +29,15 @@ every address of the US version is 0xEA0 lower; in `.text` and `.data` the dista
 | `.data` | 0x00348200 | 0x003472E0 | 0x170A38 | variables |
 | `DOLBY` | 0x004B8C40 | 0x004B7C60 | 0x7180 | program for the sound chip's DSP, not x86 |
 
+## Start-up
+
+| Step | Function | What happens |
+|---|---|---|
+| 1 | 0x0026E189 | entry point; XAPI starts the main thread at 0x0027062C |
+| 2 | 0x001B9580 | `main`: calls step 3, then jumps to itself for good |
+| 3 | 0x001B94F0 | takes the game object from 0x00470F70 and calls its virtual methods +0x08, +0x0C and +0x10 to start, then +0x68 again and again until its word at +0x08 is set, then +0x14, +0x18 and +0x1C to end |
+| 4 | 0x001D2420 | makes the Direct3D device, with the mode of 0x001D0810. If that fails, step 3 returns and only the loop of step 2 is left |
+
 ## Traces of the developers
 
 | Found in the XBE | What it could be good for |

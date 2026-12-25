@@ -23,7 +23,7 @@ The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
 
 | File | Does |
 |---|---|
-| `console.c` | the console's TV standard, and its sound setting, which follows the sound mode |
+| `console.c` | the console's TV standard and picture setting, which have to [fit together](../game-notes/discs.md#tv-standard-and-picture), and its sound setting, which follows the sound mode |
 | `imports.c` | the kernel functions we answer instead of the toolkit, by their number in the XBE |
 | `guest_threads.c` | ids of the game's threads |
 | `files.c` | lets other programs read a file the game opened for itself alone |

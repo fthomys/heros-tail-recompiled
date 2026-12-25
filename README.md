@@ -36,7 +36,7 @@
 > affiliated with or endorsed by Activision, Eurocom or Microsoft
 > ([more](LEGAL.md#not-the-original-game-not-affiliated)).
 
-The game cannot be played yet. On Windows the US disc shows the company logos and the title
+The game cannot be played yet. On Windows both discs show the company logos and the title
 logo; the program also builds on Linux.
 
 ## Features

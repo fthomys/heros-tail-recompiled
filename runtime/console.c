@@ -1,11 +1,13 @@
-/* The console's TV standard and sound setting. The toolkit always reports an American console,
- * on which the European discs do not start. */
+/* The console's TV standard, picture and sound setting. The toolkit always reports an American console,
+ * on which the European disc does not start. */
 
 #include "disc.h"
 #include "imports.h"
 #include "sound_mix.h"
 
 enum {
+    SETTING_VIDEO = 8,
+    VIDEO_60HZ = 0x00400000,
     SETTING_AUDIO = 9,
     SETTING_AV_REGION = 0x103,
     OPTION_AV_PACK = 6,
@@ -57,6 +59,9 @@ void on_ex_query_non_volatile_setting(void)
 
     if ((setting != SETTING_AV_REGION && setting != SETTING_AUDIO) || !value || length < 4) {
         recomp_lookup_kernel(IMPORT_EX_QUERY_NON_VOLATILE_SETTING)();
+        /* A console for 50 Hz that allows 60 as well would have to say so in video_standard() too. */
+        if (setting == SETTING_VIDEO && value && length >= 4 && disc->refresh == 50)
+            MEM32(value) &= ~(uint32_t)VIDEO_60HZ;
         return;
     }
     MEM32(value) = setting == SETTING_AUDIO ? audio_setting() : video_standard();
