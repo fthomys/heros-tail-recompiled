@@ -1,0 +1,81 @@
+# Runtime
+
+The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
+
+## Files
+
+### Start and disc
+
+| File | Does |
+|---|---|
+| `main.c` | finds the disc and its library, maps guest memory, starts kernel and sound, calls the game's entry point |
+| `options.c` | command line, the user folder, the toolkit's switches |
+| `settings.c` | what the player can change, kept in `settings.ini`; read and changed on any thread |
+| `disc.c` | what differs from disc to disc, and which one it is |
+| `sha256.c` | the hash that recognises a disc, also used by `recomp` |
+| `xbe_form.c` | hashes a `default.xbe` without the places that tools which copy discs change; also used by `recomp`. Which places those are in this game is not known yet, it still looks for those of another game with nearly the same XDK |
+| `library_host.c` | loads the game library, hands it our functions and sets the hooks |
+| `manual_<version>.c` | the hooks of a disc with their addresses |
+| `manual.c` | reports calls to unknown addresses and untranslated instructions |
+| `version.c` | the project's name and the build line of the log, from `cmake/WriteVersion.cmake` at every build |
+
+### Console
+
+| File | Does |
+|---|---|
+| `console.c` | the console's TV standard, and its sound setting, which follows the sound mode |
+| `imports.c` | the kernel functions we answer instead of the toolkit, by their number in the XBE |
+| `guest_threads.c` | ids of the game's threads |
+| `files.c` | lets other programs read a file the game opened for itself alone |
+| `d3d.c` | tells the GPU where to report its progress |
+
+### Window, controllers, sound
+
+| File | Does |
+|---|---|
+| `window.c` | the window, F11 for the full screen; shows the renderer's pictures in 4:3, with VSync or without |
+| `gamepads.c` | controllers through SDL3, in place of the toolkit's XInput and SDL2; off without a window, so that tests do not follow someone else's controller. Of several, the one that is used goes to port 1 |
+| `switch2.c` | the Pro Controller of the Switch 2 on a cable, on Windows: tells SDL which of its buttons is which, starts its reports through WinUSB and centres its sticks |
+| `sound_device.c` | the sound device through SDL3 on every system, in place of the toolkit's SDL2 and XAudio2 (patches 0006, 0016) |
+| `sound_mix.c` | the sound chip's last stage: DirectSound's mix bins become stereo, surround 5.1, Pro Logic II or mono, as `sound_device.c` chooses from the sound mode and the device; handed over by the toolkit (patch 0015) |
+| `sound_spatial.c` | Windows' spatial sound for headphones: surround as six objects around the listener; nothing on other systems |
+
+### Reports and tests
+
+| File | Does |
+|---|---|
+| `crash.c` | passes trapped sound and USB registers on; names the guest function and call chain of a crash |
+| `screenshots.c`, `threads.c` | pictures and call stacks for testing |
+
+## Hardware
+
+The game brings Microsoft's Direct3D, DirectSound, XMV and XAPI inside its
+XBE. They are translated like the rest and talk to the hardware, so the
+toolkit answers at register level:
+
+| Hardware | Answered by |
+|---|---|
+| GPU (NV2A) | the pushbuffer executor, which reads the game's commands (`RECOMP_PB_EXEC`), and our renderer behind it; the 2D blitter is patch 0003. A method that the game handles itself holds the GPU until it has, for 5 s at most (patch 0020) |
+| sound chip (APU) | xemu's voice processor (`RECOMP_AC97_READY`); the stage after the mix bins is ours (`sound_mix.c`). The chip remembers one selected voice; patch 0019 remembers one for each thread, as DirectSound's DPC runs beside the game here |
+| controllers | an emulated USB host with Xbox controllers, fed by SDL3 (`RECOMP_USB`) |
+| screen timing | vertical blanks at 50 or 60 Hz, as the disc wants (`RECOMP_VBLANK_HZ`, patches 0004 and 0017). `KeTickCount` counts every millisecond, as on the console (patch 0018). The GPU waits behind every frame for the next blank (`RECOMP_FLIP_PACING`, patches 0012 and 0013) |
+
+`options.c` sets these switches unless the environment already has them.
+All of them are described in
+[the toolkit's list](../../xboxrecomp/docs/runtime/environment-variables.md).
+
+## Threads
+
+The program's main thread belongs to the window, as macOS demands. The
+game starts on a thread of its own with a stack of 64 MB, and every further
+guest thread is a thread of the system.
+
+## Hooks
+
+A hook runs our code before a function of the game or in its place; what it replaces can
+still be called (`library_original()`). `runtime/manual_<version>.c` holds the hooks of a
+disc with their addresses, one a line, which `recomp arrange` reads too:
+
+| Hook | Runs | Why |
+|---|---|---|
+| `device_made` | before Direct3D makes its pushbuffer | the GPU's semaphore exists, and no command has been sent yet: the toolkit has to know where to report progress |

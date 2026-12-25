@@ -1,0 +1,13 @@
+# Documentation
+
+| For | Page |
+|---|---|
+| everyone | [roadmap.md](roadmap.md): what works and what is planned |
+| changing something | [the rules](../CONTRIBUTING.md), then [development/](development/README.md) |
+
+| Folder | What |
+|---|---|
+| [development/](development/README.md) | setting up, building, running, testing, finding out why it stopped |
+| [architecture/](architecture/README.md) | how translator, runtime and toolkit fit together |
+| [game-notes/](game-notes/README.md) | what is known about the game: discs, program, addresses |
+| [coverage.md](coverage.md) | how much of the game is translated, and what is not |

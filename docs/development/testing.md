@@ -1,0 +1,52 @@
+# Testing
+
+`make test` runs every built version without a window and prints how it
+ended, the warnings by frequency and the crash if there was one. Log,
+saves and a picture a second are in `build/runs/<version>/`. The pictures show the game's
+artwork: look at them, never commit them.
+
+Every tool says at its top how it is called. Never test while a build runs: the result says
+nothing then.
+
+## Tools
+
+| To | Tool |
+|---|---|
+| run the game without a window | `run.py`: `--seconds`, `--until TEXT` to stop at a line of the log, `--threads 10` for every thread's calls, `--seeds` to add functions a run discovered |
+| press buttons in a run | `run.py` with `--env "RECOMP_PAD_SCRIPT=6000:start,10000:down"`, milliseconds from the start |
+| put pictures of several runs into one file | `compare_pictures.py 60 70`: those seconds of every version |
+| judge the sound without a speaker | `sound.py`: loudness, holes, spectrogram of a recording |
+
+| To check | Tool |
+|---|---|
+| a commit | `check.py`: dashes, links, files of the game |
+| `recomp/` | `compare_stages.py`: our translator and the toolkit's stages have to write the same files for both discs, and unpack each image alike. It belongs to every change in `recomp/` and every update of the toolkit |
+| the mixes of the sound stage | `build/release/bin/sound-check` (`tools/sound_check.c`), which every build runs |
+| the program and the translator without a disc | `translator.py FOLDER`, then `translator.py FOLDER --check PROGRAM`: compiles and loads a library of a few lines |
+
+| To find something in the game | Tool |
+|---|---|
+| read machine code | `show_code.py europe 283EC0`, with `--refs` who uses an address |
+| find a function in the other version | `find_same.py europe 0x283EC0` |
+| find functions the analysis missed | `find_seeds.py` |
+| see what is translated | `coverage.py` |
+| compare the draws of two frames | `frame_diff.py`, and `vertex_program.py` for a vertex program one of them names |
+
+## Environment
+
+| Variable | What it does |
+|---|---|
+| `HT_HIDE_WINDOW=1` | goes through everything a window does without showing it |
+| `HT_GPU_NO_BLOCKS=1` | decodes DXT textures before the upload, as on a card that cannot read them |
+| `HT_GPU_RESOLVE_IN_PASS=1` | the pass that draws makes the picture of its samples |
+| `HT_GPU_DEBUG=1` | SDL's checks and, where they are installed, Vulkan's validation layers; prints how long each shader took |
+| `HT_GPU_FRESH=WORD` | changes every shader with Vulkan and on a Mac, so that a run meets them as on the very first start; take another word each time |
+| `HT_GPU_SURFACES=DIR` | saves everything the game draws into, with each picture of `--shots` |
+| `HT_GPU_BATCHES=FILE` | lists what the frame after such a picture draws, with its textures, matrices, blending, alpha test and stencil |
+| `HT_GPU_FULL_SHOTS=1` | pictures as large as they were drawn, not in the game's size |
+| `HT_SLOW_FRAMES=25` | lists the frames above 25 ms and what they did |
+| `HT_FRAME_TIMES=FILE` | when each frame came: `d` the renderer hands it over, `s` the window shows it, `f` new contents of a surface the game wrote itself, each with beginning, end and the number of vertical blanks |
+| `HT_SOUND_WAV=FILE` | records the sound in the channels of the sound mode, before any muting; the toolkit's `RECOMP_AUDIO_WAV` records the stereo |
+| `HT_HOME`, `HT_CLANG`, `HT_TRANSLATOR` | for `recomp` ([translating.md](../architecture/translating.md#when-a-stage-runs-again)) |
+
+The toolkit has [its own](../../xboxrecomp/docs/runtime/environment-variables.md).
