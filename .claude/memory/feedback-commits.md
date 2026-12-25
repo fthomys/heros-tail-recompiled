@@ -15,3 +15,7 @@ enough to find a regression in.
 **How to apply:** not every tiny edit by itself, but also no collected
 commit at the end of the day. Look at `git status` first: nothing from
 `work/`, `gen/` or `build/`, no screenshots.
+
+The message says what changed in the program, not which tool complained:
+`Stop text sizes wrapping`, never `Fix a gcc warning`. A fix removes the
+cause; a change that only silences a message is not one.
