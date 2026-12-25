@@ -7,6 +7,7 @@
 #include <SDL3/SDL.h>
 
 #include "commands.h"
+#include "guest.h"
 #include "hash.h"
 #include "known_shaders.h"
 #include "nv2a.h"
@@ -352,8 +353,8 @@ static void list_batch(const Nv2aRawBatch *batch, const uint32_t *reg)
 {
     uint32_t length = vertex_program_length(batch->program, batch->program_start);
 
-    fprintf(batch_list, "draw target %08X program %08X depth %u%u func %X blend %u clip %08X %08X\n",
-            REG(SET_SURFACE_COLOR_OFFSET),
+    fprintf(batch_list, "draw target %08X zeta %08X format %08X program %08X depth %u%u func %X blend %u clip %08X %08X\n",
+            REG(SET_SURFACE_COLOR_OFFSET), REG(SET_SURFACE_ZETA_OFFSET), REG(SET_SURFACE_FORMAT),
             (uint32_t)hash_bytes(batch->program[batch->program_start], 16ull * length, 0),
             REG(SET_DEPTH_TEST_ENABLE), REG(SET_DEPTH_MASK), REG(SET_DEPTH_FUNC),
             REG(SET_BLEND_ENABLE), REG(SET_SURFACE_CLIP_HORIZONTAL), REG(SET_SURFACE_CLIP_VERTICAL));
@@ -366,15 +367,26 @@ static void list_batch(const Nv2aRawBatch *batch, const uint32_t *reg)
     fprintf(batch_list, "  stages %08X\n", REG(SET_SHADER_STAGE_PROGRAM));
     for (int i = 0; i < 4; i++)
         if (pixel_stage_samples(REG(SET_SHADER_STAGE_PROGRAM), i)) {
+            const uint8_t *data;
             Texture texture;
 
             texture_read(&texture, reg, i);
             /* The whole word: its dimensions and depth are not read anywhere else yet. */
-            fprintf(batch_list, "  texture %d %08X %ux%u format %02X word %08X\n", i, texture.address,
+            fprintf(batch_list, "  texture %d %08X %ux%u format %02X word %08X", i, texture.address,
                     texture.width, texture.height, texture.format, REG(SET_TEXTURE_FORMAT + 0x40u * (uint32_t)i));
+            /* Zeros here are a texture that never arrived. */
+            data = guest_memory(texture.address, 16);
+            for (int k = 0; data && k < 16; k++)
+                fprintf(batch_list, "%s%02X", k % 4 ? "" : " ", data[k]);
+            fprintf(batch_list, "\n");
         }
-    /* Direct3D calls the 96th constant the first. */
-    for (int i = 0; i < 96; i++) {
+    fprintf(batch_list, "  combiners %u: colour %08X %08X alpha %08X %08X, last %08X %08X, fog %u %08X\n",
+            REG(SET_COMBINER_CONTROL) & 0xF, REG(SET_COMBINER_COLOR_ICW), REG(SET_COMBINER_COLOR_OCW),
+            REG(SET_COMBINER_ALPHA_ICW), REG(SET_COMBINER_ALPHA_OCW), REG(SET_COMBINER_SPECULAR_FOG_CW0),
+            REG(SET_COMBINER_SPECULAR_FOG_CW1), REG(SET_FOG_ENABLE), REG(SET_FOG_COLOR));
+    vertices_list(batch_list, batch, vertex_program_inputs(batch->program, batch->program_start));
+    /* Direct3D calls the 96th constant the first. Its own, such as the viewport, come before that. */
+    for (int i = -96; i < 96; i++) {
         const float *c = batch->constants[96 + i];
 
         if (!c[0] && !c[1] && !c[2] && !c[3])
@@ -529,6 +541,28 @@ static void clear_part(const Targets *targets, const Surface *surface, SDL_Rect 
     bound.constants_sent = bound.pixel_sent = 0;
 }
 
+/* The clear value has the format of the surface: FFFF is white in 16 bits. */
+static void unpack_clear(uint32_t format, uint32_t value, float out[4])
+{
+    switch (format & 0xF) {
+    case 1: case 2:
+        out[0] = (float)(value >> 10 & 31) / 31.0f;
+        out[1] = (float)(value >> 5 & 31) / 31.0f;
+        out[2] = (float)(value & 31) / 31.0f;
+        out[3] = (float)(value >> 15 & 1);
+        break;
+    case 3:
+        out[0] = (float)(value >> 11 & 31) / 31.0f;
+        out[1] = (float)(value >> 5 & 63) / 63.0f;
+        out[2] = (float)(value & 31) / 31.0f;
+        out[3] = 1.0f;
+        break;
+    default:
+        unpack_color(value, out);
+        break;
+    }
+}
+
 static void clear(uint32_t flags)
 {
     const uint32_t *reg = nv2a_registers();
@@ -547,6 +581,11 @@ static void clear(uint32_t flags)
         (int)(x >> 16) - (int)(x & 0xFFFF) + 1, (int)(y >> 16) - (int)(y & 0xFFFF) + 1
     };
 
+    if (batch_list)
+        fprintf(batch_list, "clear target %08X depth %08X format %08X flags %02X colour %08X depth value %08X "
+                            "area %d %d %d %d\n",
+                REG(SET_SURFACE_COLOR_OFFSET), REG(SET_SURFACE_ZETA_OFFSET), REG(SET_SURFACE_FORMAT), flags,
+                REG(SET_COLOR_CLEAR_VALUE), value, rect.x, rect.y, rect.w, rect.h);
     if (!color)
         return;
     area = (SDL_Rect){ 0, 0, (int)color->width, (int)color->height };
@@ -556,7 +595,7 @@ static void clear(uint32_t flags)
     targets.clear_color = color_mask != 0;
     targets.clear_depth = depth && flags & CLEAR_DEPTH;
     targets.clear_stencil = depth && deep && flags & CLEAR_STENCIL;
-    unpack_color(REG(SET_COLOR_CLEAR_VALUE), targets.color_value);
+    unpack_clear(REG(SET_SURFACE_FORMAT), REG(SET_COLOR_CLEAR_VALUE), targets.color_value);
     targets.depth_value = deep ? (float)(value >> 8) / 16777215.0f
                                : (float)(value & 0xFFFF) / 65535.0f;
     targets.stencil_value = (uint8_t)value;

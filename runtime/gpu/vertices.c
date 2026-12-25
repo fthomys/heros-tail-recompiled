@@ -247,3 +247,34 @@ int vertices_write(const Nv2aRawBatch *batch, uint32_t inputs, PipelineState *st
     }
     return 1;
 }
+
+void vertices_list(FILE *file, const Nv2aRawBatch *batch, uint32_t inputs)
+{
+    enum { MOST = 4 };
+
+    fprintf(file, "  primitive %u, %u vertices\n", batch->primitive, batch->count);
+    for (uint32_t v = 0; v < batch->count && v < MOST; v++) {
+        fprintf(file, "  vertex %u", batch->indices[v]);
+        for (int i = 0; i < 16; i++) {
+            uint8_t card[16] = { 0 };
+            Source source;
+
+            if (!(inputs & 1u << i) || !find_source(batch, i, batch->indices[v], &source))
+                continue;
+            card_format(&source, &source.bytes);
+            convert(&source, card, source.data + (size_t)batch->indices[v] * source.stride);
+            if (source.type == TYPE_D3DCOLOR || source.type == TYPE_BYTE) {
+                fprintf(file, "  v%d %02X %02X %02X %02X", i, card[0], card[1], card[2], card[3]);
+                continue;
+            }
+            fprintf(file, "  v%d", i);
+            for (uint32_t at = 0; at + 4 <= source.bytes && source.type != TYPE_SHORT_NORMALIZED; at += 4) {
+                float number;
+
+                memcpy(&number, card + at, sizeof number);
+                fprintf(file, " %g", number);
+            }
+        }
+        fprintf(file, "\n");
+    }
+}
