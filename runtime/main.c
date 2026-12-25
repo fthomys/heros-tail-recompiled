@@ -182,7 +182,7 @@ static int run(int argc, char **argv)
         return EXIT_LIBRARY;
     setvbuf(stdout, NULL, _IONBF, 0);
     setvbuf(stderr, NULL, _IONBF, 0);
-    crash_handler_install();
+    crash_handler_install(options.library);
     settings_load(options.user_dir);
     if (options.dump_threads > 0)
         threads_dump_every(options.dump_threads);

@@ -102,11 +102,19 @@ static LONG CALLBACK on_exception(PEXCEPTION_POINTERS info)
     return EXCEPTION_CONTINUE_SEARCH;
 }
 
-void crash_handler_install(void)
+void crash_handler_install(const char *library)
 {
+    /* The names of the game's functions are in a .pdb beside the library, where nobody looks by itself. */
+    char folder[1100];
+    char *end;
+
+    snprintf(folder, sizeof folder, "%s", library);
+    for (end = folder + strlen(folder); end > folder && *end != '/' && *end != '\\'; end--)
+        ;
+    *end = 0;
     /* Symbols are loaded now because a faulting process may not be able to. */
     SymSetOptions(SYMOPT_DEFERRED_LOADS | SYMOPT_UNDNAME);
-    SymInitialize(GetCurrentProcess(), NULL, TRUE);
+    SymInitialize(GetCurrentProcess(), folder[0] ? folder : NULL, TRUE);
     AddVectoredExceptionHandler(1, on_exception);
     /* A crash ends the process with its exit code instead of a dialog. */
     SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOGPFAULTERRORBOX);
@@ -132,8 +140,9 @@ static void on_signal(int signal_number, siginfo_t *info, void *context)
     signal(signal_number, SIG_DFL);
 }
 
-void crash_handler_install(void)
+void crash_handler_install(const char *library)
 {
+    (void)library;
     struct sigaction action;
 
     memset(&action, 0, sizeof action);

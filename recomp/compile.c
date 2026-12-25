@@ -420,10 +420,11 @@ static void link_library(const char *clang, const char *objects, const char *tar
     }
 #elif defined(_WIN32)
     {
-        /* The .pdb gives a crash report the names of the game's functions. */
+        /* The .pdb gives a crash report the names of the game's functions. It is looked for beside the library
+         * under the name it gets in the end. */
         char *pdb = text_format("-Wl,--pdb=%.*s.pdb", (int)(strlen(target) - strlen(SUFFIX)), target);
         const char *arguments[] = { clang, TARGET, "-shared", "-nostdlib", at_list, "-o", target, "-fuse-ld=lld",
-                                    "-Wl,--entry,DllMainCRTStartup", pdb, NULL };
+                                    "-Wl,--entry,DllMainCRTStartup", pdb, "-Wl,-Xlink=/pdbaltpath:game.pdb", NULL };
 
         run_link(arguments);
         free(pdb);
