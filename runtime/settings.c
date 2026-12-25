@@ -33,6 +33,7 @@ static Setting settings[SETTINGS] = {
     [SETTING_VSYNC] = { "vsync", 0, 1, 1, { 1 } },
     [SETTING_SOUND_MODE] = { "sound-mode", 0, 4, 0, { 0 } },
     [SETTING_LANGUAGE] = { "language", 0, LANGUAGES - 1, 0, { 0 } },
+    [SETTING_BUTTON_PICTURES] = { "button-pictures", 0, 3, 0, { 0 } },
     [SETTING_MOUSE_CAMERA] = { "mouse-camera", 0, 1, 1, { 1 } },
     [SETTING_MOUSE_SPEED] = { "mouse-speed", 10, 400, 100, { 100 } },
     [SETTING_MOUSE_INVERT] = { "mouse-invert", 0, 1, 0, { 0 } },

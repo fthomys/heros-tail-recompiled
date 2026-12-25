@@ -24,6 +24,7 @@ The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
 | File | Does |
 |---|---|
 | `controls.c`, `keys.h` | [keyboard and mouse](#keyboard-and-mouse) |
+| `button_pictures.c` | the buttons in the game's texts as they look on the controller in use, by changing the [table](../game-notes/archives.md#button-pictures) of the letters |
 | `console.c` | the console's language, its TV standard and picture setting, which have to [fit together](../game-notes/discs.md#tv-standard-and-picture), and its sound setting, which follows the sound mode |
 | `imports.c` | the kernel functions we answer instead of the toolkit, by their number in the XBE |
 | `guest_threads.c` | ids of the game's threads |

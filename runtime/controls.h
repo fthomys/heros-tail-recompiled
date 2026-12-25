@@ -17,6 +17,7 @@ typedef struct {
     uint32_t follow, follow_ball;   /* the functions that ask how far to turn the cameras behind a figure */
     uint32_t port;              /* which controller plays */
     uint32_t breath, breaths;   /* which breath Spyro has, and which he may have */
+    uint32_t button_pictures;   /* the table of the letters in texts */
 } ControlAddresses;
 
 /* In place of read_pads, follow and follow_ball. */

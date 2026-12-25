@@ -65,6 +65,11 @@ static void usage(const char *program)
            "                   surround to a device with six channels or more and to\n"
            "                   headphones with Windows' spatial sound\n"
            "  --graphics N     0 for the best there is, 1 for Vulkan, 2 for DirectX 12\n"
+           "  --button-pictures N  1 Xbox, 2 PlayStation, 3 GameCube; 0 is the controller's own\n"
+           "  --mouse-camera N 0 leaves the camera to the game\n"
+           "  --mouse-speed N  percent, 10 to 400\n"
+           "  --mouse-invert N 1 looks down when the mouse moves away\n"
+           "  --camera-return N  seconds until the game turns the camera again, 0 is never\n"
            "  --language N     1 English, 2 German, 3 French, 4 Spanish, 5 Italian, 6 Dutch, for\n"
            "                   the European disc; 0 is the computer's\n",
            program);

@@ -7,6 +7,7 @@
 
 #include <SDL3/SDL.h>
 
+#include "button_pictures.h"
 #include "imports.h"
 #include "keys.h"
 #include "library_host.h"
@@ -343,6 +344,7 @@ void controls_read(const ControlAddresses *game)
     controller = MEM32(words + PAD_HELD);
 
     frame_number++;
+    button_pictures_choose(game->button_pictures);
     run_test();
     for (int code = 1; code < KEY_CODES; code++) {
         const int count = SDL_SetAtomicInt(&presses[code], 0);

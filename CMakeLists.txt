@@ -42,6 +42,7 @@ set(RUNTIME_SOURCES
     runtime/options.c
     runtime/screenshots.c
     runtime/settings.c
+    runtime/button_pictures.c
     runtime/console.c
     runtime/controls.c
     runtime/crash.c

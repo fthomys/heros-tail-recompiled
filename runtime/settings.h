@@ -16,6 +16,7 @@ typedef enum {
     SETTING_VSYNC,              /* 1 a picture waits for the screen, 0 it is shown at once and may tear */
     SETTING_SOUND_MODE,         /* SoundMode */
     SETTING_LANGUAGE,           /* Language */
+    SETTING_BUTTON_PICTURES,    /* 0: those of the controller in use, else a ButtonKind and 1 */
     SETTING_MOUSE_CAMERA,       /* the mouse turns the camera */
     SETTING_MOUSE_SPEED,        /* percent */
     SETTING_MOUSE_INVERT,       /* mouse forwards looks down */

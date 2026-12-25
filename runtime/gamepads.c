@@ -6,12 +6,14 @@
 
 #include <SDL3/SDL.h>
 
+#include "gamepads.h"
 #include "switch2.h"
 #include "xinput_xbox.h"
 
 static SDL_Gamepad *pads[XBOX_MAX_CONTROLLERS];
 static DWORD packets[XBOX_MAX_CONTROLLERS];
 static Uint64 last_search;
+static SDL_AtomicInt first_buttons;
 
 static int is_open(SDL_JoystickID id)
 {
@@ -127,10 +129,30 @@ static int in_hand(SDL_Gamepad *gamepad)
     return is_used(&now);
 }
 
+ButtonKind gamepads_buttons(void)
+{
+    return (ButtonKind)SDL_GetAtomicInt(&first_buttons);
+}
+
+static ButtonKind buttons_of(SDL_Gamepad *gamepad)
+{
+    switch (SDL_GetGamepadType(gamepad)) {
+    case SDL_GAMEPAD_TYPE_PS3:
+    case SDL_GAMEPAD_TYPE_PS4:
+    case SDL_GAMEPAD_TYPE_PS5:
+        return BUTTONS_PLAYSTATION;
+    case SDL_GAMEPAD_TYPE_GAMECUBE:
+        return BUTTONS_GAMECUBE;
+    default:
+        return BUTTONS_XBOX;
+    }
+}
+
 /* The game may listen to port 1 alone, so the controller someone plays with goes there. */
 static void choose_first(void)
 {
     search();
+    SDL_SetAtomicInt(&first_buttons, pads[0] ? buttons_of(pads[0]) : BUTTONS_XBOX);
     if (pads[0] && in_hand(pads[0]))
         return;
     for (int port = 1; port < XBOX_MAX_CONTROLLERS; port++) {
