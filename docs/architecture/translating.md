@@ -38,11 +38,14 @@ its target up in a table of all functions.
 `image.c` holds the program's sections for all of them, `util.c` lists, maps, JSON and hashes.
 
 `recomp lift` knows what the discs it has seen need, and ends with an error that names the
-instruction at anything else. What is missing for this game is on the
-[roadmap](../roadmap.md#m1-translating).
-The toolkit also searches the code for further functions, and its stages `func_id` and
-`abi_analysis` find out more about each function, which only goes into comments. `recomp`
-leaves these out, and the comparison leaves out those comments.
+instruction at anything else. What the toolkit cannot translate either becomes a report at run
+time ([coverage.md](../coverage.md#without-a-translation)).
+A compiled switch can have its arms behind the `ret` that seems to end a function, and its
+table behind them; `recomp lift` lets such a function go on up to the table. The toolkit
+also searches the code for further functions, which takes it a minute. `recomp` leaves that
+out, and what it finds is in the [seeds](../coverage.md#functions-the-analysis-cannot-see). So
+does it with the stages `func_id` and `abi_analysis`: what they find only goes into comments,
+which the comparison leaves out.
 
 ## Lines of recomp prepare
 

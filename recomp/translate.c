@@ -10,6 +10,8 @@ typedef struct {
     uint32_t start, end;
     const char *name;
     bool prologue;
+    bool alias;                 /* a second way into the function around it */
+    bool strong;                /* more than a guess */
 } Routine;
 static Routine *routines;
 static size_t routine_count;
@@ -1523,10 +1525,14 @@ static int by_start(const void *a, const void *b)
 
 static void read_routines(const char *path)
 {
+    static const char strong[] = "entry_point call_target indirect_call_slot prologue prologue_alt tail_jump_target "
+                                 "tail_jump_alias imm_ref_target data_ptr_target";
     const Json *all = json_read(path);
     size_t room = 0;
 
     for (const Json *json = all->first; json; json = json->next) {
+        const Json *callers;
+        const char *found;
         Routine *next;
 
         if (routine_count == room)
@@ -1534,7 +1540,11 @@ static void read_routines(const char *path)
         next = &routines[routine_count++];
         *next = (Routine){ .start = json_number(json, "start"), .end = json_number(json, "end"),
                            .name = json_text(json, "name") };
+        found = json_text(json, "detection_method");
+        callers = json_find(json, "called_by");
         next->prologue = json_find(json, "has_prologue") && json_find(json, "has_prologue")->kind == JSON_TRUE;
+        next->alias = found && !strcmp(found, "tail_jump_alias");
+        next->strong = next->prologue || (callers && callers->first) || (found && is_one_of(found, strong));
         if (!next->name || json_find(json, "wrapper_name")
             || (strncmp(next->name, "sub_", 4) && strcmp(next->name, "xbe_entry_point")))
             fail("%08X has a name that only the toolkit translates.", next->start);
@@ -1546,6 +1556,152 @@ static void read_routines(const char *path)
     qsort(routines, routine_count, sizeof *routines, by_start);
     for (size_t i = 0; i < routine_count; i++)
         routine_at[routines[i].start - image.base] = (uint32_t)i + 1;
+}
+
+static bool is_table_jump(const Code *code)
+{
+    const Op *to = &code->ops[0];
+
+    return code->name->kind & IS_JUMP && !code->has_target && code->count && to->type == OP_MEMORY && to->index
+           && !to->base && to->segment != reg_fs;
+}
+
+/* The addresses around the start of a table that lie in the function; none if there is only one. */
+static void read_table(uint32_t table, List *targets)
+{
+    enum { MOST = 256 };
+    const size_t known = targets->count;
+    uint32_t target;
+    int before = 0, after = 0;
+
+    for (uint32_t i = 1; i <= MOST && word_at(table - 4 * i, &target) && inside(target); i++, before++)
+        list_add(targets, target);
+    for (uint32_t i = 0; i < MOST && word_at(table + 4 * i, &target) && inside(target); i++, after++)
+        list_add(targets, target);
+    if (!after && before < 2) {
+        targets->count = known;
+        for (uint32_t i = 1; i <= MOST && word_at(table + 4 * i, &target) && inside(target); i++)
+            list_add(targets, target);
+    }
+    if (targets->count < known + 2)
+        targets->count = known;
+}
+
+/* Marks the code that can be reached from the start of the function, tables included. False without a table. */
+static bool list_reachable(void)
+{
+    static List pending;
+    bool any = false;
+
+    pending.count = 0;
+    list_add(&pending, current.start);
+    while (pending.count) {
+        uint32_t at = pending.at[--pending.count];
+        const Code *code;
+
+        for (; inside(at) && !noted(at, LISTED) && (code = code_at(at, current.end)); at += code->size) {
+            const uint32_t kind = code->name->kind;
+
+            note(at, LISTED);
+            if (kind & (IS_JUMP | IS_BRANCH) && code->has_target)
+                list_add(&pending, code->target);
+            if (is_table_jump(code) && code->ops[0].scale == 4) {
+                const uint32_t table = code->ops[0].value;
+                const Section *home = section_at(table);
+
+                if (inside(table) || (home && !home->code)) {
+                    const size_t known = pending.count;
+
+                    read_table(table, &pending);
+                    any |= pending.count > known;
+                }
+            }
+            if (kind & (IS_JUMP | IS_RETURN | IS_INTERRUPT_RETURN))
+                break;
+        }
+    }
+    return any;
+}
+
+/* Whether what was marked can run as one function: no path leaves it but by a return or into another
+ * function, and it does not start with a question for flags. */
+static bool is_whole(uint32_t *end)
+{
+    bool asks = false;
+
+    for (uint32_t at = current.start; at < current.end; at++) {
+        const Code *code;
+        uint32_t kind;
+
+        if (!noted(at, LISTED))
+            continue;
+        code = code_at(at, current.end);
+        kind = code->name->kind;
+        if (kind & (IS_CALL | IS_JUMP | IS_BRANCH) && code->has_target
+            && !(!(kind & IS_CALL) && noted(code->target, LISTED)) && !routine(code->target))
+            return false;
+        if (!(kind & (IS_RETURN | IS_JUMP)) && !noted(at + code->size, LISTED))
+            return false;
+        *end = at + code->size;
+    }
+    for (uint32_t at = current.start; noted(at, LISTED);) {
+        const Code *code = code_at(at, current.end);
+
+        asks = flags_read(code) != 0;
+        if (asks || flags_set(code) || code->name->kind & (IS_CALL | IS_JUMP | IS_BRANCH | IS_RETURN))
+            break;
+        at += code->size;
+    }
+    return !asks;
+}
+
+/* A compiled switch can have its arms behind the ret that seems to end the function, and its table behind
+ * them. Such a function goes on up to the table. */
+static void extend_over_tables(void)
+{
+    for (size_t i = 0; i < routine_count; i++) {
+        Routine *const of = &routines[i];
+        const Section *home = section_at(of->start);
+        const Code *code;
+        uint32_t tables[16], end = of->end;
+        size_t next = i + 1, table_count = 0;
+        bool inline_table = false, filler;
+
+        if (of->alias || !home || of->end <= of->start)
+            continue;
+        for (uint32_t at = of->start; (code = code_at(at, of->end)); at += code->size)
+            if (is_table_jump(code) && table_count < sizeof tables / sizeof *tables)
+                tables[table_count++] = code->ops[0].value;
+        if (!table_count)
+            continue;
+        while (next < routine_count && routines[next].alias)
+            next++;
+        if (next == routine_count || routines[next].start <= of->end)
+            continue;
+        /* What aligns a table can have been taken for a function. */
+        do {
+            filler = false;
+            for (size_t k = 0; k < table_count; k++)
+                filler |= !routines[next].strong && tables[k] - routines[next].start < 4;
+            while (filler && ++next < routine_count && routines[next].alias)
+                ;
+        } while (filler && next < routine_count);
+        if (next == routine_count)
+            continue;
+        current.start = of->start;
+        current.end = routines[next].start;
+        if (home->code && current.end > home->address + home->file_size)
+            current.end = home->address + home->file_size;
+        for (size_t k = 0; k < table_count; k++)
+            inline_table |= inside(tables[k]);
+        if (!inline_table)
+            continue;
+        memset(here + (current.start - image.base), 0, current.end - current.start);
+        if (!list_reachable() || !is_whole(&end) || end <= of->end)
+            continue;
+        printf("%s goes on to %08X, over its table\n", of->name, end);
+        of->end = end;
+    }
 }
 
 static bool holds(const uint8_t *bytes, uint32_t size, const char *wanted, uint32_t length)
@@ -1622,6 +1778,7 @@ int lift_main(int argc, char **argv)
     crossing = must(calloc(image.size, 1));
     read_routines(functions_path);
     find_helpers();
+    extend_over_tables();
     printf("%zu functions\n", routine_count);
     follow_calls();
     write_code(per_file);
