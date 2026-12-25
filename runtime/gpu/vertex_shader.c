@@ -248,9 +248,13 @@ void vertex_shader_write(Text *out, const uint32_t (*program)[4], uint32_t start
 
     /* The program ends with D3D's own viewport transform and division by w,
      * which are undone here. w is 0 or infinite in what was never projected. */
+    /* The chip cuts positions to 1/16 of a pixel. D3D counts on it and moves everything by 17/32: uncut, that is
+     * behind the middle of the first pixel, and a picture as large as the screen leaves a row and a column free.
+     * Drawn larger, the first of the smaller pixels has its middle elsewhere. */
     text_add(out, "    vec4 p = r[12];\n"
                   "    if ((p.w == 0.0 || isinf(p.w)) && floatBitsToInt(p.w) >= 0)\n"
                   "        p.w = 1.0;\n"
+                  "    p.xy = floor(p.xy * 16.0) / 16.0 + 0.5 / point.y - 0.5;\n"
                   "    gl_Position = vec4((p.x * screen.x - 1.0) * p.w,\n"
                   "                       (1.0 - p.y * screen.y) * p.w, p.z * screen.z * p.w, p.w);\n"
                   "    gl_PointSize = %s * point.y;\n"

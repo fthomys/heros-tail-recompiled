@@ -29,12 +29,22 @@ tests, window clips that draw outside. Whatever the renderer cannot do is said o
 log as `[GPU] ... is not supported`. `--software` uses the toolkit's renderer on the CPU
 instead, which is slow and good for comparing pictures.
 
+## Positions
+
+The chip cuts positions to 1/16 of a pixel, and Direct3D counts on that: it moves everything by 17/32, which
+is the middle of a pixel only once it is cut. `vertex_shader.c` cuts the same way, or a picture as large as the
+screen would leave the first row and column free.
+
 ## Surfaces
 
 With `--anti-aliasing` a surface has two textures: one with several samples a
 pixel, which is drawn into, and the finished picture. `surfaces.c` brings the
 picture up to date when something reads it. Pixel shaders with an alpha test run once per
 sample then, as the holes in a texture would keep hard edges otherwise.
+
+A clear value has the format of its surface, so 0xFFFF is white on one of 16 bits. The picture a flip
+shows is the largest one drawn into since the last flip; swizzled surfaces are textures and never count
+(patch 0022).
 
 The game's memory does not see what was drawn, except through a copy with the 2D blitter out
 of a surface, which goes back if the target is ordinary memory.
