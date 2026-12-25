@@ -116,7 +116,8 @@ static void read_pad(SDL_Gamepad *gamepad, XBOX_GAMEPAD *out)
         { SDL_GAMEPAD_BUTTON_LEFT_STICK, XBOX_GAMEPAD_LEFT_THUMB },
         { SDL_GAMEPAD_BUTTON_RIGHT_STICK, XBOX_GAMEPAD_RIGHT_THUMB }
     };
-    const bool shoulders = gamepads_shoulders(buttons_of(gamepad));
+    const ButtonKind kind = buttons_of(gamepad);
+    const bool shoulders = gamepads_shoulders(kind);
 
     for (size_t i = 0; i < SDL_arraysize(digital); i++)
         if (SDL_GetGamepadButton(gamepad, digital[i].button))
@@ -133,6 +134,11 @@ static void read_pad(SDL_Gamepad *gamepad, XBOX_GAMEPAD *out)
         (BYTE)(SDL_GetGamepadAxis(gamepad, SDL_GAMEPAD_AXIS_LEFT_TRIGGER) >> 7);
     out->bAnalogButtons[shoulders ? XBOX_BUTTON_WHITE : XBOX_BUTTON_RTRIGGER] =
         (BYTE)(SDL_GetGamepadAxis(gamepad, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) >> 7);
+    /* The GameCube's has no BACK, which opens the atlas. Its Z would be white, which does nothing. */
+    if (kind == BUTTONS_GAMECUBE && SDL_GetGamepadButton(gamepad, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER)) {
+        out->wButtons |= XBOX_GAMEPAD_BACK;
+        out->bAnalogButtons[XBOX_BUTTON_WHITE] = 0;
+    }
     out->sThumbLX = axis_of(gamepad, SDL_GAMEPAD_AXIS_LEFTX);
     out->sThumbLY = upward(gamepad, SDL_GAMEPAD_AXIS_LEFTY);
     out->sThumbRX = axis_of(gamepad, SDL_GAMEPAD_AXIS_RIGHTX);

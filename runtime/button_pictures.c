@@ -40,9 +40,9 @@ static const Row rows[] = {
       { [BUTTONS_XBOX_TODAY] = ART_RT, [BUTTONS_XBOX_360] = ART_RT, [BUTTONS_SWITCH] = ART_SWITCH_ZR } },
     { 'K', { { 0x7E, 16, 16 }, { 0x5E, 28, 24 }, { 0x7E, 16, 16 } },
       { [BUTTONS_XBOX_TODAY] = ART_LB, [BUTTONS_XBOX_360] = ART_LB, [BUTTONS_SWITCH] = ART_SWITCH_L } },
-    { 'W', { { 0x7F, 16, 16 }, { 0x60, 28, 24 }, { 0x7B, 30, 18 } },
+    { 'W', { { 0x7F, 16, 16 }, { 0x60, 28, 24 }, { 0x7F, 16, 16 } },
       { [BUTTONS_XBOX_TODAY] = ART_RB, [BUTTONS_XBOX_360] = ART_RB, [BUTTONS_SWITCH] = ART_SWITCH_R } },
-    { 'S', { { 0x7D, 32, 24 }, { 0x7D, 32, 24 }, { 0x7D, 32, 24 } },
+    { 'S', { { 0x7D, 32, 24 }, { 0x7D, 32, 24 }, { 0x7B, 30, 18 } },
       { [BUTTONS_XBOX_TODAY] = ART_VIEW, [BUTTONS_SWITCH] = ART_SWITCH_MINUS, [BUTTONS_PLAYSTATION] = ART_SELECT,
         [BUTTONS_PLAYSTATION_4] = ART_SHARE, [BUTTONS_PLAYSTATION_5] = ART_CREATE } },
 };

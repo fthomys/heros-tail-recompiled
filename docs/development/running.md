@@ -41,7 +41,7 @@ give the picture of the Xbox.
 | `--sound-mode N` | 0 | 1 stereo, 2 surround 5.1, 3 Pro Logic II, 4 mono; 0 gives surround to a device with six channels or more and to headphones with Windows' spatial sound on, stereo to the rest. The console tells the game the same |
 | `--language N` | 0 | on the European disc 1 English, 2 German, 3 French, 4 Spanish, 5 Italian, 6 Dutch; 0 is the computer's. A language chosen in the game's options is kept here |
 | `--button-pictures N` | 0 | the buttons in texts: 1 Xbox, 2 PlayStation 2 and 3, 3 GameCube, 4 keys, 5 Xbox One and Series, 6 Xbox 360, 7 Switch, 8 PlayStation 4, 9 PlayStation 5; 0 is what is in use |
-| `--shoulder-buttons N` | 1 | the game's L and R are LB and RB, or L1 and R1, and black and white are the triggers; 0 is the other way round, as on the Xbox. A GameCube controller always has L and R on its triggers |
+| `--shoulder-buttons N` | 1 | the game's L and R are LB and RB, or L1 and R1, and black and white are the triggers; 0 is the other way round, as on the Xbox. A GameCube controller always has L and R on its triggers, and Z is BACK |
 | `--mouse-camera N` | 1 | 0 leaves the camera to the game and the mouse free |
 | `--mouse-speed N` | 100 | percent, 10 to 400 |
 | `--mouse-invert N` | 0 | 1 looks down when the mouse moves away |
