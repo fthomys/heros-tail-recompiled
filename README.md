@@ -48,6 +48,7 @@ and runs, but each was only tried for a moment. The program also builds on Linux
   ([keys](docs/development/running.md#keys)).
 - Controllers of the Xbox, the PlayStation and the Switch are passed on to the game. One has been
   played with so far.
+- Every texture can be written out as PNG and replaced by [texture packs](docs/user/texture-packs.md).
 
 What comes next, and what is planned after that, is on the [roadmap](docs/roadmap.md).
 

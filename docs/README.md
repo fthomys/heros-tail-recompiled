@@ -7,6 +7,7 @@
 
 | Folder | What |
 |---|---|
+| [user/](user/README.md) | for players: texture packs |
 | [development/](development/README.md) | setting up, building, running, testing, finding out why it stopped |
 | [architecture/](architecture/README.md) | how translator, runtime and toolkit fit together |
 | [game-notes/](game-notes/README.md) | what is known about the game: discs, program, addresses |

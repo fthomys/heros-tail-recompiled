@@ -13,8 +13,8 @@ typedef struct SDL_GPUTexture SDL_GPUTexture;
  * "direct3d12", "metal" or NULL. 0 when there is no usable graphics card. */
 int gpu_start(const char *driver);
 SDL_GPUDevice *gpu_device(void);
-/* Starts making the shaders earlier starts needed. */
-void gpu_prepare(const char *user_folder);
+/* Starts making the shaders earlier starts needed, and what draws texture packs. */
+void gpu_prepare(const char *game_folder, const char *user_folder);
 
 /* How pictures are drawn. The first time before the game starts, then whenever
  * it should change, which the next frame does. */
@@ -22,6 +22,8 @@ typedef struct {
     int scale;                  /* this many times larger than on the Xbox */
     int samples;                /* per pixel, for smooth edges: 1, 2, 4 or 8 */
     int anisotropy;             /* 1 to 16, for sharp textures at an angle */
+    int texture_packs;          /* whose pictures are drawn, as in texture_packs_set() */
+    int write_textures;
 } GpuPicture;
 
 void gpu_set_picture(const GpuPicture *picture);

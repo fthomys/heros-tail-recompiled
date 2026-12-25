@@ -210,6 +210,7 @@ static void run_test(void)
                     event.button.down = true;
                 } else {
                     event.key.scancode = (SDL_Scancode)code;
+                    event.key.key = SDL_SCANCODE_TO_KEYCODE(code);
                     event.key.down = true;
                 }
                 SDL_PushEvent(&event);

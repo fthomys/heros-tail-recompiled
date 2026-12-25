@@ -12,6 +12,7 @@
 #include "crash.h"
 #include "disc.h"
 #include "gpu/gpu.h"
+#include "gpu/texture_packs.h"
 #include "library_host.h"
 #include "ohci.h"
 #include "options.h"
@@ -117,7 +118,7 @@ static int boot(void)
     fprintf(stderr, "[BOOT] %s version, game %s, console %s\n", disc->name, options.game_dir, console_folder());
     settings_print();
     if (gpu_device())
-        gpu_prepare(options.user_dir);
+        gpu_prepare(options.game_dir, options.user_dir);
     library_run();
 
     fprintf(stderr, "[BOOT] the game returned\n");
@@ -177,6 +178,8 @@ static int run(int argc, char **argv)
     switch2_teach();
     if (!open_disc(options.game_dir))
         return 1;
+    if (options.save_textures)
+        return texture_packs_write_all(options.game_dir, options.user_dir, NULL, NULL) < 0;
     options_use_disc(&options);
     if (!library_load(options.library))
         return EXIT_LIBRARY;
@@ -189,7 +192,7 @@ static int run(int argc, char **argv)
     if (start_gpu()) {
         if (options.shots_dir[0])
             screenshots_start(options.shots_dir, gpu_screenshot);
-        return window_run(boot, !options.headless);
+        return window_run(boot, !options.headless, options.user_dir);
     }
 #ifdef _WIN32
     /* The toolkit opens its window itself. */

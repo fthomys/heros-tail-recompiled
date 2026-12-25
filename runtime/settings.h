@@ -12,6 +12,8 @@ typedef enum {
     SETTING_RENDER_SCALE,       /* times 640x480, 0: as large as the window */
     SETTING_ANTI_ALIASING,      /* samples a pixel */
     SETTING_ANISOTROPY,
+    SETTING_TEXTURE_PACKS,      /* 0 none, 1 all, else the key of one, see packs.h */
+    SETTING_WRITE_TEXTURES,     /* what the game draws as PNG files, to make packs from */
     SETTING_GRAPHICS,           /* 0: what suits the system, 1: Vulkan, 2: Direct3D 12 */
     SETTING_VSYNC,              /* 1 a picture waits for the screen, 0 it is shown at once and may tear */
     SETTING_SOUND_MODE,         /* SoundMode */

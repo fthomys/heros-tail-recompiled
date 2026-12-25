@@ -16,6 +16,7 @@
 #include "shader_compiler.h"
 #include "shaders.h"
 #include "surfaces.h"
+#include "texture_packs.h"
 #include "textures.h"
 #include "timing.h"
 #include "vertices.h"
@@ -242,6 +243,7 @@ static uint32_t read_textures(const uint32_t *reg, const Surface *target, PixelS
         SDL_GPUTexture *picture = NULL;
         Texture texture;
         Surface *surface;
+        int from_pack = 0;
 
         if (!pixel_stage_samples(state->stage_program, i))
             continue;
@@ -255,7 +257,7 @@ static uint32_t read_textures(const uint32_t *reg, const Surface *target, PixelS
             texture.width = surface->width;
             texture.height = surface->height;
         } else if (REG(SET_TEXTURE_CONTROL0 + at) & 0x40000000u) {
-            picture = texture_picture(&texture);
+            picture = texture_picture(&texture, &from_pack);
         }
         if (picture && texture_is_linear(texture.format)) {
             uniforms->texture_scale[i][0] = 1.0f / (float)texture.width;
@@ -274,7 +276,7 @@ static uint32_t read_textures(const uint32_t *reg, const Surface *target, PixelS
             unpack_color(REG(SET_TEXTURE_BORDER_COLOR + at), uniforms->border_color[i]);
         }
         bindings[count].texture = picture ? picture : blank();
-        bindings[count++].sampler = texture_sampler(reg, i);
+        bindings[count++].sampler = texture_sampler(reg, i, from_pack);
     }
     return count;
 }
@@ -925,6 +927,7 @@ static void change_picture(void)
     SDL_UnlockMutex(picture.lock);
     surfaces_change((uint32_t)wanted.scale, (uint32_t)wanted.samples);
     textures_set_anisotropy((uint32_t)wanted.anisotropy);
+    texture_packs_set(wanted.texture_packs, wanted.write_textures);
 }
 
 static void present(uint32_t address, uint32_t pitch)
@@ -957,6 +960,7 @@ static void present(uint32_t address, uint32_t pitch)
         commands_flush();
     }
     textures_next_frame();
+    texture_packs_next_frame();
     surfaces_next_frame();
     change_picture();
     timing_moment(MOMENT_DRAWN, start);
@@ -1000,7 +1004,8 @@ int gpu_start(const char *driver)
     return 1;
 }
 
-void gpu_prepare(const char *user_folder)
+void gpu_prepare(const char *game_folder, const char *user_folder)
 {
+    texture_packs_start(device, game_folder, user_folder);
     known_prepare(user_folder);
 }

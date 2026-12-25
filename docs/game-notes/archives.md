@@ -8,22 +8,45 @@
 | 0x08 | how many files, 432 on the US disc and 643 on the European one |
 | 0x14 | the files: length, hash, version, a word of flags, number of places, then offset and number of the `Filelist` for each place |
 
-Only the US disc has `Filelist.txt` with their names. The hashes are the same on both. European files that are not on the
-US disc are German and French voices.
+`Filelist.cfi` has their names, from 0x0E on: the length in a byte, the path on the computer the game was made on, then nine
+words, the seventh of which is the hash. The number of names is at 0x0A. The US disc has the same as text in
+`Filelist.txt`. The hashes are the same on both discs. European files that are not on the US disc are German and French
+voices.
+
+## Pictures
 
 A file `.edb` begins with `GEOM` (as `MOEG`), version 240. Its table of pictures is at 0xC4: number as 16 bits, 16 bits
 that were not looked into, then an offset counted from 0xC8. A row has 28 bytes: hash, two halves of 16 bits, and the
-place of the picture's header. A place behind the end of the file belongs to a picture that is somewhere else.
+place of the picture's header. A place behind the end of the file belongs to a picture that is somewhere else. A hash
+that begins with 0x86 counts within its file, and the same picture can have another one on the other disc.
 
 | Header of a picture | |
 |---|---|
 | 0x00, 0x02 | width and height, 16 bits each |
-| 0x13 | format: 2 and 3 are DXT1, 4 is DXT3, 6 has 32 bits a pixel |
-| 0x24 | size in bytes |
-| 0x28 | where the pixels begin, counted from here |
+| 0x0C | number of frames: 1, or 2 to 24 in the 37 pictures that move |
+| 0x12 | number of levels |
+| 0x13 | format |
+| 0x18 | about the average colour: red, green, blue, alpha |
+| 0x24 | size of the first level in bytes |
+| 0x28 | for each frame where its pixels begin, counted from this word itself |
 
-This was worked out on `panel.edb`; other formats have not been met yet. The layout is close to that of the GameCube
-version.
+The smaller levels follow each first one. The table at 0x00426648 turns the format into that of the graphics chip:
+
+| Format | On the chip | Pictures on the US disc |
+|---|---|---|
+| 0 | 0x05, R5G6B5 | 1 |
+| 1 | 0x03, X1R5G5B5 | 6 |
+| 2, 3 | 0x0C, DXT1 | 4690 and 108 |
+| 4 | 0x0E, DXT3 | 525 |
+| 5 | 0x04, A4R4G4B4, swizzled | 4 |
+| 6 | 0x06, A8R8G8B8, swizzled | 407 |
+
+Formats 0 and 1 lie in the file row by row, but these formats of the chip are swizzled. The original therefore draws these
+seven pictures scrambled: `realm1a` 0x86000039, `realm2a` 0x86000002, 0x8600004D and 0x860000AD, `realm2b` 0x86000002 and
+0x86000015, `realm3a` 0x86000093.
+
+Most pictures are in several archives: the 5741 rows of the US disc have 2282 different ones, 2390 with all frames, and 2382
+of those are on the European disc too.
 
 ## Button pictures
 

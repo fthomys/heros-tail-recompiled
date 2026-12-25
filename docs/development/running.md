@@ -18,6 +18,8 @@ make run GAME=usa ARGS="--window-size 3"
 | `--dump-threads N` | print the call stack of every thread every `N` seconds (Windows) |
 | `--gpu NAME` | `vulkan`, `direct3d12` (Windows) or `metal` (macOS); default Vulkan where there is one |
 | `--software` | draw on the CPU with the toolkit's renderer, slow (Windows) |
+| `--save-textures` | write every texture of the disc to `Textures of the game` in the user folder and end ([texture packs](../user/texture-packs.md)) |
+| `--texture-pack NAME` | draw this folder of `Texture packs` for this run |
 | `--test-library FILE` | run the library that `tools/translator.py --check` makes |
 
 ## Settings
@@ -33,6 +35,8 @@ give the picture of the Xbox.
 | `--render-scale N` | 1 | the picture is drawn 1 to 8 times larger than on the Xbox; 0 for as large as the window |
 | `--anti-aliasing N` | 1 | smooth edges with 2, 4 or 8 samples a pixel; 1 is off |
 | `--anisotropy N` | 1 | textures stay sharp at an angle, 2 to 16; 1 is off |
+| `--texture-packs N` | 0 | 1 draws all [texture packs](../user/texture-packs.md), any larger number a single one; F9 switches |
+| `--write-textures N` | 0 | 1 writes what the game draws to `Textures of the game` |
 | `--vsync N` | 1 | 0 shows each picture at once, which can tear |
 | `--sound-mode N` | 0 | 1 stereo, 2 surround 5.1, 3 Pro Logic II, 4 mono; 0 gives surround to a device with six channels or more and to headphones with Windows' spatial sound on, stereo to the rest. The console tells the game the same |
 | `--language N` | 0 | on the European disc 1 English, 2 German, 3 French, 4 Spanish, 5 Italian, 6 Dutch; 0 is the computer's. A language chosen in the game's options is kept here |

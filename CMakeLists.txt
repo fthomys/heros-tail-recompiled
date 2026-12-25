@@ -51,12 +51,13 @@ set(RUNTIME_SOURCES
     runtime/files.c
     runtime/gamepads.c
     runtime/guest_threads.c
-    runtime/key_art.c
     runtime/imports.c
+    runtime/key_art.c
     runtime/library_host.c
     runtime/manual.c
     runtime/manual_europe.c
     runtime/manual_usa.c
+    runtime/packs.c
     runtime/sha256.c
     runtime/sound_device.c
     runtime/sound_mix.c
@@ -68,6 +69,7 @@ set(RUNTIME_SOURCES
     runtime/window.c
     runtime/xbe_form.c
     runtime/gpu/commands.c
+    runtime/gpu/disc_textures.c
     runtime/gpu/known_shaders.c
     runtime/gpu/pipelines.c
     runtime/gpu/pixel_shader.c
@@ -76,6 +78,7 @@ set(RUNTIME_SOURCES
     runtime/gpu/shader_cross.c
     runtime/gpu/surfaces.c
     runtime/gpu/text.c
+    runtime/gpu/texture_packs.c
     runtime/gpu/textures.c
     runtime/gpu/timing.c
     runtime/gpu/vertex_shader.c

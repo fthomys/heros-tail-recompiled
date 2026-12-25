@@ -83,6 +83,12 @@ Functions and variables of the program, for both versions.
 |---|---|---|
 | 0x00348E78 | 0x00347F10 | letter of a button to its picture ([archives.md](archives.md#button-pictures)) |
 
+## Pictures
+
+| Europe | USA | What |
+|---|---|---|
+| 0x00426648 | 0x004256C0 | format of a picture in an archive to that of the graphics chip ([archives.md](archives.md#pictures)) |
+
 ## Levels
 
 [levels.md](levels.md)

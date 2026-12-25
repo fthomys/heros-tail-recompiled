@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "disc.h"
+#include "gpu/texture_packs.h"
 #include "library_host.h"
 #include "settings.h"
 
@@ -50,6 +51,9 @@ static void usage(const char *program)
            "  --software       draw on the CPU with the toolkit's renderer, slow\n"
            "  --shots DIR      save the picture to DIR once a second\n"
            "  --dump-threads N print every thread's calls every N seconds\n"
+           "  --save-textures  write every texture of the disc to \"Textures of the game\" in the\n"
+           "                   user folder and end\n"
+           "  --texture-pack NAME  draw the pictures of this folder in \"Texture packs\"\n"
            "  --test-library FILE  run the library tools/translator.py makes to check a package\n"
            "  --help           this text\n\n"
            "Settings, kept in settings.ini in the user folder; here for this run only:\n"
@@ -60,6 +64,8 @@ static void usage(const char *program)
            "                   0 for as large as the window\n"
            "  --anti-aliasing N  smooth edges with 2, 4 or 8 samples a pixel, 1 is off\n"
            "  --anisotropy N   textures stay sharp at an angle, 2 to 16, 1 is off\n"
+           "  --texture-packs N  0 none, 1 all; F9 switches\n"
+           "  --write-textures N  1 writes the textures the game draws to \"Textures of the game\"\n"
            "  --vsync N        0 shows a picture at once, which can tear\n"
            "  --sound-mode N   1 stereo, 2 surround 5.1, 3 Pro Logic II, 4 mono; 0 gives\n"
            "                   surround to a device with six channels or more and to\n"
@@ -176,6 +182,8 @@ int options_parse(Options *o, int argc, char **argv)
             o->headless = 1;
         } else if (!strcmp(arg, "--mute")) {
             o->mute = 1;
+        } else if (!strcmp(arg, "--save-textures")) {
+            o->save_textures = 1;
         } else if (!strcmp(arg, "--help")) {
             usage(argv[0]);
             return 0;
@@ -199,6 +207,9 @@ int options_parse(Options *o, int argc, char **argv)
             i++;
         } else if (!strcmp(arg, "--software")) {
             o->software = 1;
+        } else if (value && !strcmp(arg, "--texture-pack")) {
+            setting_override(SETTING_TEXTURE_PACKS, texture_pack_key(value));
+            i++;
         } else if (override(arg, value)) {
             i++;
         } else if (value && !strcmp(arg, "--gpu")) {

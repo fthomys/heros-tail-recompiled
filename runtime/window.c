@@ -2,12 +2,14 @@
 
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include <SDL3/SDL.h>
 
 #include "controls.h"
 #include "gpu/gpu.h"
 #include "gpu/timing.h"
+#include "packs.h"
 #include "recomp_exit_hook.h"
 #include "settings.h"
 
@@ -18,6 +20,10 @@ static SDL_Window *window;
 static Uint32 frame_event, end_event;
 static SDL_AtomicInt frame_waiting;
 static int frames;
+static const char *packs_folder;
+/* What the title bar says for a moment in place of the frame rate. */
+static char notice[160];
+static Uint64 notice_until;
 
 /* The part of the window that the picture of 4:3 fills. */
 static SDL_Rect picture_area(int width, int height)
@@ -109,7 +115,8 @@ static void use_settings(void)
     SDL_Rect area;
     GpuPicture picture = {
         .scale = setting(SETTING_RENDER_SCALE), .samples = setting(SETTING_ANTI_ALIASING),
-        .anisotropy = setting(SETTING_ANISOTROPY)
+        .anisotropy = setting(SETTING_ANISOTROPY),
+        .texture_packs = setting(SETTING_TEXTURE_PACKS), .write_textures = setting(SETTING_WRITE_TEXTURES)
     };
 
     start_size(&width, &height);
@@ -194,6 +201,8 @@ static void show_rate(void)
 
     if (!window || now - since < 1000)
         return;
+    if (now < notice_until)
+        return;
     SDL_snprintf(title, sizeof title, "Hero's Tail Recompiled - %.0f fps",
                  frames * 1000.0 / (double)(now - since));
     SDL_SetWindowTitle(window, title);
@@ -234,6 +243,24 @@ static void close_game(void)
 #endif
 }
 
+/* Looks for the packs again, so that a new folder needs no restart. */
+static void next_pack(void)
+{
+    const char *name;
+    int choice;
+
+    packs_look(packs_folder);
+    choice = packs_next();
+    name = packs_name(choice);
+    SDL_snprintf(notice, sizeof notice, "Hero's Tail Recompiled - %s%s",
+                 packs_choices() == 1 ? "no texture packs" : name ? "texture pack: " : choice ? "all texture packs"
+                 : "texture packs off", name ? name : "");
+    fprintf(stderr, "[TEXTURES] F9: %s\n", strrchr(notice, '-') + 2);
+    notice_until = SDL_GetTicks() + 4000;
+    if (window)
+        SDL_SetWindowTitle(window, notice);
+}
+
 static void handle(const SDL_Event *event)
 {
     controls_event(event);
@@ -246,6 +273,8 @@ static void handle(const SDL_Event *event)
         if (!event->key.repeat && (event->key.key == SDLK_F11
                                    || (event->key.key == SDLK_RETURN && event->key.mod & SDL_KMOD_ALT)))
             switch_display();
+        if (!event->key.repeat && event->key.key == SDLK_F9)
+            next_pack();
         break;
     case SDL_EVENT_WINDOW_EXPOSED:
         show_frame();
@@ -269,7 +298,7 @@ static void place_window(void)
         SDL_SetWindowPosition(window, x, y);
 }
 
-int window_run(int (*game)(void), int visible)
+int window_run(int (*game)(void), int visible, const char *user_folder)
 {
     int width, height;
     SDL_PropertiesID properties = SDL_CreateProperties();
@@ -290,6 +319,7 @@ int window_run(int (*game)(void), int visible)
         }
         place_window();
     }
+    packs_folder = user_folder;
     use_settings();
     controls_learn_keys();
     gpu_on_frame(frame_ready);

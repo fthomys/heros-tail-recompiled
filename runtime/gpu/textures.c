@@ -12,6 +12,7 @@
 #include "guest.h"
 #include "hash.h"
 #include "nv2a.h"
+#include "texture_packs.h"
 #include "timing.h"
 
 extern uint32_t nv2a_resolve(uint32_t offset);
@@ -67,6 +68,7 @@ typedef struct {
     uint64_t hash;
     uint32_t checked, used;     /* frames */
     uint32_t drawn;             /* the commands it was last used in */
+    int known;                  /* its number for texture_packs.c, or TEXTURE_UNKNOWN, TEXTURE_ASK_AGAIN */
 } Entry;
 
 enum { ENTRIES = 2048, KEEP_FRAMES = 600, LEVELS = 12 };
@@ -560,7 +562,14 @@ static SDL_GPUTexture *shown_picture(uint32_t address)
     return found;
 }
 
-SDL_GPUTexture *texture_picture(const Texture *wanted)
+/* The archives have flat pictures in many formats, but none of a film's. */
+static int may_be_known(const Texture *texture)
+{
+    return !texture->cube && depth_of(texture) == 1 && texture->format != 0x24 && texture->format != 0x25
+           && texture->format != TEXTURE_FORMAT_P8;
+}
+
+SDL_GPUTexture *texture_picture(const Texture *wanted, int *from_pack)
 {
     Texture texture = *wanted;
     const uint8_t *data;
@@ -570,6 +579,7 @@ SDL_GPUTexture *texture_picture(const Texture *wanted)
     Entry *entry;
     SDL_GPUTexture *ours = shown_picture(texture.address);
 
+    *from_pack = 0;
     if (ours)
         return ours;
     if (!usable(&texture))
@@ -583,7 +593,9 @@ SDL_GPUTexture *texture_picture(const Texture *wanted)
     entry->used = frame;
     if (entry->picture && entry->checked == frame) {
         entry->drawn = commands_number();
-        return entry->picture;
+        ours = texture_pack_picture(entry->known);
+        *from_pack = ours != NULL;
+        return ours ? ours : entry->picture;
     }
 
     bytes = face_bytes(&texture) * (texture.cube ? 6 : 1);
@@ -604,10 +616,16 @@ SDL_GPUTexture *texture_picture(const Texture *wanted)
             return NULL;
         upload(entry, data, palette);
         entry->hash = hash;
+        entry->known = may_be_known(&texture) ? TEXTURE_ASK_AGAIN : TEXTURE_UNKNOWN;
     }
+    if (entry->known == TEXTURE_ASK_AGAIN)
+        entry->known = texture_find(&texture, data, level_bytes(&texture, 0));
+    texture_write_out(entry->known, &texture, data, palette);
     entry->checked = frame;
     entry->drawn = commands_number();
-    return entry->picture;
+    ours = texture_pack_picture(entry->known);
+    *from_pack = ours != NULL;
+    return ours ? ours : entry->picture;
 }
 
 void textures_next_frame(void)
@@ -629,7 +647,7 @@ static SDL_GPUSamplerAddressMode address_mode(uint32_t mode)
                      : SDL_GPU_SAMPLERADDRESSMODE_CLAMP_TO_EDGE;
 }
 
-static struct { uint32_t filter, address, lod; SDL_GPUSampler *sampler; } known[256];
+static struct { uint32_t filter, address, lod; int all_levels; SDL_GPUSampler *sampler; } known[256];
 static int known_count;
 
 static void forget_samplers(void)
@@ -646,7 +664,7 @@ void textures_set_anisotropy(uint32_t most)
     anisotropy = most;
 }
 
-SDL_GPUSampler *texture_sampler(const uint32_t *reg, int stage)
+SDL_GPUSampler *texture_sampler(const uint32_t *reg, int stage, int from_pack)
 {
     const uint32_t at = 0x40u * (uint32_t)stage;
     uint32_t filter = REG(SET_TEXTURE_FILTER + at) & 0x0FFF1FFF;
@@ -669,10 +687,16 @@ SDL_GPUSampler *texture_sampler(const uint32_t *reg, int stage)
     };
 
     for (int i = 0; i < known_count; i++)
-        if (known[i].filter == filter && known[i].address == address && known[i].lod == lod)
+        if (known[i].filter == filter && known[i].address == address && known[i].lod == lod
+            && known[i].all_levels == from_pack)
             return known[i].sampler;
     if (smaller == 1 || smaller == 2 || smaller == 7)   /* the first level only */
         info.min_lod = info.max_lod = 0.0f;
+    if (from_pack) {
+        info.mipmap_mode = SDL_GPU_SAMPLERMIPMAPMODE_LINEAR;
+        info.min_lod = 0.0f;
+        info.max_lod = 1000.0f;
+    }
     if (anisotropy > 1 && info.min_filter == SDL_GPU_FILTER_LINEAR
         && info.mag_filter == SDL_GPU_FILTER_LINEAR) {
         info.enable_anisotropy = true;
@@ -683,6 +707,7 @@ SDL_GPUSampler *texture_sampler(const uint32_t *reg, int stage)
     known[known_count].filter = filter;
     known[known_count].address = address;
     known[known_count].lod = lod;
+    known[known_count].all_levels = from_pack;
     known[known_count].sampler = SDL_CreateGPUSampler(device, &info);
     return known[known_count++].sampler;
 }

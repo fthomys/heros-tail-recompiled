@@ -12,6 +12,7 @@ typedef struct {
     int headless;
     int mute;
     int dump_threads;
+    int save_textures;
 } Options;
 
 /* Settings named on the command line count for this run.

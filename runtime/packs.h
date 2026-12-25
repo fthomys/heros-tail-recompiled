@@ -1,0 +1,19 @@
+#ifndef HEROS_TAIL_PACKS_H
+#define HEROS_TAIL_PACKS_H
+
+/* Which folder in "Texture packs" is drawn: none, all together where there is more than one, or
+ * a single one. The setting `texture-packs` keeps the folder, not its place in the list. */
+
+/* Looks which packs there are. The list then stays as it is until the next call. */
+void packs_look(const char *user_folder);
+
+/* 1 when there are no packs. */
+int packs_choices(void);
+/* The one that is set. */
+int packs_choice(void);
+/* The next one, none after the last. Returns it. */
+int packs_next(void);
+/* The folder in UTF-8, NULL for none and for all together. */
+const char *packs_name(int choice);
+
+#endif

@@ -99,7 +99,12 @@ decided.
         the game's font has every character in all six languages
   - [ ] every page tried from the title and from the pause, with a copy of the saves
 - [ ] A quick start, straight to the title screen
-- [ ] Texture packs, and a remaster from the player's own disc
+- [x] [Texture packs](user/texture-packs.md): every texture written out as PNG, packs drawn in their place, F9
+      switches
+- [ ] The name of the chosen pack in the picture, in the game's font. So far the title bar of the window has it
+- [ ] A remaster of the textures from the player's own disc
+- [ ] The seven textures the original draws scrambled, put right
+      ([archives.md](game-notes/archives.md#pictures))
 - [x] Button pictures that match the controller in use: those of the PlayStation 2 and the GameCube are on
       the disc ([archives.md](game-notes/archives.md#button-pictures)). Not seen yet with such a controller,
       only with `--button-pictures`
