@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "start": "0x001792A0",
+    "note": "jump at 0x00283825"
+  },
+  {
+    "start": "0x001F39C0",
+    "note": "jump at 0x00283D25"
+  },
+  {
+    "start": "0x00283820",
+    "note": "pointer at 0x0028299B"
+  },
+  {
+    "start": "0x00283D20",
+    "note": "pointer at 0x00282E1B"
+  }
+]
