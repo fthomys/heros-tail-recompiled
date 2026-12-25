@@ -309,9 +309,11 @@ static void set_scissor(SDL_GPURenderPass *pass, SDL_Rect area)
 
 static void set_blend_color(SDL_GPURenderPass *pass, const uint32_t *reg)
 {
+    float parts[4];
     SDL_FColor color;
 
-    unpack_color(REG(SET_BLEND_COLOR), &color.r);
+    unpack_color(REG(SET_BLEND_COLOR), parts);
+    color = (SDL_FColor){ parts[0], parts[1], parts[2], parts[3] };
     if (REG(SET_BLEND_FUNC_SFACTOR) == 0x8003 || REG(SET_BLEND_FUNC_SFACTOR) == 0x8004
         || REG(SET_BLEND_FUNC_DFACTOR) == 0x8003 || REG(SET_BLEND_FUNC_DFACTOR) == 0x8004)
         color.r = color.g = color.b = color.a;

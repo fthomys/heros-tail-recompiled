@@ -703,9 +703,9 @@ static void flags_before(size_t number, const State *states, bool caller_flags, 
 {
     static const Flags **all;
     static size_t room;
+    static Flags from_caller;
     const List *before = &flow.before[number];
     const bool entry = blocks[number].start == current.start;
-    Flags from_caller;
     size_t count = 0;
 
     no_flags(out);
