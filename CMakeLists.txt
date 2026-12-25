@@ -1,0 +1,163 @@
+cmake_minimum_required(VERSION 3.28)
+project(heros_tail_recompiled C CXX)
+
+set(CMAKE_C_STANDARD 11)
+set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
+
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE Release CACHE STRING "" FORCE)
+endif()
+
+option(RECOMP_ABI_CHECK "Log stack and register violations at every translated call" OFF)
+if(RECOMP_ABI_CHECK)
+    # Both halves need it: the generated code checks, the kernel library logs.
+    add_compile_definitions(RECOMP_ABI_CHECK=1)
+endif()
+
+add_compile_definitions(WIN32_LEAN_AND_MEAN NOMINMAX)
+# The game libraries find the guest's registers through this (patch 0011).
+add_compile_definitions(RECOMP_REGS_BLOCK=1)
+
+if(NOT WIN32)
+    # The toolkit's sound, controllers and windows are SDL2 there, whose functions
+    # have the same names as SDL3's: ours replace them (patch 0006).
+    set(XBOXRECOMP_SDL2 OFF)
+    set(XBOXRECOMP_BUILD_D3D8 OFF)
+endif()
+# One sound device on every system, ours (patch 0016).
+set(XBOXRECOMP_HOST_AUDIO ON)
+include(cmake/PatchedToolkit.cmake)
+if(NOT WIN32)
+    include(cmake/OpenSSL.cmake)
+endif()
+add_subdirectory(${TOOLKIT_DIR} ${CMAKE_BINARY_DIR}/xboxrecomp)
+include(cmake/Dependencies.cmake)
+
+set(RUNTIME_SOURCES
+    runtime/main.c
+    runtime/options.c
+    runtime/screenshots.c
+    runtime/settings.c
+    runtime/console.c
+    runtime/crash.c
+    runtime/d3d.c
+    runtime/disc.c
+    runtime/files.c
+    runtime/gamepads.c
+    runtime/guest_threads.c
+    runtime/imports.c
+    runtime/library_host.c
+    runtime/manual.c
+    runtime/manual_europe.c
+    runtime/manual_usa.c
+    runtime/sha256.c
+    runtime/sound_device.c
+    runtime/sound_mix.c
+    runtime/sound_spatial.c
+    runtime/switch2.c
+    runtime/threads.c
+    runtime/version.c
+    runtime/window.c
+    runtime/xbe_form.c
+    runtime/gpu/commands.c
+    runtime/gpu/known_shaders.c
+    runtime/gpu/pipelines.c
+    runtime/gpu/pixel_shader.c
+    runtime/gpu/renderer.c
+    runtime/gpu/shader_compiler.c
+    runtime/gpu/shader_cross.c
+    runtime/gpu/surfaces.c
+    runtime/gpu/text.c
+    runtime/gpu/textures.c
+    runtime/gpu/timing.c
+    runtime/gpu/vertex_shader.c
+    runtime/gpu/vertices.c
+)
+
+# The revision and the time of the build, written again at every build.
+set(version_header "${CMAKE_BINARY_DIR}/generated/version_info.h")
+add_custom_target(version_info
+    COMMAND ${CMAKE_COMMAND} -DSOURCE=${CMAKE_CURRENT_SOURCE_DIR} -DOUT=${version_header}
+        -P ${CMAKE_CURRENT_SOURCE_DIR}/cmake/WriteVersion.cmake
+    BYPRODUCTS "${version_header}")
+
+# What config/<version>.json says about each disc, for runtime/manual_<version>.c.
+set(constants "")
+foreach(version europe usa)
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/config/${version}.json")
+    file(READ "config/${version}.json" config)
+    string(TOUPPER ${version} upper)
+    foreach(key title xbe_sha256)
+        string(JSON value GET "${config}" ${key})
+        string(TOUPPER ${key} name)
+        string(APPEND constants "#define ${upper}_${name} \"${value}\"\n")
+    endforeach()
+    string(JSON value ERROR_VARIABLE none GET "${config}" also_sha256)
+    if(none)
+        set(value "")
+    endif()
+    string(APPEND constants "#define ${upper}_ALSO_SHA256 \"${value}\"\n")
+    string(JSON value GET "${config}" refresh)
+    string(APPEND constants "#define ${upper}_REFRESH ${value}\n")
+endforeach()
+file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/generated/disc_constants.h" CONTENT "${constants}" @ONLY)
+
+# The program holds nothing of the game: it loads a library with the translated code
+# of the player's disc (recomp compile).
+set(target heros-tail-recompiled)
+add_executable(${target} ${RUNTIME_SOURCES})
+target_include_directories(${target} PRIVATE runtime "${TOOLKIT_DIR}/templates/runtime" ${TOOLKIT_DIR}/include
+    "${CMAKE_BINARY_DIR}/generated")
+add_dependencies(${target} version_info)
+target_link_libraries(${target} PRIVATE xboxrecomp SDL3::SDL3 glslang SPIRV
+    glslang-default-resource-limits spirv-cross-c)
+# Outside Windows the library takes g_recomp_regs from the program by name.
+set_target_properties(${target} PROPERTIES ENABLE_EXPORTS ON)
+if(WIN32)
+    target_sources(${target} PRIVATE packaging/windows/heros-tail-recompiled.manifest)
+    target_link_libraries(${target} PRIVATE d3d11 d3dcompiler dxgi dxguid winmm dbghelp shell32 ole32
+        winusb cfgmgr32)
+endif()
+if(MSVC)
+    target_compile_definitions(${target} PRIVATE _CRT_SECURE_NO_WARNINGS)
+    # The pdb names functions in crash reports. Guest calls nest host calls, so 1 MB of stack is not enough.
+    # With the windows subsystem a double click opens no console (use_terminal in main.c).
+    target_link_options(${target} PRIVATE /DEBUG /OPT:REF /STACK:67108864
+        /SUBSYSTEM:WINDOWS /ENTRY:mainCRTStartup)
+endif()
+
+# Test tones through the sound stage's mixes (tools/sound_check.c); not in the packages.
+add_executable(sound-check tools/sound_check.c runtime/sound_mix.c)
+target_include_directories(sound-check PRIVATE runtime)
+if(NOT WIN32)
+    target_link_libraries(sound-check PRIVATE m)
+endif()
+
+# What needs no disc: ctest --preset release. The game itself is tested with tools/run.py.
+enable_testing()
+add_test(NAME sound COMMAND sound-check)
+
+# The translator, which prepares a disc. Its key is the sha256 of its sources: a disc
+# translated by another one is translated again (cmake/RecompKey.cmake).
+file(GLOB RECOMP_SOURCES CONFIGURE_DEPENDS recomp/*.c recomp/*.h)
+set(RECOMP_KEY_HEADER "${CMAKE_BINARY_DIR}/recomp_key/recomp_key.h")
+add_custom_command(OUTPUT ${RECOMP_KEY_HEADER}
+    COMMAND ${CMAKE_COMMAND} -DFOLDER=${CMAKE_SOURCE_DIR}/recomp -DOUT=${RECOMP_KEY_HEADER}
+        -P ${CMAKE_SOURCE_DIR}/cmake/RecompKey.cmake
+    DEPENDS ${RECOMP_SOURCES} ${CMAKE_SOURCE_DIR}/cmake/RecompKey.cmake)
+add_executable(recomp ${RECOMP_SOURCES} runtime/sha256.c runtime/xbe_form.c ${RECOMP_KEY_HEADER})
+target_include_directories(recomp PRIVATE "${CMAKE_BINARY_DIR}/recomp_key")
+target_link_libraries(recomp PRIVATE capstone SDL3::SDL3)
+if(WIN32)
+    target_sources(recomp PRIVATE packaging/windows/heros-tail-recompiled.manifest)
+endif()
+if(MSVC)
+    target_compile_options(recomp PRIVATE /W4)
+    target_compile_definitions(recomp PRIVATE _CRT_SECURE_NO_WARNINGS)
+else()
+    target_compile_options(recomp PRIVATE -Wall -Wextra)
+endif()
+
+include(cmake/Summary.cmake)
