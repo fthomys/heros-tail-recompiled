@@ -188,6 +188,10 @@ static void read_vertex_uniforms(VertexUniforms *out, const uint32_t *reg, const
     out->screen[0] = 2.0f / (float)surface->width;
     out->screen[1] = 2.0f / (float)surface->height;
     out->screen[2] = 1.0f / (deep ? 16777215.0f : 65535.0f);
+    /* From the middle of the chip's pixel to that of the first smaller one. With several samples an edge there would
+     * give half a pixel to each of two rectangles, and one of them reads its texture behind its end: between the
+     * pixels it covers the same ones as a whole. */
+    out->screen[3] = surfaces_samples() == SDL_GPU_SAMPLECOUNT_1 ? 0.5f / (float)surfaces_scale() - 0.5f : -0.5f;
     if (REG(SET_FOG_ENABLE)) {
         out->fog[0] = bits_to_float(REG(SET_FOG_PARAMS));
         out->fog[1] = bits_to_float(REG(SET_FOG_PARAMS + 4));

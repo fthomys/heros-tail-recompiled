@@ -38,6 +38,10 @@ screen would leave the first row and column free.
 
 With `--render-scale` the middle of the first pixel is elsewhere, and what was moved goes with it. That is every
 program with Direct3D's transform to the screen (constant -37) and every position the game moved by 17/32 itself.
+With `--anti-aliasing` it goes on to the edge between two pixels. Through the middle, two rectangles side by side would
+each cover half of the samples there, and the one that ends reads its texture behind its end, where the other side
+of it begins: a thin line along every tile of a menu's ground. Between the pixels each covers the same ones as a whole.
+
 The rectangles of the glow are not moved. Their edges lie between two pixels and stay there: otherwise the draw that
 replaces the last picture would miss the last row, and the draws that add to it would make it brighter with every
 frame.
