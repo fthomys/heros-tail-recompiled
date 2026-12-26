@@ -21,9 +21,36 @@ plays. For each of them it has:
 | 0x1000, 0x2000, 0x4000, 0x8000 | Y, A, X, B | 0x200000, 0x800000 | white, black |
 
 A figure (`XSEItemHandler_Player`) has a table from +0x77C on with the buttons of its nine actions, and asks "is action
-n held" (0x000C51C0) and "was it just pressed" (0x000C81D0): 0 and 2 A, 1, 5 and 6 B, 3 Y, 4 X, 7 L, 8 R. About a hundred
-other places look at the bits themselves. 0x000C5240 takes the direction from the left stick; it runs in every frame in
-which a figure can be moved, and the bits 0x90 at +0x54C hold it still.
+n held" (0x000C51C0) and "was it just pressed" (0x000C81D0): 0 and 2 A, 1, 5 and 6 B, 3 Y, 4 X, 7 L, 8 R. About 110
+functions do. Two words keep them from counting twice, in the bits of the buttons: +0x7A0 has what was let go since it
+was used, +0x7A4 what does not count until it is pressed again (0x000C5200).
+
+0x000C5240 takes the direction from the left stick; it runs in every frame in which a figure can be moved, and the bits
+0x90 at +0x54C hold it still.
+
+## Who looks at the controller
+
+Everything else that reads the object itself. Most other functions that touch it only make it rumble (0x001C1620).
+
+| Function | What for |
+|---|---|
+| 0x000C53B0 | an axis by its number, for the gun and the cannon |
+| 0x000C5A80 | whether to look through the figure's eyes, L |
+| 0x000C8A50 | how long R is held |
+| 0x000E0A10 | choosing a breath with the directional pad |
+| 0x000EEE20, 0x000F37E0, 0x000FC4B0, 0x001058A0, 0x00107190, 0x001131D0, 0x00113DE0, 0x00131900 | the left stick, in some states of the figures |
+| 0x0011B420, 0x0011F690, 0x0011F950, 0x00120490 | the ball: B and R boost, X and L brake, A jumps |
+| 0x001425A0 | whether nothing is used |
+| 0x001444E0, 0x0013A0F0, 0x0014BB80, 0x0014C320 | cameras |
+| 0x0008F930, 0x00098DA0, 0x00099320 | Y to talk. The first takes the press away from the others in the frame |
+| 0x00021010 | the game's loop: black for the counts |
+| 0x00012450 | sets the time at +0x8C to 0 when anything is pressed |
+| 0x00033550 | the title: START |
+| 0x00158060, 0x00158030 | [menus and pages](menus.md#pages-without-a-menu) |
+| 0x00014D60, 0x00015980, 0x00014B70, 0x00016980 | rows of menus |
+| 0x0019E780, 0x001A3D90, 0x001A3E50, 0x001A54C0, 0x001A7AB0, 0x001A9620, 0x001B2430, 0x001B6FC0 | pages, the shop, texts |
+| 0x001C9410, 0x001F3390 | A on port 1 |
+| 0x000C7ED0, 0x0011C580 | A and Y by pressure and the sticks, not seen in the game |
 
 ## What the buttons do
 

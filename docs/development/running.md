@@ -75,6 +75,9 @@ In menus these do not change:
 | choose | arrows, W, A, S, D | the pointer, the wheel |
 | confirm, change a value | Enter, Space | left button; bars can be drawn |
 | back | Escape, Backspace | right button |
+| the map: move it | W, A, S, D, arrows | hold the left button and pull |
+| status, tasks, help from the map | E, F, Enter | their labels |
+| page before, next | Page Up, Page Down | their labels |
 
 ## Environment
 

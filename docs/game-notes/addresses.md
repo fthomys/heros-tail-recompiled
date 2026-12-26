@@ -59,7 +59,8 @@ Functions and variables of the program, for both versions.
 
 ## Controls
 
-[controls.md](controls.md)
+[controls.md](controls.md). The functions that look at the controller themselves stand in the same order behind `READS` in
+`runtime/manual_europe.c` and `manual_usa.c`.
 
 | Europe | USA | What |
 |---|---|---|
@@ -69,6 +70,10 @@ Functions and variables of the program, for both versions.
 | 0x000C5240 | 0x000C4A20 | takes a figure's direction from the left stick |
 | 0x000C51C0 | 0x000C49A0 | whether an action is held |
 | 0x000C81D0 | 0x000C79B0 | whether it was just pressed |
+| 0x000C5200 | 0x000C49E0 | what was let go and pressed again since an action was used |
+| 0x000C5A80 | 0x000C5260 | whether to look through the figure's eyes |
+| 0x00021010 | 0x00020C90 | a frame of the game's loop: START, BACK, black |
+| 0x00012450 | 0x000123C0 | counts how long nothing was pressed |
 | 0x001444E0 | 0x00143BE0 | how far to turn the follow camera |
 | 0x0013A0F0 | 0x001397B0 | the same for the camera behind the ball |
 | 0x0013EDA0 | 0x0013E3E0 | a frame of the camera in a figure's eyes |

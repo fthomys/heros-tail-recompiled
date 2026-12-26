@@ -6,6 +6,7 @@
 #include <SDL3/SDL_atomic.h>
 #include <SDL3/SDL_stdinc.h>
 
+#include "controls.h"
 #include "engine.h"
 #include "recomp_types.h"
 
@@ -20,7 +21,7 @@ enum {
 
     SAVING_BUTTONS = 0x1D0, SAVING_NUMBERED = 0x1C0,
 
-    PAD_HELD = 0x04, CONFIRM = 0x2000, FACE_BUTTONS = 0xF000,
+    FACE_BUTTONS = 0xF000,
     SOUND_MOVE = 0x1AF00010, SOUND_CHANGE = 0x1AF00017
 };
 
@@ -228,8 +229,10 @@ void menu_pointer_menu(const MenuAddresses *game)
             engine_call_own(CHOICE_NEXT, row, 0, NULL);
             engine_call(game->sound, 0, 1, &change);
         } else if (clicked) {
-            MEM32(MEM32(game->pads) + PAD_HELD + 4 * MEM8(game->port)) |=
-                buttons ? button_of(game, menu, number, order) : CONFIRM;
+            if (buttons)
+                controls_menu_press(button_of(game, menu, number, order));
+            else
+                controls_menu_act(MENU_CONFIRM);
         }
         clicked = false;
         return;

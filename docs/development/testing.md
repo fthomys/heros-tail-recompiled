@@ -33,6 +33,7 @@ nothing then.
 | list the classes, or the functions of one | `classes.py europe GUI_Menu --functions` |
 | see what is translated | `coverage.py` |
 | play every level for a moment | `levels.py usa`, with `--window` to watch |
+| compare keys and controller, figure by figure | `compare_controls.py usa` |
 | look at the pictures in the archives | `textures.py europe 0x01000028 --sheet` |
 | find flicker | `run.py usa --env HT_GPU_FRAMES=25:120`, then `flicker.py build/runs/usa` |
 | compare the draws of two frames | `frame_diff.py`, and `vertex_program.py` for a vertex program one of them names |
@@ -59,7 +60,8 @@ nothing it makes is kept or published.
 | `HT_START_MAP=0x01000039` | a new game begins on that map ([levels.md](../game-notes/levels.md#the-maps)); one the game does not have prints the list |
 | `HT_KEYS=60000:W+Space:1500,62000:mouse:200:-50` | holds keys for so many milliseconds, by SDL's names with `_` for a space or as `mouse-left` and `wheel-up`, and moves the mouse; `62000:point:320:240` puts it on that place of the game's 640 by 480 |
 | `HT_TEXTS=1` | writes each text the game asks for into the log, with its number |
-| `HT_MENUS=1` | writes every menu of the game into the log, with the class, the number and the place of each row |
+| `HT_MENUS=1` | writes every menu of the game into the log, with the class, the number and the place of each row, and the parts of the atlas |
+| `HT_ACTIONS=1` | writes each action a figure asked for and got into the log, with its [number](../game-notes/controls.md#the-controller) |
 | `HT_WINDOW_AT=2560,0` | where the window appears, for several games side by side |
 | `HT_SLOW_FRAMES=25` | lists the frames above 25 ms and what they did |
 | `HT_FRAME_TIMES=FILE` | when each frame came: `d` the renderer hands it over, `s` the window shows it, `f` new contents of a surface the game wrote itself, each with beginning, end and the number of vertical blanks |

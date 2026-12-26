@@ -17,7 +17,7 @@
 
 /* docs/game-notes/controls.md */
 enum {
-    PAD_HELD = 0x04, PAD_BEFORE = 0x24, PAD_PRESSED = 0x44, PAD_RELEASED = 0x64,    /* a word for each controller */
+    PAD_HELD = 0x04, PAD_PRESSED = 0x44, PAD_RELEASED = 0x64,    /* a word for each controller */
     PAD_AXES = 0x84, PAD_AXES_SIZE = 0x40, LEFT_X = 0x0, LEFT_Y = 0x4,
 
     UP = 1 << 0, DOWN = 1 << 1, LEFT = 1 << 2, RIGHT = 1 << 3,
@@ -25,10 +25,12 @@ enum {
     Y = 1 << 12, A = 1 << 13, X = 1 << 14, B = 1 << 15,
     STICK_CLICK = 1 << 17, START = 1 << 18, BACK = 1 << 19, L = 1 << 20, R = 1 << 22, BLACK = 1 << 23,
 
-    FIGURE_FLAGS = 0x54C, FIGURE_HELD_STILL = 0x90,
+    FIGURE_FLAGS = 0x54C, FIGURE_HELD_STILL = 0x90, FIGURE_BUTTONS = 0x77C, FIGURE_USED_UP = 0x7A4,
 
     FOLLOW_PITCH = 0x238, FOLLOW_FLAGS = 0x388, FOLLOW_IDLE = 0x38C, FOLLOW_GOES_BEHIND = 0x43,
     EYES_PITCH = 0x3E8, EYES_YAW = 0x3F0,
+
+    IDLE_TIME = 0x8C,
 
     ANGLE_PITCH = 0x0, ANGLE_YAW = 0x4, OF_YAW = 0, OF_PITCH = 1, CANNON_PITCH = 0x6D8
 };
@@ -249,10 +251,6 @@ static bool lately(uint32_t frame)
     return frame && frame_number - frame <= 2;
 }
 
-void controls_title(void)
-{
-    title_frame = frame_number;
-}
 
 static bool act(KeyAct act)
 {
@@ -308,26 +306,51 @@ static uint32_t breath_beside(const ControlAddresses *game, int step)
     return 0;
 }
 
-typedef struct { KeyAct act; uint32_t bits; } Meaning;
+/* The nine actions a figure asks for by number, and the button each has on the controller. */
+enum { ACTIONS = 9 };
+static const uint32_t button_of[ACTIONS] = { A, B, A, Y, X, B, B, L, R };
+enum {
+    ON_A = 1 << 0 | 1 << 2, ON_B = 1 << 1 | 1 << 5 | 1 << 6, ON_Y = 1 << 3, ON_X = 1 << 4, ON_L = 1 << 7, ON_R = 1 << 8
+};
 
-/* What an act is for the game's own functions. Its hints in the levels say the same, and show the first act here for a
- * button. */
+typedef struct { KeyAct act; uint32_t actions; } Meaning;
+
+/* The hints in the levels say the same, and show the first act here for an action. */
 static const Meaning on_foot[] = {
-    { KEY_JUMP, A }, { KEY_ATTACK, X }, { KEY_AIM, L }, { KEY_CHARGE, B }, { KEY_SPECIAL, R }, { KEY_USE, Y },
-    { KEY_BRAKE, 0 }
+    { KEY_JUMP, ON_A }, { KEY_ATTACK, ON_X }, { KEY_AIM, ON_L }, { KEY_CHARGE, ON_B }, { KEY_SPECIAL, ON_R },
+    { KEY_USE, ON_Y }, { KEY_BRAKE, 0 }
 }, in_the_ball[] = {
-    { KEY_JUMP, A }, { KEY_CHARGE, B | R }, { KEY_BRAKE, X | L }, { KEY_USE, Y }, { KEY_ATTACK, B }, { KEY_AIM, X },
-    { KEY_SPECIAL, B }
+    { KEY_JUMP, ON_A }, { KEY_CHARGE, ON_B | ON_R }, { KEY_BRAKE, ON_X | ON_L }, { KEY_USE, ON_Y }, { KEY_ATTACK, ON_B },
+    { KEY_AIM, ON_X }, { KEY_SPECIAL, ON_B }
 }, flying_byrd[] = {
-    { KEY_JUMP, A }, { KEY_ATTACK, R }, { KEY_AIM, L }, { KEY_CHARGE, X }, { KEY_USE, Y }, { KEY_SPECIAL, L },
-    { KEY_BRAKE, 0 }
+    { KEY_JUMP, ON_A }, { KEY_ATTACK, ON_R }, { KEY_AIM, ON_L }, { KEY_CHARGE, ON_X }, { KEY_USE, ON_Y },
+    { KEY_SPECIAL, ON_L }, { KEY_BRAKE, 0 }
 }, flying_sparx[] = {
-    { KEY_ATTACK, A }, { KEY_AIM, X }, { KEY_CHARGE, R }, { KEY_SPECIAL, Y }, { KEY_BRAKE, L }, { KEY_JUMP, A },
-    { KEY_USE, Y }
-}, everywhere[] = {
+    { KEY_ATTACK, ON_A }, { KEY_AIM, ON_X }, { KEY_CHARGE, ON_R }, { KEY_SPECIAL, ON_Y }, { KEY_BRAKE, ON_L },
+    { KEY_JUMP, ON_A }, { KEY_USE, ON_Y }
+};
+
+/* What has no number, and is only known by its button. */
+static const struct { KeyAct act; uint32_t bits; } everywhere[] = {
     { KEY_BREATH_FIRE, LEFT }, { KEY_BREATH_ELECTRIC, UP }, { KEY_BREATH_WATER, RIGHT }, { KEY_BREATH_ICE, DOWN },
     { KEY_CAMERA_BEHIND, STICK_CLICK }, { KEY_COUNTS, BLACK }, { KEY_ATLAS, BACK }
 };
+
+static uint32_t buttons_of(uint32_t actions)
+{
+    uint32_t bits = 0;
+
+    for (int i = 0; i < ACTIONS; i++)
+        if (actions >> i & 1)
+            bits |= button_of[i];
+    return bits;
+}
+
+/* What the keys ask for in this frame, by the numbers of the actions and in the words of the controller. */
+static struct { uint32_t held, begun; } actions;
+static struct { uint32_t held, pressed, released; } wish;
+static float walk_x, walk_y;
+static const ControlAddresses *known;
 
 /* What the figure is gets asked here, while the game uses it: a level that ends takes it away at any time. */
 static const Meaning *meaning = on_foot;
@@ -345,21 +368,26 @@ void controls_figure(void)
             : engine_is(figure, "XSEItemHandler_Player_Sparx") ? flying_sparx : on_foot;
 }
 
-static uint32_t playing_bits(const ControlAddresses *game, uint32_t *pressed)
+static uint32_t playing_bits(uint32_t *pressed)
 {
     uint32_t bits = keys[SDL_SCANCODE_ESCAPE] ? START : 0;
 
-    for (size_t i = 0; i < SDL_arraysize(on_foot) + SDL_arraysize(everywhere); i++) {
-        const Meaning *m = i < SDL_arraysize(on_foot) ? &meaning[i] : &everywhere[i - SDL_arraysize(on_foot)];
-
-        if (act(m->act))
-            bits |= m->bits;
-        if (act_again(m->act))
-            *pressed |= m->bits;
+    for (size_t i = 0; i < SDL_arraysize(on_foot); i++) {
+        if (act(meaning[i].act))
+            actions.held |= meaning[i].actions;
+        if (act_again(meaning[i].act))
+            actions.begun |= meaning[i].actions;
+    }
+    for (size_t i = 0; i < SDL_arraysize(everywhere); i++) {
+        if (act(everywhere[i].act))
+            bits |= everywhere[i].bits;
+        if (act_again(everywhere[i].act))
+            *pressed |= everywhere[i].bits;
     }
     if (has_breaths && act(KEY_BREATH_NEXT) != act(KEY_BREATH_BEFORE))
-        bits |= breath_beside(game, act(KEY_BREATH_NEXT) ? 1 : -1);
-    return bits;
+        bits |= breath_beside(known, act(KEY_BREATH_NEXT) ? 1 : -1);
+    *pressed |= buttons_of(actions.begun);
+    return bits | buttons_of(actions.held);
 }
 
 static const struct { int code; uint32_t bits; } menu[] = {
@@ -393,17 +421,21 @@ int controls_key_for(char letter)
         return 0;
     }
     for (size_t i = 0; i < SDL_arraysize(on_foot) + SDL_arraysize(everywhere); i++) {
-        const Meaning *m = i < SDL_arraysize(on_foot) ? &meaning[i] : &everywhere[i - SDL_arraysize(on_foot)];
-        const int id = SETTING_KEYS + 2 * (int)m->act;
+        const bool numbered = i < SDL_arraysize(on_foot);
+        const size_t k = numbered ? i : i - SDL_arraysize(on_foot);
+        const int id = SETTING_KEYS + 2 * (int)(numbered ? meaning[k].act : everywhere[k].act);
 
-        if (m->bits & bit)
+        if ((numbered ? buttons_of(meaning[k].actions) : everywhere[k].bits) & bit)
             return setting((SettingId)id) ? setting((SettingId)id) : setting((SettingId)(id + 1));
     }
     return 0;
 }
 
-/* What was done since the menus were asked last, in the words of their question. */
-static uint32_t done;
+void controls_menu_press(uint32_t buttons)
+{
+    wish.held |= buttons;
+    wish.pressed |= buttons;
+}
 
 void controls_menu_act(MenuAct act)
 {
@@ -411,16 +443,7 @@ void controls_menu_act(MenuAct act)
         [MENU_CONFIRM] = A, [MENU_BACK] = B, [MENU_STATUS] = Y, [MENU_TASKS] = X, [MENU_PAGE_BEFORE] = L, [MENU_PAGE_NEXT] = R
     };
 
-    done |= question[act];
-}
-
-void controls_menu_asks(uint32_t original)
-{
-    const uint32_t question = ARGUMENT(0);
-
-    library_original(original);
-    g_eax |= done & question;
-    done &= ~question;
+    controls_menu_press(question[act]);
 }
 
 void controls_direction(float *right, float *forward)
@@ -448,19 +471,144 @@ static uint32_t menu_bits(uint32_t *pressed, bool in_menu)
     return bits;
 }
 
-static void add_direction(uint32_t axes, uint32_t *bits)
+static uint32_t walk(void)
 {
-    float x = (float)act(KEY_RIGHT) - (float)act(KEY_LEFT), y = (float)act(KEY_FORWARD) - (float)act(KEY_BACK);
+    const float x = (float)act(KEY_RIGHT) - (float)act(KEY_LEFT), y = (float)act(KEY_FORWARD) - (float)act(KEY_BACK);
     const float length = sqrtf(x * x + y * y), wanted = act(KEY_WALK) ? 0.4f : 1.0f;
 
     if (length == 0)
+        return 0;
+    walk_x = x * wanted / length;
+    walk_y = -y * wanted / length;
+    return (walk_y < -0.4f ? STICK_UP : 0u) | (walk_y > 0.4f ? STICK_DOWN : 0u) | (walk_x < -0.4f ? STICK_LEFT : 0u)
+           | (walk_x > 0.4f ? STICK_RIGHT : 0u);
+}
+
+/* HT_ACTIONS=1 writes down each action a figure asked for and got, by a key or by the controller. */
+static void note(uint32_t figure, uint32_t action, bool begun)
+{
+    static int wanted = -1;
+    static uint32_t told[2], frame[2];
+    char name[64];
+
+    if (wanted < 0)
+        wanted = getenv("HT_ACTIONS") != NULL;
+    if (!wanted)
         return;
-    x *= wanted / length;
-    y *= wanted / length;
-    MEMF(axes + LEFT_X) = x;
-    MEMF(axes + LEFT_Y) = -y;
-    *bits |= (y > 0.4f ? STICK_UP : 0u) | (y < -0.4f ? STICK_DOWN : 0u) | (x < -0.4f ? STICK_LEFT : 0u)
-             | (x > 0.4f ? STICK_RIGHT : 0u);
+    if (frame_number - frame[begun] > 1)
+        told[begun] = 0;
+    frame[begun] = frame_number;
+    if (told[begun] >> action & 1)
+        return;
+    told[begun] |= 1u << action;
+    engine_name(figure, name, sizeof name);
+    fprintf(stderr, "[ACT] %s: action %u %s\n", name, action, begun ? "begun" : "held");
+}
+
+/* Runs a function that looks at the controller itself. For that long the keys stand there too, and nobody else sees
+ * them. */
+static void look(uint32_t original, uint32_t mask, bool walks)
+{
+    const uint32_t words = known ? MEM32(known->pads) + 4 * MEM8(known->port) : 0;
+    const uint32_t axes = known ? MEM32(known->pads) + PAD_AXES + PAD_AXES_SIZE * MEM8(known->port) : 0;
+    uint32_t held, pressed, released, before, gone;
+    float x, y;
+
+    if (!known) {
+        library_original(original);
+        return;
+    }
+    walks = walks && (walk_x != 0 || walk_y != 0);
+    held = wish.held & mask & ~MEM32(words + PAD_HELD);
+    pressed = wish.pressed & mask & ~MEM32(words + PAD_PRESSED);
+    released = wish.released & mask & ~MEM32(words + PAD_RELEASED);
+    x = MEMF(axes + LEFT_X);
+    y = MEMF(axes + LEFT_Y);
+    MEM32(words + PAD_HELD) |= held;
+    MEM32(words + PAD_PRESSED) |= pressed;
+    MEM32(words + PAD_RELEASED) |= released;
+    if (walks) {
+        MEMF(axes + LEFT_X) = walk_x;
+        MEMF(axes + LEFT_Y) = walk_y;
+    }
+    before = MEM32(words + PAD_PRESSED);
+    library_original(original);
+    /* The game takes a press away from everything that would see it later in the frame, such as the one that talks. */
+    gone = before & ~MEM32(words + PAD_PRESSED) & wish.pressed;
+    wish.pressed &= ~gone;
+    for (int i = 0; gone && i < ACTIONS; i++)
+        if (button_of[i] & gone)
+            actions.begun &= ~(1u << i);
+    MEM32(words + PAD_HELD) &= ~held;
+    MEM32(words + PAD_PRESSED) &= ~pressed;
+    MEM32(words + PAD_RELEASED) &= ~released;
+    if (walks) {
+        MEMF(axes + LEFT_X) = x;
+        MEMF(axes + LEFT_Y) = y;
+    }
+}
+
+void controls_title(uint32_t original)
+{
+    title_frame = frame_number;
+    look(original, START, false);
+}
+
+void controls_reads(uint32_t original)
+{
+    look(original, ~0u, true);
+}
+
+void controls_loop(uint32_t original)
+{
+    look(original, BLACK, false);
+}
+
+void controls_idle(void)
+{
+    if (wish.held)
+        MEMF(g_ecx + IDLE_TIME) = 0;
+}
+
+void controls_direction_taken(uint32_t original)
+{
+    controls_figure();
+    controls_reads(original);
+}
+
+/* The second question asks the first one about presses that came a little early. */
+static bool asks_again;
+
+/* Whether a figure may be told about an action it asks for. */
+static bool answers(uint32_t figure, uint32_t action, uint32_t which)
+{
+    return action < ACTIONS && which >> action & 1 && !(MEM32(figure + FIGURE_FLAGS) & FIGURE_HELD_STILL);
+}
+
+void controls_action_held(uint32_t original)
+{
+    const uint32_t figure = g_ecx, action = ARGUMENT(0);
+
+    library_original(original);
+    /* What was done with an action once does not go on until it is asked for anew. */
+    if (answers(figure, action, actions.held)
+        && !(MEM32(figure + FIGURE_USED_UP) & MEM32(figure + FIGURE_BUTTONS + 4 * action)))
+        g_eax |= 1;
+    if (g_eax & 0xFF && !asks_again)
+        note(figure, action, false);
+}
+
+void controls_action_begun(uint32_t original)
+{
+    const uint32_t figure = g_ecx, action = ARGUMENT(0);
+
+    asks_again = true;
+    library_original(original);
+    asks_again = false;
+    if (answers(figure, action, actions.begun))
+        g_eax |= 1;
+    if (g_eax & 0xFF)
+        note(figure, action, true);
 }
 
 /* The game's thread: a key that is to be caught, was caught, and is still down since. */
@@ -501,24 +649,23 @@ static bool catches(uint32_t new_buttons)
 void controls_read(const ControlAddresses *game)
 {
     static uint32_t controller, before;
-    uint32_t new_buttons;
+    uint32_t new_buttons, bits, pressed = 0;
     const uint32_t pads = g_ecx, port = MEM8(game->port);
     const uint32_t words = pads + 4 * port, axes = pads + PAD_AXES + PAD_AXES_SIZE * port;
-    uint32_t bits, pressed = 0;
     float stick;
     bool playing, in_menu;
 
-    /* What the controller itself said, so that the game finds the changes since then. */
+    known = game;
+    /* All of what the controller said, so that the game finds the changes since then. */
     MEM32(words + PAD_HELD) = controller;
     library_original(game->read_pads);
     stick = fabsf(MEMF(axes)) + fabsf(MEMF(axes + 4)) + fabsf(MEMF(axes + 8)) + fabsf(MEMF(axes + 12));
-    if (MEM32(words + PAD_HELD) & ~controller || stick > 0.5f)
-        SDL_SetAtomicInt(&by_keys, 0);
     new_buttons = MEM32(words + PAD_HELD) & ~controller;
+    if (new_buttons || stick > 0.5f)
+        SDL_SetAtomicInt(&by_keys, 0);
     controller = MEM32(words + PAD_HELD);
 
     frame_number++;
-    done = 0;
     run_test();
     for (int code = 1; code < KEY_CODES; code++) {
         const bool wheel = code >= MOUSE_WHEEL_UP, rests = wheel && keys[code];
@@ -546,24 +693,26 @@ void controls_read(const ControlAddresses *game)
         mute = controller;
     }
     mute &= controller;
+    MEM32(words + PAD_HELD) &= ~mute;
+    MEM32(words + PAD_PRESSED) &= ~mute;
+
     keep_apart(playing);
     in_menu = menu_pointer_next_frame(keys[MOUSE_LEFT] && !playing, again[MOUSE_LEFT] && !playing);
-    bits = playing ? playing_bits(game, &pressed) : menu_bits(&pressed, in_menu);
+    actions.held = actions.begun = 0;
+    walk_x = walk_y = 0;
+    bits = playing ? playing_bits(&pressed) | walk() : menu_bits(&pressed, in_menu);
+    wish.held = bits;
+    wish.pressed = (bits & ~before) | pressed;
+    wish.released = before & ~bits;
+    before = bits;
     if (playing) {
         const float speed = 900.0f / (float)SDL_max(setting(SETTING_MOUSE_SPEED), 1);
 
-        add_direction(axes, &bits);
         /* As fast as a hand that moves the mouse on without a stop. */
         turn_x += speed * ((float)act(KEY_CAMERA_RIGHT) - (float)act(KEY_CAMERA_LEFT));
         turn_y += speed * ((float)act(KEY_CAMERA_DOWN) - (float)act(KEY_CAMERA_UP));
     }
     button_pictures_choose(&game->pictures);
-    bits |= controller & ~mute;
-    MEM32(words + PAD_HELD) = bits;
-    MEM32(words + PAD_BEFORE) = before;
-    MEM32(words + PAD_PRESSED) = (bits & ~before) | pressed;
-    MEM32(words + PAD_RELEASED) = before & ~bits;
-    before = bits;
 }
 
 static float radians(void)
@@ -603,7 +752,7 @@ void controls_follow(uint32_t original)
     const uint32_t camera = g_ecx, turn = ARGUMENT(1);
     const int back = setting(SETTING_CAMERA_RETURN);
 
-    library_original(original);
+    controls_reads(original);
     if (camera != last || MEMF(camera + FOLLOW_PITCH) != own + offset)
         own = MEMF(camera + FOLLOW_PITCH);
     if (camera != last)
@@ -689,9 +838,13 @@ void controls_sparx_flight(const ControlAddresses *game)
     const float x = MEMF(axes + LEFT_X), y = MEMF(axes + LEFT_Y);
 
     turn_frame = frame_number;
+    if (walk_x != 0 || walk_y != 0) {
+        MEMF(axes + LEFT_X) = walk_x;
+        MEMF(axes + LEFT_Y) = walk_y;
+    }
     if (setting(SETTING_MOUSE_CAMERA) && time > 0) {
-        MEMF(axes + LEFT_X) = x + turn_x * radians() / (yaw * time);
-        MEMF(axes + LEFT_Y) = y + (MEM32(game->sparx_invert) ? look_up() : -look_up()) / (pitch * time);
+        MEMF(axes + LEFT_X) += turn_x * radians() / (yaw * time);
+        MEMF(axes + LEFT_Y) += (MEM32(game->sparx_invert) ? look_up() : -look_up()) / (pitch * time);
         turn_x = turn_y = 0;
     }
     library_original(game->sparx_flight);

@@ -8,7 +8,6 @@
 #include <stdint.h>
 
 typedef struct {
-    uint32_t pads, port;        /* the object with the controllers, and which one plays */
     uint32_t choose;            /* chooses a row by its number */
     uint32_t place;             /* where something is on the screen */
     uint32_t sound;             /* plays a sound */

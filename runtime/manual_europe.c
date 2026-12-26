@@ -66,7 +66,7 @@ static void sparx_flight(void)
 }
 
 static const MenuAddresses menus = {
-    .pads = 0x00470F68, .port = 0x0044DC60, .choose = 0x001AF470, .place = 0x001ABE90, .sound = 0x00154C40, .bar_frame = 0x00015980, .choice_frame = 0x00014D60,
+    .choose = 0x001AF470, .place = 0x001ABE90, .sound = 0x00154C40, .bar_frame = 0x00015980, .choice_frame = 0x00014D60,
     .question = 0x0034F648, .saving = 0x00349500, .saving_in_order = 0x003494E0
 };
 
@@ -83,11 +83,6 @@ static void atlas_frame(void)
 static void atlas_scroll(void)
 {
     atlas_map(&menus);
-}
-
-static void menu_asks(void)
-{
-    controls_menu_asks(0x00158060);
 }
 
 static const GameMenuAddresses more_options = {
@@ -108,6 +103,42 @@ static void text(void)
     game_menu_text(&more_options);
 }
 
+/* Functions that look at the controller themselves: figures, then menus, pages and films. */
+#define READS(address) static void reads_##address(void) { controls_reads(0x##address); }
+READS(000C5200) READS(000C53B0) READS(000C75A0) READS(000C7ED0) READS(000C8A50) READS(000E0A10) READS(000EEE20)
+READS(000F37E0) READS(000FC4B0) READS(001058A0) READS(00107190) READS(001131D0) READS(00113DE0) READS(00131900)
+READS(0011B420) READS(0011C580) READS(0011F690) READS(0011F950) READS(00120490) READS(001425A0) READS(0014BB80)
+READS(0014C320) READS(0008F930) READS(00098DA0) READS(00099320) READS(00158060) READS(00158030) READS(00014B70)
+READS(00016980) READS(0019E780) READS(001A3D90) READS(001A3E50) READS(001A54C0) READS(001A7AB0) READS(001A9620)
+READS(001B2430) READS(001B6FC0) READS(001C9410) READS(001F3390)
+READS(000C5A80) READS(00014D60) READS(00015980)
+#undef READS
+
+static void direction(void)
+{
+    controls_direction_taken(0x000C5240);
+}
+
+static void action_held(void)
+{
+    controls_action_held(0x000C51C0);
+}
+
+static void action_begun(void)
+{
+    controls_action_begun(0x000C81D0);
+}
+
+static void game_loop(void)
+{
+    controls_loop(0x00021010);
+}
+
+static void title(void)
+{
+    controls_title(0x00033550);
+}
+
 static const DiscHook hooks[] = {
     HOOK_ENTER(0x00283EC0, device_made),
     HOOK_ENTER(0x00022080, new_game),
@@ -115,9 +146,13 @@ static const DiscHook hooks[] = {
     HOOK_REPLACE(0x001444E0, follow),
     HOOK_REPLACE(0x0013A0F0, follow_ball),
     HOOK_ENTER(0x0013EDA0, controls_eyes),
-    HOOK_ENTER(0x000C5240, controls_figure),
+    HOOK_REPLACE(0x000C5240, direction),
+    HOOK_REPLACE(0x000C51C0, action_held),
+    HOOK_REPLACE(0x000C81D0, action_begun),
+    HOOK_REPLACE(0x00021010, game_loop),
+    HOOK_ENTER(0x00012450, controls_idle),
     HOOK_ENTER(0x0007E1D0, controls_ease),
-    HOOK_ENTER(0x00033550, controls_title),
+    HOOK_REPLACE(0x00033550, title),
     HOOK_ENTER(0x000F9570, controls_figure),
     HOOK_REPLACE(0x000A9AE0, turret_angle),
     HOOK_ENTER(0x000F7490, controls_cannon),
@@ -127,11 +162,52 @@ static const DiscHook hooks[] = {
     HOOK_ENTER(0x001AF330, menu_frame),
     HOOK_ENTER(0x001B6060, atlas_frame),
     HOOK_ENTER(0x001B0CC0, atlas_scroll),
-    HOOK_REPLACE(0x00158060, menu_asks),
     HOOK_ENTER(0x001AF9B0, menu_rows),
     HOOK_REPLACE(0x000333C0, game_menu_title_confirm),
     HOOK_REPLACE(0x00015280, game_menu_answer),
     HOOK_REPLACE(0x00017860, text),
+    HOOK_REPLACE(0x000C5200, reads_000C5200),
+    HOOK_REPLACE(0x000C53B0, reads_000C53B0),
+    HOOK_REPLACE(0x000C75A0, reads_000C75A0),
+    HOOK_REPLACE(0x000C7ED0, reads_000C7ED0),
+    HOOK_REPLACE(0x000C8A50, reads_000C8A50),
+    HOOK_REPLACE(0x000E0A10, reads_000E0A10),
+    HOOK_REPLACE(0x000EEE20, reads_000EEE20),
+    HOOK_REPLACE(0x000F37E0, reads_000F37E0),
+    HOOK_REPLACE(0x000FC4B0, reads_000FC4B0),
+    HOOK_REPLACE(0x001058A0, reads_001058A0),
+    HOOK_REPLACE(0x00107190, reads_00107190),
+    HOOK_REPLACE(0x001131D0, reads_001131D0),
+    HOOK_REPLACE(0x00113DE0, reads_00113DE0),
+    HOOK_REPLACE(0x00131900, reads_00131900),
+    HOOK_REPLACE(0x0011B420, reads_0011B420),
+    HOOK_REPLACE(0x0011C580, reads_0011C580),
+    HOOK_REPLACE(0x0011F690, reads_0011F690),
+    HOOK_REPLACE(0x0011F950, reads_0011F950),
+    HOOK_REPLACE(0x00120490, reads_00120490),
+    HOOK_REPLACE(0x001425A0, reads_001425A0),
+    HOOK_REPLACE(0x0014BB80, reads_0014BB80),
+    HOOK_REPLACE(0x0014C320, reads_0014C320),
+    HOOK_REPLACE(0x0008F930, reads_0008F930),
+    HOOK_REPLACE(0x00098DA0, reads_00098DA0),
+    HOOK_REPLACE(0x00099320, reads_00099320),
+    HOOK_REPLACE(0x00158060, reads_00158060),
+    HOOK_REPLACE(0x00158030, reads_00158030),
+    HOOK_REPLACE(0x00014B70, reads_00014B70),
+    HOOK_REPLACE(0x00016980, reads_00016980),
+    HOOK_REPLACE(0x0019E780, reads_0019E780),
+    HOOK_REPLACE(0x001A3D90, reads_001A3D90),
+    HOOK_REPLACE(0x001A3E50, reads_001A3E50),
+    HOOK_REPLACE(0x001A54C0, reads_001A54C0),
+    HOOK_REPLACE(0x001A7AB0, reads_001A7AB0),
+    HOOK_REPLACE(0x001A9620, reads_001A9620),
+    HOOK_REPLACE(0x001B2430, reads_001B2430),
+    HOOK_REPLACE(0x001B6FC0, reads_001B6FC0),
+    HOOK_REPLACE(0x001C9410, reads_001C9410),
+    HOOK_REPLACE(0x001F3390, reads_001F3390),
+    HOOK_REPLACE(0x000C5A80, reads_000C5A80),
+    HOOK_REPLACE(0x00014D60, reads_00014D60),
+    HOOK_REPLACE(0x00015980, reads_00015980),
 };
 
 const Disc disc_europe = {

@@ -49,9 +49,9 @@ the order. A box counts for both discs unless it says otherwise.
 - [ ] The mouse points at the lines of the atlas and the shop
 - [ ] No key becomes a button of the controller any more; the game's own questions are answered instead
   - [x] the atlas: the hand moves the map, its labels can be clicked
-  - [ ] the figures' actions and walking
-  - [ ] confirming and going back in menus
-  - [ ] what reads the controllers past all of these
+  - [x] the figures' actions and walking, the ball, the cameras
+  - [x] confirming, going back and changing values in menus
+  - [ ] seen at work: Hunter, swimming, the shop, the cannons, the wheel through the breaths
 - [x] The mouse aims the guns and steers Sparx. The cannons on their pedestals work the same way and were not tried
 - [ ] Keyboard and mouse played by hand: the feel of the mouse, its capture and return
 - [x] Every level, boss and minigame loads and runs, each for 20 seconds steered by a script
