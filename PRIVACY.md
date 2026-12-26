@@ -9,4 +9,8 @@ write out go to one folder on your computer ([where](docs/development/running.md
 you choose what to attach; a log contains the folder paths you started the
 program with.
 
+The launcher opens a page of this project on GitHub in your browser when you ask it to. For a version of the disc it does
+not know, that page is a new report with the day the game was built, its region, its version and its hash filled in.
+Nothing is sent before you send it there.
+
 This page changes together with the first feature that goes online.

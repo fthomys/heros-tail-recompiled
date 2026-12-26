@@ -36,6 +36,30 @@ static uint16_t u16(uint64_t at)
     return (uint16_t)(data[at] | data[at + 1] << 8);
 }
 
+bool xbe_build(const uint8_t *xbe, size_t length, char *text, size_t room)
+{
+    enum { TITLE_ID = 0x8, REGION = 0xA0, VERSION = 0xAC, CERTIFICATE_LENGTH = 0xB0, OURS = 0x56550034 };
+    uint64_t certificate;
+    time_t built;
+    char day[32] = "";
+    const struct tm *at;
+
+    path = "default.xbe";
+    data = xbe;
+    size = length;
+    if (length < LIBRARIES + 4 || memcmp(xbe, "XBEH", 4) || u32(CERTIFICATE) < u32(BASE))
+        return false;
+    certificate = u32(CERTIFICATE) - u32(BASE);
+    if (certificate + CERTIFICATE_LENGTH > length || u32(certificate + TITLE_ID) != OURS)
+        return false;
+    built = (time_t)u32(TIME);
+    at = gmtime(&built);
+    if (at)
+        strftime(day, sizeof day, "%Y-%m-%d %H:%M:%S", at);
+    snprintf(text, room, "built %s, region %u, version %u", day, u32(certificate + REGION), u32(certificate + VERSION));
+    return true;
+}
+
 /* Escaped as Python's json does: everything outside space to tilde. */
 static void put_code(FILE *out, uint32_t code)
 {

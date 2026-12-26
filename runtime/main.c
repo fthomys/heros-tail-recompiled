@@ -182,6 +182,8 @@ static int run(int argc, char **argv)
         return launcher_prepare(options.home_dir, options.user_dir, options.game_dir);
     if (options.play)
         return launcher_play(options.home_dir, options.user_dir, options.passed_on, options.passed_on_count);
+    if (!options.game_dir[0])
+        return launcher_run(options.home_dir, options.user_dir);
     switch2_teach();
     if (!open_disc(options.game_dir))
         return 1;

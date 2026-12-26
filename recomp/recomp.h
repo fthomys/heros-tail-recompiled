@@ -98,8 +98,9 @@ typedef void (*DiscProgress)(uint64_t bytes, void *data);
 
 /* Why the last call failed. */
 extern char disc_problem[1024];
-/* The last disc had a default.xbe of no version in config/. */
-extern bool disc_unknown;
+/* What the last default.xbe is of: a version in config/, another game, or ours in a version config/ does not have. */
+typedef enum { DISC_NO_GAME, DISC_KNOWN, DISC_OTHER_GAME, DISC_NEW_VERSION } DiscKind;
+extern DiscKind disc_kind;
 bool disc_readable(const char *path);
 Disc *disc_open(const char *path, DiscError *error);
 void disc_close(Disc *disc);
@@ -117,6 +118,8 @@ int disc_main(int argc, char **argv);
 extern const char *const kernel_names[];
 extern const size_t kernel_name_count;
 int parse_main(int argc, char **argv);
+/* When a default.xbe was built, its region and version, for somebody who wants to add it. False for another game. */
+bool xbe_build(const uint8_t *xbe, size_t length, char *text, size_t room);
 
 /* arrange.c */
 

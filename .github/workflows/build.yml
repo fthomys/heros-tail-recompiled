@@ -13,6 +13,8 @@ on:
       - 'patches/**'
       - 'config/**'
       - 'packaging/**'
+      - 'assets/**'
+      - 'third_party/**'
       - 'CMakeLists.txt'
       - 'CMakePresets.json'
       - 'xboxrecomp'

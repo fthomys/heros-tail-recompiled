@@ -11,8 +11,9 @@ make run GAME=usa ARGS="--window-size 3"
 |---|---|
 | `--game DIR` | the unpacked disc, the folder with `default.xbe` |
 | `--library FILE` | the translated code of that disc; default `gen/<version>/game.dll` (`.so`, `.dylib`) |
-| `--prepare`, `--play` | set a disc up and play it, as the [launcher](../launcher/README.md) does |
-| `--home DIR` | where these two keep the discs and the translated code; default the user folder |
+| none of these | the [launcher](../launcher/README.md) opens |
+| `--prepare`, `--play` | set a disc up and play it, as the launcher does, without its window |
+| `--home DIR` | where the launcher keeps the discs and the translated code; default the user folder |
 | `--user-dir DIR` | the user folder with settings, shaders and `Console/`, the console's hard disk with the saved games; default `%LOCALAPPDATA%\Heros Tail Recompiled`, `~/Library/Application Support/Heros Tail Recompiled` or `~/.local/share/heros-tail-recompiled` |
 | `--headless` | no window |
 | `--mute` | no sound |

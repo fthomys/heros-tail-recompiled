@@ -61,7 +61,7 @@ With `--watch` it ends, and everything it started, once its standard input close
 | `@step disasm` | read, unpack, parse, disasm, recomp, arrange or compile |
 | `@progress 0.412 95` | how much of everything is done, and the seconds left |
 | `@done usa` | the library is ready |
-| `@error unknown-disc ...` | no-file, not-a-disc, unknown-disc, no-space or failed, and the details |
+| `@error unknown-disc ...` | no-file, not-a-disc, unknown-disc (another game), new-version (the game, but not one of `config/`), no-space or failed, and the details |
 
 ## When a stage runs again
 

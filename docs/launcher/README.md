@@ -1,48 +1,60 @@
 # Launcher
 
-It takes the image of the player's disc, has it prepared on their computer and
-starts the game. So far it works without a window, from a terminal or a script.
-What the window is going to be is in the [roadmap](../roadmap.md#5-launcher-and-packages).
+Started without `--game`, the program opens its launcher. It takes the image of the player's disc, has it translated on
+their computer and starts the game. `make launcher` builds and opens it in a checkout, with the discs that are translated
+there.
+
+| In the program | Made on the player's computer |
+|---|---|
+| the launcher with its pictures and its font, the runtime | `work/<version>/`, the unpacked disc |
+| nothing of the game | `gen/<version>/`, the translated code and the game library |
+
+Both are in the user folder ([running.md](../development/running.md)), unless `--home DIR`
+names another place. The disc image is not needed any more afterwards.
+
+| Page | What |
+|---|---|
+| [window.md](window.md) | what the window shows, and which file draws it |
+| [valley.md](valley.md) | the valley behind the menus: its light, how it comes back to life, how its pictures are made |
+| [testing.md](testing.md) | driving the window from a script |
+
+Everything works without the window too:
 
 | Step | Command |
 |---|---|
 | Set up | `heros-tail-recompiled --prepare --game=IMAGE` |
 | Play | `heros-tail-recompiled --play` |
 
-| In the program | Made on the player's computer |
-|---|---|
-| the runtime, nothing of the game | `work/<version>/`, the unpacked disc |
-| | `gen/<version>/`, the translated code and the game library |
+`runtime/launcher/work.c` does the work for both: which discs are ready, `recomp prepare` and the game as programs of
+their own, their output, how they ended. `commands.c` has the two commands.
 
-Both are in the user folder ([running.md](../development/running.md)), unless `--home DIR`
-names another place. The disc image is not needed any more afterwards.
+## Any number of discs
 
-| File in `runtime/launcher/` | Does |
-|---|---|
-| `work.c` | what the launcher does, without how it looks: which discs are ready, `recomp prepare` and the game as programs of their own, their output, how they ended |
-| `launcher.c` | the two commands |
+The launcher never expects a certain disc. It shows those somebody has, and nothing hints at others. What it knows of
+each version is a row in `discs.c`: a name, a line about it and the colours of the gate. A version of the game that is
+not in `config/` is told apart from another game by the title ID in its `default.xbe`; the launcher then shows when it was
+built, its region and its hash, and leads to a report with that on GitHub.
 
 ## Setting up
 
-`--prepare` runs `recomp prepare` with `--watch`
-([translating.md](../architecture/translating.md#lines-of-recomp-prepare)) and prints a line
-`progress 0.412 Translating the game` whenever something changes.
+`recomp prepare` runs with `--watch` ([translating.md](../architecture/translating.md#lines-of-recomp-prepare)), and the
+launcher follows its lines. `--prepare` prints a line `progress 0.412 Translating the game` whenever something changes.
 
 - The translator lies in `translator/bin` beside the program, in a Mac app's `Resources`, or
   beside the program in the checkout it was built in.
 - When the launcher ends or cancels, the translator ends with everything it started. What was
   finished is kept, so that the next time goes on from there.
-- `prepared.txt` in the user folder says that a disc is ready. It names our commit and the disc,
+- `prepared.txt` in the user folder says that `--prepare` made a disc ready. It names our commit and the disc,
   goes away before the work starts and comes back when all of it is done.
-- Without `--game` the disc that is unpacked is used. When `prepared.txt` is of this commit, that
+- Without `--game`, `--prepare` takes the disc that is unpacked. When `prepared.txt` is of this commit, that
   is over at once.
-- A file that is no disc of ours ends it with `wrong-input game` and the reason.
+- A file that is no disc of ours ends `--prepare` with `wrong-input game` and the reason.
 
 ## Playing
 
-`--play` starts the game in a process of its own, so that a crash cannot take the launcher along,
-and ends with its exit code. Options of the game are handed on. With several discs it is the
-one played last (`disc` in `settings.ini`).
+The game is started in a process of its own, so that a crash cannot take the launcher along. The window goes away
+meanwhile, gives the graphics card's memory back, and comes back afterwards. With several discs it is the one played last
+(`disc` in `settings.ini`). `--play` hands options of the game on and ends with its exit code.
 
 | Exit code | Means |
 |---|---|
@@ -73,4 +85,3 @@ one played last (`disc` in `settings.ini`).
 The toolkit prints without levels. `runtime/log.c` has a table of texts that decides, and a line
 nobody knows counts as Info. After a crash everything is kept.
 
-`tools/launcher_test.py` tries all of this with a disc.

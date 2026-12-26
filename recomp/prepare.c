@@ -537,7 +537,8 @@ static const char *unpack(const char *home, const char *disc_image)
     if (!(disc = disc_open(disc_image, &error)))
         stop_with(error == DISC_NO_FILE ? "no-file" : "not-a-disc", disc_problem);
     if (!(version = disc_version(disc)))
-        stop_with(!disc_readable(disc_image) ? "no-file" : disc_unknown ? "unknown-disc" : "not-a-disc", disc_problem);
+        stop_with(!disc_readable(disc_image) ? "no-file" : disc_kind == DISC_NEW_VERSION ? "new-version"
+                  : disc_kind == DISC_OTHER_GAME ? "unknown-disc" : "not-a-disc", disc_problem);
     end();
     say("@disc %s", version);
     installed = text_format("%s/%s", work, version);

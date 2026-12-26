@@ -3,6 +3,8 @@
 
 #include <stdbool.h>
 
+#include "texts.h"
+
 /* What the launcher does, without how it looks: which discs are ready, preparing one with `recomp prepare`,
  * and playing. Discs are numbers into discs[]. */
 
@@ -24,7 +26,8 @@ const char *work_disc_folder(int disc);
 
 typedef enum { STEP_READ, STEP_UNPACK, STEP_ANALYSE, STEP_TRANSLATE, STEP_COMPILE, WORK_STEPS } WorkStep;
 typedef enum {
-    FAULT_NONE, FAULT_NO_FILE, FAULT_NOT_A_DISC, FAULT_UNKNOWN_DISC, FAULT_NO_SPACE,
+    FAULT_NONE, FAULT_NO_FILE, FAULT_NOT_A_DISC, FAULT_OTHER_GAME, FAULT_NO_SPACE,
+    FAULT_NEW_VERSION,          /* the game, but not in discs[]. `detail` says which build */
     FAULT_NO_TRANSLATOR,        /* `detail` is where it should be */
     FAULT_PREPARE,              /* `detail` is what the translator said */
     FAULT_GAME                  /* `code` is what the game ended with */
@@ -51,6 +54,9 @@ bool work_play(const char *const *more, int count);
 bool work_is_playing(void);
 /* Of the preparing that runs or ran last, and what went wrong after WORK_FAILED. */
 const WorkProgress *work_progress(void);
+LauncherText work_step_text(WorkStep step);
+/* That of FAULT_GAME takes the code. */
+LauncherText work_fault_text(WorkFault fault);
 
 /* To be called often. Each end is told once. A game whose library does not fit the program any more is
  * prepared again and then started, without an event. */

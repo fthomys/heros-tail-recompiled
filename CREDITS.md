@@ -15,9 +15,13 @@ their own disc.
 | [glslang](https://github.com/KhronosGroup/glslang) 16.7.0 by the Khronos Group and contributors: compiles shaders while the game runs | downloaded by the build | BSD 3-clause and others, see its `LICENSE.txt` |
 | [SPIRV-Cross](https://github.com/KhronosGroup/SPIRV-Cross) 1.4.370 by the Khronos Group and contributors: translates shaders for Direct3D 12 and Metal | downloaded by the build | Apache-2.0 |
 | [Capstone](https://www.capstone-engine.org/) 5.0.9: the disassembler of the translator | downloaded by the build | BSD 3-clause |
+| [stb_image](https://github.com/nothings/stb) 2.34 and stb_truetype 1.28 by Sean Barrett and contributors: read the launcher's pictures and font | `third_party/stb/` | public domain or MIT |
+| [Galindo](https://fonts.google.com/specimen/Galindo) by Brian J. Bonislawsky (Astigmatic): the launcher's font | `third_party/fonts/menu.ttf` | OFL-1.1 |
+| [Titan One](https://fonts.google.com/specimen/Titan+One) by Rodrigo Fuenzalida: the letters of the launcher's emblem, only for making its picture | `third_party/fonts/title.ttf` | OFL-1.1 |
 
 OpenSSL (Apache-2.0) is linked on Linux and macOS.
 
 ## Our own
 
-Everything outside `xboxrecomp/` is licensed GPL-3.0-or-later ([LICENSE](LICENSE)).
+Everything outside `xboxrecomp/` and `third_party/` is licensed GPL-3.0-or-later ([LICENSE](LICENSE)). The launcher's
+pictures in `assets/` are rendered from scenes of our own ([how](docs/launcher/valley.md#making-the-pictures)).

@@ -4,4 +4,5 @@
 |---|---|
 | [texture-packs.md](texture-packs.md) | writing out the game's textures, making packs and choosing one |
 
-The settings and keys are in [running.md](../development/running.md#settings) until there is a launcher.
+What the settings and keys do is in [running.md](../development/running.md#settings). The
+[launcher](../launcher/window.md) has all of them.

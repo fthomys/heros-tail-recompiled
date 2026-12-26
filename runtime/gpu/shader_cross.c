@@ -68,8 +68,8 @@ char *shader_to_msl(const uint32_t *words, size_t count, int vertex)
         return failed(&t);
     spvc_compiler_options_set_uint(t.options, SPVC_COMPILER_OPTION_MSL_VERSION,
                                    SPVC_MAKE_MSL_VERSION(2, 1, 0));
-    /* SDL counts textures and uniform blocks from 0, each on their own. */
-    for (unsigned i = 0; i < 8; i++) {
+    /* SDL counts textures and uniform blocks from 0, each on their own; it has room for 16 textures. */
+    for (unsigned i = 0; i < 16; i++) {
         spvc_msl_resource_binding texture, uniforms;
 
         spvc_msl_resource_binding_init(&texture);

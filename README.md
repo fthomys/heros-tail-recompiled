@@ -58,8 +58,7 @@ What comes next, and what is planned after that, is on the [roadmap](docs/roadma
 
 ## Quick start
 
-There is no package to download and no launcher yet. Until then the way is the one
-[for developers](#for-developers).
+There is no package to download yet. Until then the way is the one [for developers](#for-developers).
 
 ## Something went wrong?
 
@@ -75,9 +74,8 @@ What a line in the log means:
 ```
 git clone --recurse-submodules https://github.com/fthomys/heros-tail-recompiled.git
 cd heros-tail-recompiled
-make deps     # then put a disc image into work/
-make
-make run
+make deps
+make launcher     # asks for your disc image, translates it and plays
 ```
 
 More on [building](docs/development/README.md) and on [how it works](docs/architecture/README.md).

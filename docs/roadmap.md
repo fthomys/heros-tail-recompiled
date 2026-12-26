@@ -77,14 +77,15 @@ the order. A box counts for both discs unless it says otherwise.
 
 ## 5. Launcher and packages
 
-- [ ] A launcher that takes the player's disc image, recognises the version and translates it
-      on their machine
+- [x] A launcher that takes the player's disc image, recognises the version and translates it
+      on their machine, for any number of discs. Tried on a Mac only
+- [ ] A still picture of its valley for computers without a graphics card
 - [ ] A compiler and the translator in the package, so players install nothing else.
       `tools/translator.py` puts them together and checks them without a game
 - [ ] Packages for Windows, Linux and macOS with every license text, a nightly, a release
 - [x] Setting a disc up and playing it without a window (`--prepare`, `--play`)
 - [x] One log for the launcher, the preparing and the game
-- [ ] Saved games in the launcher
+- [x] Saved games in the launcher: importing, and bringing back what was saved over
 - [ ] Icons of our own
 
 ## 6. Better than the original, each switchable
@@ -135,7 +136,7 @@ decided.
       ([program.md](game-notes/program.md#traces-of-the-developers))
 - [x] Saved games as on a PC: one file per place with level, playing time and date in its name, backups,
       the same places for both discs
-- [x] Importing saved games from an Xbox and from the PlayStation 2 version, by a folder for now
+- [x] Importing saved games from an Xbox and from the PlayStation 2 version, in the launcher or by a folder
       ([saved-games.md](architecture/saved-games.md#importing))
 - [ ] Importing from images of whole PlayStation 2 memory cards
 - [ ] The game on the player's Discord profile

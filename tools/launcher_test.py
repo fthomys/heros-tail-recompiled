@@ -3,7 +3,7 @@
     python tools/launcher_test.py                 every case, on the first disc in work/
     python tools/launcher_test.py usa prepare play  only these, on this disc
 
-`wrong` offers files that are no disc. `prepare` sets the disc up from its image, is killed on
+`wrong` offers files that are no disc, another game, and a version of the game nobody knows. `prepare` sets the disc up from its image, is killed on
 the way, which has to end the translator too, goes on, and is asked again. `play` starts the
 game without a window and ends it. `old` gives the game a library that is not its own: it has to
 be made again without asking, and the game started after that. Everything is written into
@@ -13,6 +13,7 @@ build/launcher-test/<version>, which goes away when all is fine.
 import argparse
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import time
@@ -74,10 +75,25 @@ def image_of(version):
     raise SystemExit(f"launcher_test: no image of the disc {version} in work/")
 
 
+def changed_disc(place, version, field):
+    """The beginning of the image, up to its default.xbe, with another number at this place of the certificate."""
+    with open(image_of(version), "rb") as image:
+        data = bytearray(image.read(8 << 20))
+    xbe = data.index(b"XBEH")
+    base, = struct.unpack_from("<I", data, xbe + 0x104)
+    certificate, = struct.unpack_from("<I", data, xbe + 0x118)
+    data[xbe + certificate - base + field] ^= 0x10
+    path = place / f"changed-{field:x}.iso"
+    path.write_bytes(data)
+    return path
+
+
 def case_wrong(place, version):
-    for wrong in (ROOT / "README.md", ROOT / "no-such-file.iso", ROOT / "docs"):
+    title, number = 0x8, 0xAC
+    for wrong, says in ((ROOT / "README.md", ""), (ROOT / "no-such-file.iso", ""), (ROOT / "docs", ""),
+                        (changed_disc(place, version, title), "This disc is not"), (changed_disc(place, version, number), "This is Spyro")):
         code, lines = finish(place, "--prepare", f"--game={wrong}")
-        need(code and lines[-1].startswith("wrong-input game "), f"{wrong.name}: code {code}, {lines[-1:]}")
+        need(code and lines[-1].startswith(f"wrong-input game {says}"), f"{wrong.name}: code {code}, {lines[-1:]}")
         print(f"  {wrong.name}: {lines[-1][17:]}")
     need(finish(place, "--prepare")[0] == 1, "prepared without a disc")
     need(finish(place, "--play")[0] == 4, "played without a disc")

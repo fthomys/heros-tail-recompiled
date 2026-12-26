@@ -81,7 +81,16 @@ set(RUNTIME_SOURCES
     runtime/version.c
     runtime/window.c
     runtime/xbe_form.c
+    runtime/launcher/art.c
+    runtime/launcher/boxes.c
+    runtime/launcher/discs.c
+    runtime/launcher/commands.c
     runtime/launcher/launcher.c
+    runtime/launcher/saves_page.c
+    runtime/launcher/scene.c
+    runtime/launcher/settings_page.c
+    runtime/launcher/texts.c
+    runtime/launcher/ui.c
     runtime/launcher/work.c
     runtime/gpu/commands.c
     runtime/gpu/disc_textures.c
@@ -130,19 +139,43 @@ foreach(version europe usa)
 endforeach()
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/generated/disc_constants.h" CONTENT "${constants}" @ONLY)
 
+# The launcher's pictures and fonts, too large for arrays in C: a resource on Windows, and what the
+# assembler's .incbin takes in elsewhere (runtime/launcher/art.c).
+set(art_names "")
+set(art_resources "")
+set(art_files "")
+set(art_number 0)
+foreach(file assets/launcher/sun.jpg assets/launcher/gate.jpg assets/launcher/glow.jpg
+        assets/launcher/moon.jpg assets/launcher/crystal.jpg assets/launcher/normal.jpg assets/launcher/colour.jpg
+        assets/launcher/masks.png assets/launcher/fields.png assets/launcher/locked.jpg assets/launcher/things.png
+        assets/launcher/kit.jpg assets/launcher/kit.png assets/launcher/panel.jpg third_party/fonts/menu.ttf)
+    set(path "${CMAKE_CURRENT_SOURCE_DIR}/${file}")
+    list(APPEND art_files "${path}")
+    math(EXPR art_number "${art_number} + 1")
+    get_filename_component(name "${file}" NAME)
+    string(MAKE_C_IDENTIFIER "${name}" name)
+    string(TOUPPER "${name}" name)
+    string(APPEND art_names "    ART(${name}, ${art_number}, \"${path}\") \\\n")
+    string(APPEND art_resources "${art_number} RCDATA \"${path}\"\n")
+endforeach()
+file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/generated/art_files.h" CONTENT "#define ART_FILES(ART) \\\n${art_names}\n" @ONLY)
+set_source_files_properties(runtime/launcher/art.c PROPERTIES OBJECT_DEPENDS "${art_files}")
+
 # The program holds nothing of the game: it loads a library with the translated code
 # of the player's disc (recomp compile).
 set(target heros-tail-recompiled)
 add_executable(${target} ${RUNTIME_SOURCES})
 target_include_directories(${target} PRIVATE runtime "${CMAKE_BINARY_DIR}/generated")
-target_include_directories(${target} SYSTEM PRIVATE "${TOOLKIT_DIR}/templates/runtime" ${TOOLKIT_DIR}/include)
+target_include_directories(${target} SYSTEM PRIVATE "${TOOLKIT_DIR}/templates/runtime" ${TOOLKIT_DIR}/include third_party/stb)
 add_dependencies(${target} version_info)
 target_link_libraries(${target} PRIVATE xboxrecomp SDL3::SDL3 glslang SPIRV
     glslang-default-resource-limits spirv-cross-c)
 # Outside Windows the library takes g_recomp_regs from the program by name.
 set_target_properties(${target} PROPERTIES ENABLE_EXPORTS ON)
 if(WIN32)
-    target_sources(${target} PRIVATE packaging/windows/heros-tail-recompiled.manifest)
+    file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/generated/art.rc" CONTENT "${art_resources}" @ONLY)
+    set_source_files_properties("${CMAKE_BINARY_DIR}/generated/art.rc" PROPERTIES OBJECT_DEPENDS "${art_files}")
+    target_sources(${target} PRIVATE "${CMAKE_BINARY_DIR}/generated/art.rc" packaging/windows/heros-tail-recompiled.manifest)
     target_link_libraries(${target} PRIVATE d3d11 d3dcompiler dxgi dxguid winmm dbghelp shell32 ole32
         winusb cfgmgr32)
 endif()

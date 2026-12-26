@@ -16,7 +16,7 @@
 /* docs/game-notes/saved-games.md */
 #define CONSOLE_FOLDER "UDATA/56550034/4D5C8B0D6357"
 enum {
-    PLACES = 3,
+    PLACES = SAVE_PLACES,
     BUILT_TIME = 0x00, BUILT_DAY = 0x20, BUILT_LENGTH = 32, PLACE_COUNT = 0x40, NUMBERS = 0x44, STATE_LENGTH = 0x50,
     COMMON = 0x54, FIRST_PLACE = 0x13C, PLACE = 0xB250, USED = 0x4, STATE = 0x8,
     SIGNED = 0x21A00, SIGNATURE = 20, GAME_FILE = 0x21C00
@@ -25,7 +25,7 @@ enum {
 /* Ours, docs/architecture/saved-games.md */
 enum {
     HEADER = 0x180, OF_HEADER = 0x08, OF_STATE = 0x0C, OF_CHECK = 0x10, OF_MAP = 0x14, OF_TIME = 0x18, OF_TITLE = 0x20,
-    TITLE = 0x60, OF_COMMON = 0x80, COMMON_LENGTH = SAVE_COMMON, BACKUPS_KEPT = 100, LOOK_EVERY = 15,
+    TITLE = SAVE_TITLE, OF_COMMON = 0x80, COMMON_LENGTH = SAVE_COMMON, BACKUPS_KEPT = 100, LOOK_EVERY = 15,
     IMPORT_MOST = 64 << 20
 };
 static const char MAGIC[8] = "HTSAVE01";
@@ -103,7 +103,8 @@ static bool read_game_file(const char *path, Place places[PLACES], uint8_t *whol
     return good;
 }
 
-static bool read_own(const char *path, Place *place)
+/* `title` may be NULL. */
+static bool read_own(const char *path, Place *place, char *title)
 {
     size_t size = 0;
     uint8_t *data = SDL_LoadFile(path, &size);
@@ -116,6 +117,8 @@ static bool read_own(const char *path, Place *place)
         place->saved = (SDL_Time)(word(data + OF_TIME) | (Uint64)word(data + OF_TIME + 4) << 32);
         memcpy(place->common, data + OF_COMMON, COMMON_LENGTH);
         memcpy(place->state, data + HEADER, SAVE_STATE);
+        if (title)
+            SDL_strlcpy(title, (const char *)data + OF_TITLE, TITLE);
     } else {
         fprintf(stderr, "[SAVES] %s is no saved game, or damaged\n", path);
     }
@@ -134,21 +137,25 @@ static char **list_files(const char *where, int *count)
     return SDL_GlobDirectory(where, "*.sav", SDL_GLOB_CASEINSENSITIVE, count);
 }
 
-/* The newest of a place's files, as a player may have put another one beside it. */
-static bool read_place(int number, Place *place)
+/* The newest of a place's files, as a player may have put another one beside it. `title` and `file` may be NULL. */
+static bool read_place(int number, Place *place, char *title, char *file)
 {
     static Place one;
-    char path[1400];
+    char path[1400], called[TITLE];
     int count;
     char **names = list_files(folder, &count);
     bool found = false;
 
     for (int i = 0; names && i < count; i++) {
         SDL_snprintf(path, sizeof path, "%s/%s", folder, names[i]);
-        if (belongs_to(names[i], number) && read_own(path, &one) && (!found || one.saved > place->saved)) {
-            *place = one;
-            found = true;
-        }
+        if (!belongs_to(names[i], number) || !read_own(path, &one, called) || (found && one.saved <= place->saved))
+            continue;
+        *place = one;
+        found = true;
+        if (title)
+            SDL_strlcpy(title, called, TITLE);
+        if (file)
+            SDL_strlcpy(file, names[i], SAVE_NAME);
     }
     SDL_free(names);
     return found;
@@ -170,23 +177,29 @@ static bool write_own(const char *path, const Place *place, const char *title)
     return write_file(path, (const void *const[]){ header, place->state }, (const size_t[]){ HEADER, SAVE_STATE }, 2);
 }
 
+static int seconds_played(const Place *place)
+{
+    const uint32_t seconds = word(place->state + SAVE_PLAYED);
+    float played;
+
+    memcpy(&played, &seconds, sizeof played);
+    return played >= 0 && played < 1e8f ? (int)played : 0;
+}
+
 static void name_file(int number, const Place *place, const char *title, char *name, size_t size)
 {
     char level[TITLE + 4] = "";
     SDL_DateTime at = { 0 };
-    float played;
-    const uint32_t seconds = word(place->state + SAVE_PLAYED);
+    const int played = seconds_played(place);
 
-    memcpy(&played, &seconds, sizeof played);
-    played = played >= 0 && played < 1e8f ? played : 0;
     if (*title)
         SDL_snprintf(level, sizeof level, "%s - ", title);
     for (char *c = level; *c; c++)
         if ((unsigned char)*c < ' ' || strchr("/\\:*?\"<>|", *c))
             *c = '-';
     SDL_TimeToDateTime(place->saved, &at, true);
-    SDL_snprintf(name, size, "%d - %s%dh%02d - %04d-%02d-%02d.sav", number + 1, level, (int)played / 3600,
-                 (int)played / 60 % 60, at.year, at.month, at.day);
+    SDL_snprintf(name, size, "%d - %s%dh%02d - %04d-%02d-%02d.sav", number + 1, level, played / 3600, played / 60 % 60,
+                 at.year, at.month, at.day);
 }
 
 static int SDLCALL by_name(const void *a, const void *b)
@@ -371,6 +384,13 @@ static bool write_game_file(uint8_t *data)
            && write_file(console_file, (const void *const[]){ data }, (const size_t[]){ GAME_FILE }, 1);
 }
 
+void saves_open(const char *user_dir)
+{
+    SDL_snprintf(folder, sizeof folder, "%s/Saved games", user_dir);
+    SDL_snprintf(backups, sizeof backups, "%s/Backups", folder);
+    SDL_snprintf(imports, sizeof imports, "%s/Import", folder);
+}
+
 void saves_to_console(const char *user_dir, const char *console)
 {
     static uint8_t data[GAME_FILE];
@@ -379,10 +399,8 @@ void saves_to_console(const char *user_dir, const char *console)
     bool have, ours, any = false, differs = false;
     int count;
 
-    SDL_snprintf(folder, sizeof folder, "%s/Saved games", user_dir);
-    SDL_snprintf(backups, sizeof backups, "%s/Backups", folder);
+    saves_open(user_dir);
     SDL_snprintf(console_file, sizeof console_file, "%s/" CONSOLE_FOLDER "/Saved Games", console);
-    SDL_snprintf(imports, sizeof imports, "%s/Import", folder);
     SDL_free(list_files(folder, &count));
     ours = count > 0;
     have = read_game_file(console_file, there, data);
@@ -394,7 +412,7 @@ void saves_to_console(const char *user_dir, const char *console)
     }
     for (int i = 0; i < PLACES; i++)
         if (ours)
-            stored[i] = read_place(i, &known[i]);
+            stored[i] = read_place(i, &known[i], NULL, NULL);
         else if (have)
             known[i] = there[i];
     if (!ours)
@@ -472,4 +490,133 @@ void saves_from_console(const SaveAddresses *game)
                 stored[i] = store(i, &known[i], title);
         }
     SDL_UnlockSpinlock(&busy);
+}
+
+const char *saves_folder(void)
+{
+    return folder;
+}
+
+static void describe(const Place *place, SavedGame *game)
+{
+    const uint8_t *begun = place->state + SAVE_STARTED;
+
+    game->seconds = seconds_played(place);
+    game->saved = place->saved;
+    game->year = begun[0] | begun[1] << 8;
+    game->month = begun[2];
+    game->day = begun[3];
+}
+
+bool saves_look(int number, SavedGame *game)
+{
+    static Place place;
+
+    SDL_zerop(game);
+    if (!read_place(number, &place, game->title, game->file))
+        return false;
+    describe(&place, game);
+    return true;
+}
+
+/* A backup's name is the time it was replaced and the name it had (back_up()). */
+static bool replaced_at(const char *name, SDL_Time *when)
+{
+    SDL_DateTime at = { 0 };
+    int thousandth;
+
+    if (SDL_sscanf(name, "%4d-%2d-%2d %2d-%2d-%2d.%3d, ", &at.year, &at.month, &at.day, &at.hour, &at.minute, &at.second, &thousandth) != 7)
+        return false;
+    at.nanosecond = thousandth * 1000000;
+    /* They are written in the time of the computer. */
+    if (!SDL_DateTimeToTime(&at, when))
+        return false;
+    SDL_TimeToDateTime(*when, &at, true);
+    *when -= SDL_SECONDS_TO_NS(at.utc_offset);
+    return true;
+}
+
+int saves_backups(int number, SavedGame *games, int most)
+{
+    static Place place;
+    char path[1500];
+    int count, found = 0;
+    char **names = list_files(backups, &count);
+
+    if (names)
+        SDL_qsort(names, (size_t)count, sizeof *names, by_name);
+    for (int i = count - 1; names && i >= 0 && found < most; i--) {
+        const char *before = strstr(names[i], ", ");
+        SavedGame *game = &games[found];
+
+        SDL_zerop(game);
+        SDL_snprintf(path, sizeof path, "%s/%s", backups, names[i]);
+        if (!before || !belongs_to(before + 2, number) || !replaced_at(names[i], &game->replaced) || !read_own(path, &place, game->title))
+            continue;
+        SDL_strlcpy(game->file, names[i], sizeof game->file);
+        describe(&place, game);
+        found++;
+    }
+    SDL_free(names);
+    return found;
+}
+
+bool saves_restore(int number, const SavedGame *backup)
+{
+    static Place place;
+    char path[1500], title[TITLE];
+
+    SDL_snprintf(path, sizeof path, "%s/%s", backups, backup->file);
+    return read_own(path, &place, title) && store(number, &place, title);
+}
+
+/* Game `number` of a file, 0 to 2. One of ours has only one. */
+static bool read_any(const char *path, int number, Place *place, char *title)
+{
+    static ImportedGame game;
+    SDL_PathInfo info;
+    size_t size = 0;
+    uint8_t *data;
+    bool found;
+
+    *title = 0;
+    if (!SDL_GetPathInfo(path, &info) || info.type != SDL_PATHTYPE_FILE || info.size > IMPORT_MOST)
+        return false;
+    data = SDL_LoadFile(path, &size);
+    if (data && size >= sizeof MAGIC && !memcmp(data, MAGIC, sizeof MAGIC)) {
+        SDL_free(data);
+        return !number && read_own(path, place, title);
+    }
+    found = data && save_import(data, size, number, &game);
+    SDL_free(data);
+    if (!found)
+        return false;
+    place->used = true;
+    place->saved = info.modify_time;
+    memcpy(place->state, game.state, SAVE_STATE);
+    memcpy(place->common, game.common, COMMON_LENGTH);
+    return true;
+}
+
+int saves_in_file(const char *path, SavedGame games[SAVE_PLACES], int numbers[SAVE_PLACES])
+{
+    static Place place;
+    int found = 0;
+
+    for (int i = 0; i < PLACES; i++) {
+        SDL_zero(games[found]);
+        if (!read_any(path, i, &place, games[found].title))
+            continue;
+        describe(&place, &games[found]);
+        numbers[found++] = i;
+    }
+    return found;
+}
+
+bool saves_take(const char *path, int number, int into)
+{
+    static Place place;
+    char title[TITLE];
+
+    return read_any(path, number, &place, title) && store(into, &place, title);
 }

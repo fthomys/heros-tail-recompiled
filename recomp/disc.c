@@ -23,7 +23,7 @@ static const char MAGIC[] = "MICROSOFT*XBOX*MEDIA";
 static const uint64_t BASES[] = { 0, 0xFD90, 0x30600, 0x2080000, 0xFD90000, 0x18300000 };
 
 char disc_problem[1024];
-bool disc_unknown;
+DiscKind disc_kind;
 
 static void problem(const char *format, const char *a, const char *b)
 {
@@ -430,7 +430,7 @@ const char *version_by_hash(const char *hash)
     }
     free_names(names);
     free(config_folder);
-    disc_unknown = !version[0];
+    disc_kind = version[0] ? DISC_KNOWN : DISC_OTHER_GAME;
     if (!version[0]) {
         snprintf(disc_problem, sizeof disc_problem, "unknown default.xbe (sha256 %s). Supported: %s", hash, supported);
         return NULL;
@@ -440,10 +440,12 @@ const char *version_by_hash(const char *hash)
 
 const char *disc_version(Disc *disc)
 {
-    char hash[65];
+    char hash[65], build[160];
     DiscFile xbe;
     uint8_t *data;
+    const char *version;
 
+    disc_kind = DISC_NO_GAME;
     if (!disc_find(disc, "default.xbe", &xbe)) {
         problem("no default.xbe on the disc%s%s", "", "");
         return NULL;
@@ -453,8 +455,13 @@ const char *disc_version(Disc *disc)
     if (!data)
         return NULL;
     xbe_known_hash(data, xbe.size, hash);
+    version = version_by_hash(hash);
+    if (!version && xbe_build(data, xbe.size, build, sizeof build)) {
+        disc_kind = DISC_NEW_VERSION;
+        problem("%s, sha256 %s", build, hash);
+    }
     free(data);
-    return version_by_hash(hash);
+    return version;
 }
 
 static void count_bytes(uint64_t bytes, void *data)

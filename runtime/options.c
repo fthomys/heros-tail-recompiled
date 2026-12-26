@@ -41,7 +41,8 @@ static void use_default_user_dir(Options *o)
 
 static void usage(const char *program)
 {
-    printf("Usage: %s --game DIR [options]\n\n"
+    printf("Usage: %s [options]\n\n"
+           "Without --game the launcher opens.\n\n"
            "  --prepare        prepare the disc image or unpacked disc of --game without a\n"
            "                   window, or the last one again without --game\n"
            "  --play           play the prepared disc, with the launcher's log\n"
@@ -252,17 +253,13 @@ int options_parse(Options *o, int argc, char **argv)
         }
         pass_on(o, argv + first, i - first + 1);
     }
-    if (!o->game_dir[0] && !o->prepare && !o->play) {
-        fprintf(stderr, "No disc named: --game work/<version>\n");
-        return 2;
-    }
     if (!o->user_dir[0])
         use_default_user_dir(o);
     if (!o->home_dir[0])
         snprintf(o->home_dir, sizeof o->home_dir, "%s", o->user_dir);
     /* The game gets these from the launcher's environment otherwise, where they would look like the
      * player's own. */
-    if (!o->prepare && !o->play)
+    if (o->game_dir[0] && !o->prepare && !o->play)
         apply_runtime_defaults(o);
     return -1;
 }

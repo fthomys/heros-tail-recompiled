@@ -28,7 +28,8 @@ can change a little. Everything else comes back as it was.
 
 ## Importing
 
-Files in `Saved games/Import/` are looked through at every start, in folders inside it too. `save_import.c` goes by their content, not
+The [launcher](../launcher/window.md) imports a game into a place of the player's choice. Files in `Saved games/Import/` are
+also looked through at every start of the game, in folders inside it too. `save_import.c` goes by their content, not
 by their names, and only reads them:
 
 | File | From |
@@ -37,7 +38,7 @@ by their names, and only reads them:
 | `DATA0` in `BESLES-52569` | a PlayStation 2, European version, or a folder that PCSX2 uses as a memory card |
 | `.psu` | a folder copied from a PlayStation 2's memory card. Not tried |
 
-Each game goes into the next free place, and `Import/Imported.txt` notes it, so that it comes only once. When no place is free, the
+Of a file in the folder each game goes into the next free place, and `Import/Imported.txt` notes it, so that it comes only once. When no place is free, the
 log says so and the next start tries again. Images of whole memory cards (`.ps2`) cannot be read yet.
 
 A game of the PlayStation 2 is brought into the form of the European disc, whose levels have the same objects. Its options are not

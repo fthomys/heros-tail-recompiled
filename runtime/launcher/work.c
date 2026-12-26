@@ -252,8 +252,8 @@ static WorkStep step_named(const char *name)
 static WorkFault fault_named(const char *name)
 {
     static const struct { const char *name; WorkFault fault; } faults[] = {
-        { "no-file", FAULT_NO_FILE }, { "not-a-disc", FAULT_NOT_A_DISC }, { "unknown-disc", FAULT_UNKNOWN_DISC },
-        { "no-space", FAULT_NO_SPACE }
+        { "no-file", FAULT_NO_FILE }, { "not-a-disc", FAULT_NOT_A_DISC }, { "unknown-disc", FAULT_OTHER_GAME },
+        { "new-version", FAULT_NEW_VERSION }, { "no-space", FAULT_NO_SPACE }
     };
 
     for (size_t i = 0; i < SDL_arraysize(faults); i++)
@@ -336,6 +336,23 @@ bool work_is_preparing(void)
 const WorkProgress *work_progress(void)
 {
     return &progress;
+}
+
+LauncherText work_step_text(WorkStep step)
+{
+    static const LauncherText texts[WORK_STEPS] = { L_READ, L_UNPACK, L_ANALYSE, L_TRANSLATE, L_COMPILE };
+
+    return texts[step];
+}
+
+LauncherText work_fault_text(WorkFault fault)
+{
+    static const LauncherText texts[] = {
+        [FAULT_NONE] = L_PREPARE_FAILED, [FAULT_NO_FILE] = L_NO_FILE, [FAULT_NOT_A_DISC] = L_NOT_A_DISC, [FAULT_OTHER_GAME] = L_OTHER_GAME,
+        [FAULT_NEW_VERSION] = L_NEW_VERSION,        [FAULT_NO_SPACE] = L_NO_SPACE, [FAULT_NO_TRANSLATOR] = L_NO_TRANSLATOR, [FAULT_PREPARE] = L_PREPARE_FAILED, [FAULT_GAME] = L_GAME_FAILED
+    };
+
+    return texts[fault];
 }
 
 /* The game is this program once more. In a Mac app the folder SDL names is Resources. */
