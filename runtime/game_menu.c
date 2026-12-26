@@ -11,6 +11,7 @@
 #include "controls.h"
 #include "engine.h"
 #include "imports.h"
+#include "library_host.h"
 #include "more_options.h"
 
 /* docs/game-notes/menus.md */

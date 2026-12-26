@@ -174,6 +174,13 @@ else()
     target_compile_options(recomp PRIVATE -Wall -Wextra)
 endif()
 
+if(MSVC)
+    # A function without its header: other compilers refuse it, this one would guess what it takes.
+    foreach(ours ${target} recomp sound-check)
+        target_compile_options(${ours} PRIVATE $<$<COMPILE_LANGUAGE:C>:/we4013>)
+    endforeach()
+endif()
+
 set_target_properties(${target} recomp sound-check PROPERTIES COMPILE_WARNING_AS_ERROR ${HT_WARNINGS_AS_ERRORS})
 
 include(cmake/Summary.cmake)
