@@ -47,6 +47,9 @@ The program asks the console, not the disc (0x001D0810):
 | picture (8): wide screen | asks Direct3D for a wide picture and notes it in the engine's object, +0x4C |
 | picture (8): 480p | asks Direct3D for full frames |
 
+At 60 Hz the European disc plays as the US one does: the same ways and jumps in the same time. At 50 Hz a frame counts for
+1.1765 of one at 60 (0x0034FBE4), not for 1.2, so the game and its clock are 2 percent slower than the time.
+
 Direct3D compares the mode with what the console says its cable and TV can do. If the two answers do not
 fit together, such as 60 Hz on a PAL console that knows 50 only, `CreateDevice` fails and the
 game stops without a message.

@@ -95,7 +95,8 @@ decided.
       the settings have them, untried with this game
 - [ ] Widescreen without stretching, the interface in place. The game has a wide mode of its own,
       which it takes from the console's setting ([discs.md](game-notes/discs.md#tv-standard-and-picture))
-- [ ] 60 Hz on the European disc, which the game offers itself, and frame rates above that
+- [x] 60 Hz on the European disc, which the game offers itself (`refresh`)
+- [ ] Frame rates above 60
 - [ ] Our settings in the game's own options, behind a line "More Options" (working title), drawn by the game so
       that it looks like the original team's work:
   - [x] how the game builds its options written down in the [game notes](game-notes/menus.md#how-a-menu-is-made)

@@ -2,6 +2,9 @@
  * on which the European disc does not start. */
 
 #include "console.h"
+
+#include <stdbool.h>
+
 #include "disc.h"
 #include "imports.h"
 #include "settings.h"
@@ -17,12 +20,28 @@ enum {
     PACK_HDTV = 0x04,
     NTSC_M_60HZ = 0x00400100,
     PAL_I_50HZ = 0x00800300,
+    BOTH_RATES = 60,
     AUDIO_STEREO = 0, AUDIO_MONO = 1, AUDIO_SURROUND = 2,
 };
+
+int console_refresh(void)
+{
+    static int refresh;
+
+    if (!refresh)
+        refresh = disc->refresh == 50 && setting(SETTING_REFRESH) < BOTH_RATES ? 50 : 60;
+    return refresh;
+}
 
 static uint32_t video_standard(void)
 {
     return disc->refresh == 50 ? PAL_I_50HZ : NTSC_M_60HZ;
+}
+
+/* A European console on which the player allowed 60 Hz as well. */
+static bool allows_60hz(void)
+{
+    return disc->refresh == 50 && console_refresh() == 60;
 }
 
 /* DirectSound asks once, when it starts. */
@@ -86,7 +105,7 @@ void on_av_send_tv_encoder_option(void)
         recomp_lookup_kernel(IMPORT_AV_SEND_TV_ENCODER_OPTION)();
         return;
     }
-    MEM32(result) = video_standard() | PACK_HDTV;
+    MEM32(result) = video_standard() | PACK_HDTV | (allows_60hz() ? VIDEO_60HZ : 0);
     g_esp += 4 + 4 * 4;
 }
 
@@ -101,9 +120,9 @@ void on_ex_query_non_volatile_setting(void)
     if ((setting != SETTING_AV_REGION && setting != SETTING_AUDIO && setting != CONSOLE_LANGUAGE)
         || !value || length < 4) {
         recomp_lookup_kernel(IMPORT_EX_QUERY_NON_VOLATILE_SETTING)();
-        /* A console for 50 Hz that allows 60 as well would have to say so in video_standard() too. */
+        /* Both answers have to fit together, or the game finds no mode and stops. */
         if (setting == SETTING_VIDEO && value && length >= 4 && disc->refresh == 50)
-            MEM32(value) &= ~(uint32_t)VIDEO_60HZ;
+            MEM32(value) = (MEM32(value) & ~(uint32_t)VIDEO_60HZ) | (allows_60hz() ? VIDEO_60HZ : 0);
         return;
     }
     MEM32(value) = setting == SETTING_AUDIO ? audio_setting()

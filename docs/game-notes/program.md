@@ -56,7 +56,7 @@ Before the title comes `BootupTitleSequence`, which shows a list of parts one af
 | the float 4/3, once: 0x0031FC88 | probably the shape of the camera's picture ([below](#from-the-gamecube-version)) |
 | the float 1/50 stands there 19 times, 1/60 twice, in both versions | perhaps a fixed time step |
 
-The length of a frame is at 0x0034FBE4, 1 at full speed, and many things are multiplied by it. Whether others count
+The length of a frame is at 0x0034FBE4, 1 at 60 Hz and 1.1765 at 50, and many things are multiplied by it. Whether others count
 frames has not been looked into.
 
 ## From the GameCube version

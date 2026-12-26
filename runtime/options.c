@@ -82,6 +82,7 @@ static void usage(const char *program)
            "  --camera-return N  seconds until the game turns the camera again, 0 is never\n"
            "  --charge-camera N  0 keeps the mouse from turning the camera during a charge\n"
            "  --skip-intro N   1 goes straight to the title, without logos and legal text\n"
+           "  --refresh N      50 or 60 pictures a second, for the European disc\n"
            "  --language N     1 English, 2 German, 3 French, 4 Spanish, 5 Italian, 6 Dutch, for\n"
            "                   the European disc; 0 is the computer's\n",
            program);
@@ -136,9 +137,13 @@ static int override(const char *arg, const char *value)
 
 void options_use_disc(Options *o)
 {
-    set_default("RECOMP_VBLANK_HZ", disc->refresh == 50 ? "50" : "60");
     if (!o->library[0])
         snprintf(o->library, sizeof o->library, "gen/%s/game" LIBRARY_SUFFIX, disc->name);
+}
+
+void options_use_refresh(int refresh)
+{
+    set_default("RECOMP_VBLANK_HZ", refresh == 50 ? "50" : "60");
 }
 
 void options_use_software(void)

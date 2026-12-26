@@ -115,6 +115,8 @@ static const char *const texts[T_SAME][LANGUAGES - 1] = {
     [T_CHARGE_CAMERA] = { "Mouse camera while charging", "Mauskamera beim Rammen", "Caméra souris en charge",
                           "Cámara con ratón al embestir", "Telecamera mouse in carica", "Muiscamera bij rammen" },
     [T_SKIP_INTRO] = { "Skip intro", "Intro überspringen", "Passer l'intro", "Omitir intro", "Salta intro", "Intro overslaan" },
+    [T_REFRESH] = { "Refresh rate (next start)", "Bildrate (nächster Start)", "Fréquence (au redémarrage)",
+                    "Frecuencia (al reiniciar)", "Frequenza (al riavvio)", "Beeldfrequentie (na herstart)" },
 };
 
 static const char *const same[MENU_TEXTS - T_SAME] = {
@@ -129,7 +131,7 @@ static const char *const same[MENU_TEXTS - T_SAME] = {
     SAME(PERCENT_400) = "400%",
     SAME(SECONDS_1) = "1 s", SAME(SECONDS_2) = "2 s", SAME(SECONDS_3) = "3 s", SAME(SECONDS_5) = "5 s",
     SAME(SECONDS_10) = "10 s",
-    SAME(LB_RB) = "LB, RB", SAME(LT_RT) = "LT, RT",
+    SAME(LB_RB) = "LB, RB", SAME(LT_RT) = "LT, RT", SAME(HERTZ_50) = "50 Hz", SAME(HERTZ_60) = "60 Hz",
     SAME(XBOX) = "Xbox", SAME(PLAYSTATION_2) = "PlayStation 2", SAME(GAMECUBE) = "GameCube", SAME(XBOX_ONE) = "Xbox One",
     SAME(XBOX_360) = "Xbox 360", SAME(SWITCH) = "Switch", SAME(PLAYSTATION_4) = "PlayStation 4",
     SAME(PLAYSTATION_5) = "PlayStation 5",

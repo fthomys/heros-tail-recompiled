@@ -20,6 +20,8 @@ typedef struct {
 int options_parse(Options *o, int argc, char **argv);
 /* What depends on the disc, once it is known. */
 void options_use_disc(Options *o);
+/* How many vertical blanks a second there are. */
+void options_use_refresh(int refresh);
 /* Sets up the toolkit's own renderer and window. Call before the game starts. */
 void options_use_software(void);
 

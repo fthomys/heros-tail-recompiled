@@ -46,6 +46,7 @@ static Setting settings[SETTINGS] = {
     [SETTING_CAMERA_RETURN] = { "camera-return", 0, 10, 3, { 3 } },
     [SETTING_CHARGE_CAMERA] = { "charge-camera", 0, 1, 1, { 1 } },
     [SETTING_SKIP_INTRO] = { "skip-intro", 0, 1, 0, { 0 } },
+    [SETTING_REFRESH] = { "refresh", 50, 60, 50, { 50 } },
     KEY_ACTS(KEY_ROWS)
 };
 

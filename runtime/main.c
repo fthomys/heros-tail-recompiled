@@ -9,6 +9,7 @@
 #include <SDL3/SDL.h>
 #include <xbox/xboxrecomp.h>
 
+#include "console.h"
 #include "crash.h"
 #include "disc.h"
 #include "gpu/gpu.h"
@@ -189,6 +190,7 @@ static int run(int argc, char **argv)
     setvbuf(stderr, NULL, _IONBF, 0);
     crash_handler_install(options.library);
     settings_load(options.user_dir);
+    options_use_refresh(console_refresh());
     if (options.dump_threads > 0)
         threads_dump_every(options.dump_threads);
     if (start_gpu()) {

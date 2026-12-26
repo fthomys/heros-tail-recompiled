@@ -6,6 +6,7 @@
 #include <SDL3/SDL_scancode.h>
 #include <SDL3/SDL_stdinc.h>
 
+#include "disc.h"
 #include "gamepads.h"
 #include "menu_texts.h"
 #include "packs.h"
@@ -45,6 +46,7 @@ static const Value speeds[] = { { 25, T_PERCENT_25 }, { 50, T_PERCENT_50 }, { 75
 static const Value directions[] = { { 0, T_NORMAL }, { 1, T_REVERSED } };
 static const Value returns[] = { { 0, T_NEVER }, { 1, T_SECONDS_1 }, { 2, T_SECONDS_2 }, { 3, T_SECONDS_3 },
                                  { 5, T_SECONDS_5 }, { 10, T_SECONDS_10 } };
+static const Value rates[] = { { 50, T_HERTZ_50 }, { 60, T_HERTZ_60 } };
 static const Value shoulders[] = { { 1, T_LB_RB }, { 0, T_LT_RT } };
 static const Value buttons[] = {
     { 0, T_AUTOMATIC }, { 1 + BUTTONS_KEYS, T_KEYBOARD }, { 1 + BUTTONS_XBOX_TODAY, T_XBOX_ONE },
@@ -66,6 +68,11 @@ static bool covers_the_screen(void)
 static bool no_packs(void)
 {
     return packs_choices() == 1;
+}
+
+static bool only_60hz(void)
+{
+    return disc->refresh == 60;
 }
 
 static bool mouse_is_free(void)
@@ -105,6 +112,7 @@ static const Row root[] = {
 }, enhancements[] = {
     CHOICE(T_CHARGE_CAMERA, SETTING_CHARGE_CAMERA, on_off, mouse_is_free),
     CHOICE(T_SKIP_INTRO, SETTING_SKIP_INTRO, on_off, NULL),
+    CHOICE(T_REFRESH, SETTING_REFRESH, rates, only_60hz),
     { ROW_DEFAULTS, T_DEFAULTS }
 }, all_keys[] = {
     { ROW_PAGE, T_MOVING, PAGE_MOVING }, { ROW_PAGE, T_ACTING, PAGE_ACTING }, { ROW_PAGE, T_LOOKING, PAGE_LOOKING },
@@ -200,7 +208,7 @@ int row_value(MenuPage page, int row)
 
     if (found->kind == ROW_KEY)
         return 0;
-    now = setting((SettingId)found->target);
+    now = found->target == SETTING_REFRESH && only_60hz() ? 60 : setting((SettingId)found->target);
     if (found->target == SETTING_TEXTURE_PACKS)
         return packs_choice();
     for (int i = 1; i < found->count; i++)

@@ -67,7 +67,7 @@ toolkit answers at register level:
 | GPU (NV2A) | the pushbuffer executor, which reads the game's commands (`RECOMP_PB_EXEC`), and our renderer behind it; the 2D blitter is patch 0003. A method that the game handles itself holds the GPU until it has, for 5 s at most (patch 0020) |
 | sound chip (APU) | xemu's voice processor (`RECOMP_AC97_READY`), which reads by physical address: blocks of memory the game asks for stay off the pages of the program itself (`RECOMP_CONTIG_AVOID_IMAGE`); the stage after the mix bins is ours (`sound_mix.c`). The chip remembers one selected voice; patch 0019 remembers one for each thread, as DirectSound's DPC runs beside the game here |
 | controllers | an emulated USB host with Xbox controllers, fed by SDL3 (`RECOMP_USB`) |
-| screen timing | vertical blanks at 50 or 60 Hz, as the disc wants (`RECOMP_VBLANK_HZ`, patches 0004 and 0017). `KeTickCount` counts every millisecond, as on the console (patch 0018). The GPU waits behind every frame for the next blank (`RECOMP_FLIP_PACING`, patches 0012 and 0013) |
+| screen timing | vertical blanks at 50 or 60 Hz, as the disc wants, or on the European one the player (`refresh`, [how the game asks](../game-notes/discs.md#tv-standard-and-picture)) (`RECOMP_VBLANK_HZ`, patches 0004 and 0017). `KeTickCount` counts every millisecond, as on the console (patch 0018). The GPU waits behind every frame for the next blank (`RECOMP_FLIP_PACING`, patches 0012 and 0013) |
 
 `options.c` sets these switches unless the environment already has them.
 All of them are described in
