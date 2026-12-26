@@ -71,16 +71,19 @@ that by a tenth, and hands them in whole numbers to 0x001C1C30, which fills in:
 | +0x84 of the device at `[0x004713C0]` | the rate again, for the measuring |
 | +0x980 of the device | the wanted rate it was set up for. When 0x0034FBD0 is another one, the pictures are made anew, for which a level has no memory left |
 
-202 functions multiply by the length of a frame. Others add or smooth by a fixed amount in every frame, which goes too fast
-when there are more of them:
+202 functions multiply by the length of a frame. Many others do something by a fixed amount in every frame, which goes too fast when
+there are more of them. `config/<version>.frames.json` lists the ones that are known ([what they are](../architecture/runtime.md#frame-rates)).
+Among them:
 
 | Where | What it does in every frame |
 |---|---|
-| 0x000F0D10 with 0x0031CD04 | Spyro gathers speed for a jump, as long as the button is down on the ground. Nothing else uses this constant |
-| 0x00013050 | counts how long the legal text stays |
-| 0x000F1A70, 0x00104100, 0x00126AF0 with 0x0031CD0C | a fall of the figures, speed and way both |
-| 0x000481F0, 0x0004A810, 0x0007B1B0, 0x000B1AF0, 0x000B58E0, 0x000BF830, 0x00118180, 0x001993B0 | things that float, turn or fade |
-| about 70 places with 0.05 to 0.33 | go a part of the way to where something should be, cameras among them |
+| 0x0007E1D0, 0x0009C2F0, 0x00200E80 | bring a value closer to another one: by one part in so many or by a part, and not by more than a step. The callers give both for one frame; some multiply them by its length, some only one of the two |
+| 0x00145240, 0x0013A290 and the other cameras | go a part of the way to where they should be, turn and zoom |
+| 0x000F0D10 | Spyro gathers speed for a jump, as long as the button is down on the ground |
+| 0x00022CD0 | counts an object's age at +0x70, by which texts blink |
+| 0x0001305D | takes one from the time of the legal text |
+
+The engine's particles go in steps of a fixed time, as many as fit into the frame.
 
 ## From the GameCube version
 

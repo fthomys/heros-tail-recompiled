@@ -6,9 +6,18 @@
 
 /* Raise the number when anything here changes, or when players have to translate their disc
  * again for a fix in recomp/, a seed or a patch: their library outlives updates of the program. */
-#define GAME_LIBRARY_INTERFACE 1u
+#define GAME_LIBRARY_INTERFACE 2u
 
 typedef void (*GuestFunction)(void);
+
+/* For what the game does by a fixed amount in every frame. It was made for 60 a second; at the disc's own rate, 50 too, a
+ * frame counts as one. */
+typedef struct FrameShare {
+    volatile float length;          /* of this frame in sixtieths of a second */
+    volatile uint32_t count;        /* 1 in a frame with which another sixtieth begins, else 0 */
+    float (*part)(float part);      /* what is a part of the way in a sixtieth, in this frame */
+    void (*watch)(uint32_t at, uint32_t who, float before, float change);
+} FrameShare;
 
 typedef struct GameHost {
     uint32_t interface_number, registers_size;
@@ -34,6 +43,7 @@ typedef struct GameHost {
     void *(*jump_slot)(uint32_t va);
     int (*jump_back)(uint32_t va, uint32_t value);
     void *set_jump;
+    const FrameShare *frame;
 
     void *(*calloc)(size_t count, size_t size);
     void *(*memcpy)(void *to, const void *from, size_t size);

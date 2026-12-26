@@ -37,6 +37,9 @@ its target up in a table of all functions.
 
 `image.c` holds the program's sections for all of them, `util.c` lists, maps, JSON and hashes.
 
+Some instructions are translated so that they go by the length of the frame ([frame rates](runtime.md#frame-rates)). `recomp lift`
+reads them from `config/<version>.frames.json`; without the file it writes what the toolkit does.
+
 `recomp lift` knows what the discs it has seen need, and ends with an error that names the
 instruction at anything else. What the toolkit cannot translate either becomes a report at run
 time ([coverage.md](../coverage.md#without-a-translation)).
@@ -62,7 +65,7 @@ With `--watch` it ends, and everything it started, once its standard input close
 
 ## When a stage runs again
 
-A stage runs again only when its inputs changed: the seeds, the sources of `recomp/`,
+A stage runs again only when its inputs changed: the seeds, for `lift` also the list of frame steps, the sources of `recomp/`,
 whose sha256 is built into the program (`cmake/RecompKey.cmake`), or the list of hooks
 for the last stage (`gen/<version>/stamp.json`).
 

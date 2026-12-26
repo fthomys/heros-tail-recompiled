@@ -1,5 +1,7 @@
 #include "frame_rate.h"
 
+#include <stdio.h>
+
 #include <SDL3/SDL_atomic.h>
 #include <SDL3/SDL_stdinc.h>
 #include <SDL3/SDL_timer.h>
@@ -19,8 +21,53 @@ enum {
 
 /* 0 while the game runs at the disc's own rate. */
 static SDL_AtomicInt pace;
-/* Seconds the last frame took, 0 at the disc's own rate. */
-static float last_took;
+
+static float part_of_the_way(float part)
+{
+    return part >= 1 || frame_share.length == 1 ? part : 1 - SDL_powf(1 - part, frame_share.length);
+}
+
+/* For tools/frame_steps.py: whether what is at `at` goes on in every frame from where it was in the one before. */
+enum { WATCHED = 1 << 16 };
+static struct { uint32_t at, who, frame; float after; } *watched;
+static struct { uint32_t at, on, off, twice; double size; } sites[4096];
+static uint32_t frame_number;
+
+static void watch(uint32_t at, uint32_t who, float before, float change)
+{
+    uint32_t place = (at * 2654435761u ^ who * 40503u) % WATCHED, site = at * 2654435761u % SDL_arraysize(sites);
+
+    if (!watched)
+        watched = SDL_calloc(WATCHED, sizeof *watched);
+    while (sites[site].at && sites[site].at != at)
+        site = (site + 1) % SDL_arraysize(sites);
+    sites[site].at = at;
+    sites[site].size += SDL_fabsf(change);
+    if (watched[place].at != at || watched[place].who != who || frame_number - watched[place].frame > 1)
+        sites[site].off++;
+    else if (watched[place].frame == frame_number)
+        sites[site].twice++;
+    else if (SDL_fabsf(before - watched[place].after) <= SDL_fabsf(change) * 0.01f)
+        sites[site].on++;
+    else
+        sites[site].off++;
+    watched[place].at = at;
+    watched[place].who = who;
+    watched[place].frame = frame_number;
+    watched[place].after = before + change;
+}
+
+static void print_watched(void)
+{
+    if (!watched || frame_number % 600)
+        return;
+    for (size_t i = 0; i < SDL_arraysize(sites); i++)
+        if (sites[i].at)
+            fprintf(stderr, "[WATCH] %08X goes on %u, not %u, twice %u, by %.6g\n", sites[i].at, sites[i].on, sites[i].off,
+                    sites[i].twice, sites[i].size / (sites[i].on + sites[i].off + sites[i].twice));
+}
+
+FrameShare frame_share = { 1, 1, part_of_the_way, watch };
 
 void frame_rate_frame(const FrameRateAddresses *game)
 {
@@ -42,44 +89,35 @@ void frame_rate_length(const FrameRateAddresses *game, uint32_t original)
     /* The engine was made for 15 frames a second and more. */
     static const float longest = 1.0f / 15;
     static Uint64 last;
-    static float run_up;
+    static float part;
     const Uint64 now = SDL_GetTicksNS();
     const int rate = SDL_GetAtomicInt(&pace);
     float took = last && now > last ? (float)(now - last) / (float)SDL_NS_PER_SECOND : 0, scale;
 
     library_original(original);
     last = now;
-    if (!run_up)
-        run_up = MEMF(game->run_up);
+    frame_number++;
+    print_watched();
     if (!rate || took <= 0) {
-        MEMF(game->run_up) = run_up;
-        last_took = 0;
+        frame_share.length = 1;
+        frame_share.count = 1;
         return;
     }
     /* The game measures in whole frames a second and lags behind. A paced frame takes a whole number of blanks. */
     if (rate < FRAME_RATE_UNLIMITED)
         took = SDL_max(SDL_roundf(took * (float)rate), 1) / (float)rate;
     took = SDL_min(took, longest);
-    last_took = took;
+    frame_share.length = 60 * took;
+    part += frame_share.length;
+    frame_share.count = part >= 1;
+    part = SDL_min(part - (float)frame_share.count, 1);
     scale = MEMF(game->rates + SCALE);
-    MEMF(game->run_up) = run_up * 60 * took;
     MEMF(game->rates + MEASURED) = 1 / took;
     MEMF(game->rates + SECONDS) = took;
     MEMF(game->rates + LENGTH) = MEMF(game->rates + LENGTH_TOO) = 60 * took;
     MEMF(game->rates + OF_60) = MEMF(game->rates + OF_60_TOO) = 1 / (60 * took);
     MEMF(game->rates + LENGTH_SCALED) = MEMF(game->rates + LENGTH_SCALED_TOO) = scale * 60 * took;
     MEMF(game->rates + OF_60_SCALED) = MEMF(game->rates + OF_60_SCALED_TOO) = 1 / (scale * 60 * took);
-}
-
-bool frame_rate_counts(float *part)
-{
-    if (!last_took)
-        return true;
-    *part += last_took * (float)disc->refresh;
-    if (*part < 1)
-        return false;
-    *part = SDL_min(*part - 1, 1);
-    return true;
 }
 
 void frame_rate_field_status(uint32_t original)

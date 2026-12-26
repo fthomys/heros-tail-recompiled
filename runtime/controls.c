@@ -8,6 +8,7 @@
 #include <SDL3/SDL.h>
 
 #include "engine.h"
+#include "frame_rate.h"
 #include "imports.h"
 #include "keys.h"
 #include "library_host.h"
@@ -734,9 +735,11 @@ static float pitch_wanted;
 void controls_ease(void)
 {
     enum { WANTED = 1, DIVISOR = 2, FARTHEST = 3 };
-    const uint32_t step_of_pitch = 0x3C80ADFD;
+    /* The bits 0x3C80ADFD, which reach the function by the length of the frame (config/<version>.frames.json). */
+    static const float step_of_pitch = 0x1.015bfap-6f;
+    const float step = step_of_pitch * frame_share.length;
 
-    if (pitch_wanted && MEM32(g_esp + 4 + 4 * FARTHEST) == step_of_pitch && MEMF(g_esp + 4 + 4 * WANTED) == pitch_wanted) {
+    if (pitch_wanted && MEMF(g_esp + 4 + 4 * FARTHEST) == step && MEMF(g_esp + 4 + 4 * WANTED) == pitch_wanted) {
         MEMF(g_esp + 4 + 4 * DIVISOR) = 1;
         MEMF(g_esp + 4 + 4 * FARTHEST) = 1;
     }
@@ -783,7 +786,7 @@ void controls_follow(uint32_t original)
         }
         pitch_wanted = own + offset;
     } else {
-        offset *= 0.95f;
+        offset -= offset * frame_share.part(0.05f);
         pitch_wanted = 0;
     }
     MEMF(camera + FOLLOW_PITCH) = own + offset;

@@ -29,7 +29,7 @@ runtime/, toolkit's src/, SDL3 ------> CMake --------------> heros-tail-recompil
 
 | Folder | What |
 |---|---|
-| `config/` | one file per disc: sha256 of its `default.xbe` and what else identifies it, and addresses the analysis needs to be told (`*.seeds.json`) |
+| `config/` | one file per disc: sha256 of its `default.xbe` and what else identifies it, addresses the analysis needs to be told (`*.seeds.json`), and the instructions that go [by the length of a frame](runtime.md#frame-rates) (`*.frames.json`) |
 | `recomp/` | the translator in C ([translating.md](translating.md)) |
 | `runtime/` | the program around the game ([runtime.md](runtime.md)) |
 | `runtime/gpu/` | the renderer ([renderer.md](renderer.md)) |

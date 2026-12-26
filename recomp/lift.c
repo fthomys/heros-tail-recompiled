@@ -12,6 +12,74 @@ uint32_t seh_prologs[8], seh_epilog, setjmp_function, longjmp_function;
 int seh_prolog_count;
 Map not_lifted;
 
+/* What an instruction does in every frame: a step it reads, one that is on the stack already, a part of the way, a divisor
+ * that makes one, what is left of a value that gets smaller, a counter. */
+typedef enum { FRAME_NONE, FRAME_STEP, FRAME_ONTO, FRAME_PART, FRAME_DIVISOR, FRAME_DECAY, FRAME_COUNT } FrameKind;
+typedef struct { uint32_t address; FrameKind kind; bool watch; } FrameUse;
+static FrameUse *frame_uses;
+static size_t frame_use_count;
+
+static int by_use(const void *a, const void *b)
+{
+    const uint32_t x = ((const FrameUse *)a)->address, y = ((const FrameUse *)b)->address;
+
+    return (x > y) - (x < y);
+}
+
+void frames_read(const char *path)
+{
+    static const char *const kinds[] = { "", "step", "onto", "part", "divisor", "decay", "count" };
+    Json *json = json_read(path);
+
+    for (const Json *item = json->first; item; item = item->next) {
+        const char *as = json_text(item, "as");
+        const Json *watch = json_find(item, "watch");
+        int kind = FRAME_STEP;
+
+        while (kind <= FRAME_COUNT && (!as || strcmp(as, kinds[kind])))
+            kind++;
+        if (kind > FRAME_COUNT)
+            fail("%s: %08X is neither step, onto, part, divisor, decay nor count.", path, json_number(item, "at"));
+        frame_uses = must(realloc(frame_uses, (frame_use_count + 1) * sizeof *frame_uses));
+        frame_uses[frame_use_count++] = (FrameUse){ json_number(item, "at"), (FrameKind)kind,
+                                                    watch && watch->kind == JSON_TRUE };
+    }
+    json_free(json);
+    qsort(frame_uses, frame_use_count, sizeof *frame_uses, by_use);
+}
+
+static const FrameUse *frame_use(const Code *code)
+{
+    static const FrameUse none = { 0, FRAME_NONE, false };
+    const FrameUse key = { code->address, FRAME_NONE, false };
+    const FrameUse *use = frame_use_count ? bsearch(&key, frame_uses, frame_use_count, sizeof key, by_use) : NULL;
+
+    return use ? use : &none;
+}
+
+/* A float the instruction reads, by the length of the frame. `before` is what it goes to. */
+static const char *by_frame(Lines *out, const Code *code, const char *value, const char *before)
+{
+    static const char *const macros[] = { "", "FRAME_STEP", "", "FRAME_PART", "FRAME_DIVISOR", "FRAME_DECAY", "" };
+    const FrameUse *use = frame_use(code);
+
+    if (use->watch)
+        put(out, use->kind == FRAME_ONTO ? text("FRAME_WATCH(0x%08Xu, %s, %s(float)fp_top());", code->address, value,
+                                                      !strncmp(code->name->text, "fsubr", 5) ? "-" : "")
+                 : use->kind == FRAME_DECAY ? text("FRAME_WATCH(0x%08Xu, %s, (float)fp_top() * (%s - 1));", code->address, before, value)
+                 : text("FRAME_WATCH(0x%08Xu, %s, %s%s);", code->address, before,
+                        !strncmp(code->name->text, "fsub", 4) ? "-" : "", value));
+    if (use->watch || use->kind == FRAME_NONE)
+        return value;
+    if (use->kind == FRAME_ONTO) {
+        put(out, "fp_top() = FRAME_STEP(fp_top());");
+        return value;
+    }
+    if (!*macros[use->kind])
+        fail("%08X: %s does not count.", code->address, code->name->text);
+    return text("%s(%s)", macros[use->kind], value);
+}
+
 static void leave_to_toolkit(const Code *code)
 {
     fail("%08X: %s %s is something only the toolkit translates.", code->address, code->name->text, code->operands);
@@ -639,8 +707,13 @@ static void lift_step(Lines *out, const Code *code)
     const bool up = is(code, "inc");
     const char *value = read_op(op);
     const int size = width_or_4(op);
+    const FrameUse *use = frame_use(code);
 
-    if (op->type == OP_REGISTER && is_register32(op->reg))
+    if (use->watch)
+        put(out, text("FRAME_WATCH(0x%08Xu, (int32_t)%s, %d);", code->address, value, up ? 1 : -1));
+    if (use->kind == FRAME_COUNT && !use->watch)
+        put(out, write_op(op, text("%s %c FRAME_COUNT", value, up ? '+' : '-')));
+    else if (op->type == OP_REGISTER && is_register32(op->reg))
         put(out, text("%s%s;", value, up ? "++" : "--"));
     else
         put(out, write_op(op, text("%s %c 1", value, up ? '+' : '-')));
@@ -1348,7 +1421,7 @@ static void lift_float_arithmetic(Lines *out, const Code *code)
     if (ops[0].type == OP_MEMORY) {
         to = "fp_top()";
         from = integer ? text("(double)%s(%s)", ops[0].size == 2 ? "SMEM16" : "SMEM32", address_of(&ops[0]))
-                       : read_float(&ops[0]);
+                       : by_frame(out, code, read_float(&ops[0]), "(float)fp_top()");
     } else if (code->count >= 2) {
         to = stack_place(stack_index(&ops[0]));
         from = stack_place(stack_index(&ops[1]));
@@ -1356,6 +1429,8 @@ static void lift_float_arithmetic(Lines *out, const Code *code)
         to = pops ? stack_place(stack_index(&ops[0])) : "fp_top()";
         from = pops ? "fp_top()" : stack_place(stack_index(&ops[0]));
     }
+    if (!integer && ops[0].type != OP_MEMORY)
+        from = by_frame(out, code, from, text("(float)%s", to));
     put(out, text("%s = RECOMP_FP_PC(%s %c %s);%s /* %s %s */", to, reverse ? from : to, sign, reverse ? to : from,
                   pops && ops[0].type != OP_MEMORY ? " fp_pop();" : "", name, code->operands));
 }
@@ -1397,7 +1472,7 @@ static void lift_float_load(Lines *out, const Code *code)
     }
     address = address_of(op);
     if (op->size == 4)
-        put(out, text("fp_push(MEMF(%s)); /* fld float */", address));
+        put(out, text("fp_push(%s); /* fld float */", by_frame(out, code, text("MEMF(%s)", address), "0")));
     else if (op->size == 8)
         put(out, text("fp_push(MEMD(%s)); /* fld double */", address));
     else if (op->size == 10)
@@ -1412,7 +1487,8 @@ static void lift_float_compare(Lines *out, const Code *code)
     const char *const name = code->name->text;
     const Op *op = &code->ops[0];
     const char *with = !code->count ? "fp_st1()" : op->type == OP_REGISTER ? stack_place(stack_index(op))
-                       : name[1] == 'i' ? text("(double)%s(%s)", signed_memory(op->size), address_of(op)) : read_float(op);
+                       : name[1] == 'i' ? text("(double)%s(%s)", signed_memory(op->size), address_of(op))
+                       : by_frame(out, code, read_float(op), "0");
 
     if (code->name->kind & COMPARES_FLOATS) {
         put(out, text("_fa = RECOMP_FCMP_CC(RECOMP_FCMP(fp_top(), %s)) >> 8;%s /* %s */", with,
@@ -1577,7 +1653,11 @@ static void lift_instruction(Lines *out, const Code *code)
                                  && ops[1].base == ops[0].reg && !ops[1].index && !ops[1].value)) {
         put(out, "/* nop */");
     } else if (!strcmp(name, "mov")) {
-        put(out, write_op(&ops[0], read_op(&ops[1])));
+        const char *value = read_op(&ops[1]);
+
+        if (frame_use(code)->kind != FRAME_NONE)
+            value = text("FRAME_BITS(%s)", by_frame(out, code, text("FRAME_FLOAT(%s)", value), "0"));
+        put(out, write_op(&ops[0], value));
         if (ops[0].type == OP_REGISTER && ops[0].reg == reg_ebp && ops[1].type == OP_REGISTER && ops[1].reg == reg_esp) {
             put(out, "g_ebp = ebp; /* publish frame for frameless callees */");
             put(out, "g_seh_ebp = ebp;");
@@ -1591,7 +1671,11 @@ static void lift_instruction(Lines *out, const Code *code)
         put(out, write_op(&ops[0], read_op(&ops[1])));
         put(out, text("%s }", write_op(&ops[1], "_tmp")));
     } else if (!strcmp(name, "push")) {
-        put(out, text(is_word(&ops[0]) ? "esp -= 2; MEM16(esp) = (uint16_t)(%s);" : "PUSH32(esp, %s);", read_op(&ops[0])));
+        const char *value = read_op(&ops[0]);
+
+        if (frame_use(code)->kind != FRAME_NONE)
+            value = text("FRAME_BITS(%s)", by_frame(out, code, text("FRAME_FLOAT(%s)", value), "0"));
+        put(out, text(is_word(&ops[0]) ? "esp -= 2; MEM16(esp) = (uint16_t)(%s);" : "PUSH32(esp, %s);", value));
     } else if (!strcmp(name, "pop")) {
         lift_pop(out, &ops[0]);
     } else if (is_one_of(name, "add sub and or xor")) {

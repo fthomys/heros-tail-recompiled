@@ -21,6 +21,7 @@ ptrdiff_t library_memory_offset;
 uint32_t library_code_low, library_code_high;
 volatile uint32_t *library_calls, *library_calls_next;
 volatile uint64_t *library_calls_count;
+const FrameShare *library_frame;
 
 /* The inline functions of recomp_types.h come before library.h gives these new names. */
 ptrdiff_t g_xbox_mem_offset;
@@ -52,6 +53,7 @@ EXPORT const GameLibrary *game_library_open(const GameHost *program)
     library_calls_next = host.calls_next;
     library_calls_count = host.calls_count;
     library_set_jump = host.set_jump;
+    library_frame = host.frame;
     return recomp_dispatch_init() ? &library : NULL;
 }
 

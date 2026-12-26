@@ -16,6 +16,9 @@ typedef struct {
     const char **at;
     size_t count, room;
 } Lines;
+
+/* The instructions of a disc that do something by a fixed amount in every frame, from config/<version>.frames.json. */
+void frames_read(const char *path);
 void put(Lines *lines, const char *line);
 void put_at(Lines *lines, size_t place, const char *line);
 

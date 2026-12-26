@@ -1738,7 +1738,7 @@ static void find_helpers(void)
 
 int lift_main(int argc, char **argv)
 {
-    const char *path = NULL, *analysis = NULL, *functions_path = NULL;
+    const char *path = NULL, *analysis = NULL, *functions_path = NULL, *frames = NULL;
     size_t per_file = 250;
 
     for (int i = 0; i < argc; i++) {
@@ -1746,7 +1746,7 @@ int lift_main(int argc, char **argv)
             const char *name, **value;
         } options[] = {
             { "--analysis-json", &analysis }, { "--functions", &functions_path }, { "--gen-dir", &code_folder },
-            { "--game-name", &game_name },
+            { "--game-name", &game_name }, { "--frames", &frames },
         };
         size_t option = 0;
 
@@ -1767,7 +1767,9 @@ int lift_main(int argc, char **argv)
     }
     if (!path || !analysis || !functions_path || !code_folder || !game_name || !per_file)
         fail("recomp lift XBE --analysis-json FILE --functions FILE --gen-dir FOLDER --game-name NAME"
-             " [--split COUNT]");
+             " [--split COUNT] [--frames FILE]");
+    if (frames)
+        frames_read(frames);
 
     image_load(path, analysis);
     code_start();

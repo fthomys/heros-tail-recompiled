@@ -413,7 +413,8 @@ const char *version_by_hash(const char *hash)
         const char *end = strstr(names[i], ".json");
         Json *config;
 
-        if (!end || end[5] || strstr(names[i], ".seeds.json")) {
+        /* europe.json is a disc, europe.seeds.json something about it. */
+        if (!end || end[5] || end != strchr(names[i], '.')) {
             free(path);
             continue;
         }

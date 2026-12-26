@@ -96,8 +96,9 @@ decided.
 - [ ] Widescreen without stretching, the interface in place. The game has a wide mode of its own,
       which it takes from the console's setting ([discs.md](game-notes/discs.md#tv-standard-and-picture))
 - [x] Frame rates of 60, 120, 144, 240 and without a limit on both discs, changed in the menu while the game runs
-- [ ] Above 60 the same speed for what the game counts in frames, beside the jump
-      ([program.md](game-notes/program.md#the-length-of-a-frame))
+- [x] Above 60 the same speed for what the game does by a fixed amount in every frame
+      ([how](architecture/runtime.md#frame-rates))
+- [ ] The same for what no run has reached so far, found by playing above 60
 - [ ] Frame rates above 60 played by hand, on a screen that shows them
 - [ ] Our settings in the game's own options, behind a line "More Options" (working title), drawn by the game so
       that it looks like the original team's work:

@@ -4,7 +4,7 @@
     python tools/pace.py usa --hz 0 60 240          0 is the disc's own rate
 
 At each rate Spyro jumps, jumps and glides, walks and charges, then the camera is turned, each by the same presses. A
-number that changes with the rate shows what the game counts in frames and not by their length
+number that changes with the rate shows what goes by the frame and not by its length
 (docs/game-notes/program.md#the-length-of-a-frame).
 """
 
@@ -21,9 +21,10 @@ from run import ROOT, start
 FOLDER = ROOT / "build" / "runs" / "pace"
 # Seconds until he stands in the quiet cave of Dragon Shores
 READY = 31
-# A short press would tell how fast the game answers: he rises for as long as the button is down.
-ACTS = {"jump": [("a", 0, 900)], "glide": [("a", 3000, 300), ("a", 3450, 1800)], "walk": [("ldown", 8000, 2000)],
-        "charge": [("ldown", 12000, 700), ("ldown+b", 12700, 1500)], "camera": [("rright", 17000, 1200)]}
+# A short press would tell how fast the game answers: he rises for as long as the button is down. Straight back he would
+# turn to either side, so he walks at an angle. Charging he ends at a wall, somewhere else each time: it comes last.
+ACTS = {"jump": [("a", 0, 900)], "glide": [("a", 3000, 300), ("a", 3450, 1800)], "walk": [("ldown+lright", 8000, 1600)],
+        "camera": [("rright", 11500, 1200)], "charge": [("ldown", 15000, 700), ("ldown+b", 15700, 1500)]}
 END = 20
 # Presses that lead there from the title
 STEPS_BEFORE = 20
@@ -115,6 +116,16 @@ def describe(act, frames):
             f"{(frames[-1][7] - frames[0][7]) / seconds(frames):.3f}")
 
 
+def beside(frames, others):
+    """How far the figure and the camera are on average from where they are at the same time at the first rate."""
+    def at(of, ms):
+        k = min(range(len(of)), key=lambda i: abs(of[i][0] - of[0][0] - ms))
+        return of[k]
+    end = int(min(of[-1][0] - of[0][0] for of in (frames, others)))
+    pairs = [(at(frames, ms), at(others, ms)) for ms in range(0, end, 100)]
+    return [sum(math.dist(a[i:i + 3], b[i:i + 3]) for a, b in pairs) / len(pairs) for i in (1, 4)]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("version", choices=VERSIONS)
@@ -122,9 +133,16 @@ def main():
     parser.add_argument("--jobs", type=int, default=3, help="games at once, two cores each")
     args = parser.parse_args()
     print("  rate  frames  length  jump        glide         walk  charge  camera  clock")
+    played = []
     with concurrent.futures.ThreadPoolExecutor(args.jobs) as pool:
         for rate, (act, frames) in zip(args.hz, pool.map(lambda hz: play(args.version, hz), args.hz)):
             print(f"{rate:6}  {describe(act, frames)}")
+            played.append((rate, act))
+    first, acts_there = played[0]
+    print(f"figure and camera, on average so far from where they are at {first} at the same time:")
+    for rate, act in played[1:]:
+        both = [(name, *beside(act[name], acts_there[name])) for name in ACTS if len(act.get(name) or []) > 5 < len(acts_there.get(name) or [])]
+        print(f"{rate:6}  " + "  ".join(f"{name} {figure:.2f} {camera:.2f}" for name, figure, camera in both))
 
 
 if __name__ == "__main__":

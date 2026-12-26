@@ -35,6 +35,7 @@ nothing then.
 | play every level for a moment | `levels.py usa`, with `--window` to watch |
 | compare keys and controller, figure by figure | `compare_controls.py usa` |
 | measure the game's speed at several frame rates | `pace.py europe` |
+| find what the game does by a fixed amount in every frame | `frame_steps.py` |
 | see what is in a saved game, ours, the Xbox's or the PlayStation 2's | `saves.py FILE` |
 | compare the objects of every level on both discs, for saved games | `save_layout.py` |
 | look at the pictures in the archives | `textures.py europe 0x01000028 --sheet` |

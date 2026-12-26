@@ -36,7 +36,7 @@ TITLES = {"read": "Reading the disc", "unpack": "Unpacking the disc", "parse": "
 def load_configs():
     configs = {}
     for path in sorted(CONFIG.glob("*.json")):
-        if path.name.endswith(".seeds.json"):
+        if "." in path.stem:
             continue
         configs[path.stem] = json.loads(path.read_text(encoding="utf-8"))
     return configs

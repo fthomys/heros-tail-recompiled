@@ -37,7 +37,7 @@ static const SaveAddresses saves = {
     .maps = 0x00446008, .map_count = 0x00446000, .map_title = 0x00022C90, .text = 0x00017610, .texts = 0x0042ADD0
 };
 
-static const FrameRateAddresses frame_rate = { .device = 0x004703F0, .rates = 0x0034EC40, .run_up = 0x0031BE3C };
+static const FrameRateAddresses frame_rate = { .device = 0x004703F0, .rates = 0x0034EC40 };
 
 static void frame_length(void)
 {

@@ -9,6 +9,7 @@
 #include <SDL3/SDL.h>
 
 #include "disc.h"
+#include "frame_rate.h"
 #include "imports.h"
 #include "manual.h"
 
@@ -114,6 +115,7 @@ static int hand_over(void)
         .jump_slot = jump_slot,
         .jump_back = recomp_guest_longjmp,
         .set_jump = (void *)SET_JUMP,
+        .frame = &frame_share,
         .calloc = calloc, .memcpy = memcpy, .memmove = memmove, .memset = memset, .memcmp = memcmp,
         .sin = sin, .cos = cos, .tan = tan, .atan2 = atan2,
         .log2 = log2, .log1p = log1p, .exp2 = exp2, .expm1 = expm1,

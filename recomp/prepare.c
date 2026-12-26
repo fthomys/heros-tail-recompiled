@@ -307,7 +307,7 @@ static char *seed_file(const char *name)
 static void stage_keys(const char *version, char *keys[STAGE_COUNT])
 {
     char *seeds[2] = { seed_file("common.seeds.json"), NULL }, *name = text_format("%s.seeds.json", version);
-    char *inputs = text_copy(version), *hooks = hook_summary(version), *joined;
+    char *inputs = text_copy(version), *hooks = hook_summary(version), *joined, *frames, *path, *list;
 
     seeds[1] = seed_file(name);
     for (int i = 0; i < 2; i++) {
@@ -329,10 +329,16 @@ static void stage_keys(const char *version, char *keys[STAGE_COUNT])
     joined = text_format("%s%s", inputs, RECOMP_KEY);
     keys[0] = keys[1] = hash_text(joined);
     free(joined);
-    joined = text_format("%s without hooks", keys[0]);
+    frames = text_format("%s.frames.json", version);
+    path = seed_file(frames);
+    list = path ? (char *)read_whole(path, NULL) : text_copy("");
+    joined = text_format("%s without hooks%s", keys[0], list);
     keys[2] = hash_text(joined);
     free(joined);
-    joined = text_format("%s %s", keys[0], hooks);
+    joined = text_format("%s %s%s", keys[0], hooks, list);
+    free(list);
+    free(path);
+    free(frames);
     keys[3] = hash_text(joined);
     free(joined);
     free(hooks);
@@ -457,12 +463,16 @@ static void translate(const char *home, const char *version, int from)
             free(listings);
         } else if (PARSE + i == RECOMP) {
             char *found = path_join(disasm, "functions.json");
+            char *name = text_format("%s.frames.json", version), *frames = seed_file(name);
             const char *arguments[] = { self, "lift", xbe, "--analysis-json", analysis, "--functions", found,
-                                        "--gen-dir", code, LIFTING[0], LIFTING[1], LIFTING[2], LIFTING[3], NULL };
+                                        "--gen-dir", code, LIFTING[0], LIFTING[1], LIFTING[2], LIFTING[3],
+                                        frames ? "--frames" : NULL, frames, NULL };
 
             if (!remove_tree(code) || !make_folders(code))
                 fail("Cannot empty the folder %s.", code);
             run_stage(log, arguments);
+            free(frames);
+            free(name);
             free(found);
         } else {
             const char *arguments[] = { self, "arrange", code, source, version, NULL };

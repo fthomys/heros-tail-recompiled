@@ -131,11 +131,25 @@ looks ([program.md](../game-notes/program.md#the-length-of-a-frame)), also where
 | Part | How |
 |---|---|
 | the length of a frame | in place of the game's average in whole frames a second: a whole number of blanks, or without a limit the time it took |
-| the jump, the legal text | what the game counts in frames there is scaled |
 | films | their clock are the blanks, which are counted down to the disc's rate |
+| what goes by a fixed amount in every frame | the instructions in `config/<version>.frames.json`, which `recomp lift` translates so that they go by the length of the frame |
 
-What else the game does by a fixed amount in every frame is as it was: some things float, turn or fade faster above 60, and
-cameras follow more tightly.
+An instruction in the list is one of these. The length is that of the frame in sixtieths of a second, and 1 at the disc's own rate,
+where every one of them does what the disc does:
+
+| `as` | The game | We |
+|---|---|---|
+| `step` | adds what the instruction reads | times the length |
+| `onto` | adds what is on the stack of the x87 to what the instruction reads | times the length |
+| `part` | goes this part of the way to another value | 1 - (1 - part) ^ length |
+| `divisor` | goes one part in so many of the way | the same |
+| `decay` | keeps this much of the value | value ^ length |
+| `count` | adds or takes 1 | once in every sixtieth of a second |
+
+`tools/frame_steps.py` makes the list from the code of the European disc and from what goes on from one frame to the next in the
+running game. The same instructions of the US disc are found by those around them. A place no run has reached, and whose code alone
+does not prove it, is not in the list and goes faster above 60. `tools/pace.py` shows how far the figure and the camera are from where
+they are at 60 at the same time.
 
 ## Threads
 
