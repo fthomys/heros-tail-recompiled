@@ -641,7 +641,7 @@ static void use_stick(void)
 
 static bool pad_event(const SDL_Event *event)
 {
-    enum { FAR = 18000, REST = 9000 };
+    enum { PUSHED = 18000, REST = 9000 };
 
     switch (event->type) {
     case SDL_EVENT_GAMEPAD_ADDED:
@@ -687,14 +687,14 @@ static bool pad_event(const SDL_Event *event)
         return true;
     case SDL_EVENT_GAMEPAD_AXIS_MOTION:
         if (event->gaxis.axis == SDL_GAMEPAD_AXIS_LEFT_TRIGGER || event->gaxis.axis == SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) {
-            if (input.catching && input.catching_pad && input.caught < 0 && event->gaxis.value > FAR)
+            if (input.catching && input.catching_pad && input.caught < 0 && event->gaxis.value > PUSHED)
                 input.caught = event->gaxis.axis == SDL_GAMEPAD_AXIS_LEFT_TRIGGER ? PAD_LEFT_TRIGGER : PAD_RIGHT_TRIGGER;
             return true;
         }
         if (event->gaxis.axis == SDL_GAMEPAD_AXIS_LEFTX)
-            input.stick_x = event->gaxis.value > FAR ? 1 : event->gaxis.value < -FAR ? -1 : abs(event->gaxis.value) < REST ? 0 : input.stick_x;
+            input.stick_x = event->gaxis.value > PUSHED ? 1 : event->gaxis.value < -PUSHED ? -1 : abs(event->gaxis.value) < REST ? 0 : input.stick_x;
         else if (event->gaxis.axis == SDL_GAMEPAD_AXIS_LEFTY)
-            input.stick_y = event->gaxis.value > FAR ? 1 : event->gaxis.value < -FAR ? -1 : abs(event->gaxis.value) < REST ? 0 : input.stick_y;
+            input.stick_y = event->gaxis.value > PUSHED ? 1 : event->gaxis.value < -PUSHED ? -1 : abs(event->gaxis.value) < REST ? 0 : input.stick_y;
         input.with_pad |= input.stick_x || input.stick_y;
         return true;
     default:
@@ -937,7 +937,7 @@ static void look_around(SceneState *state)
     static const float eyes[2][4] = SCENE_EYES;
     static float moved_at, last_x, last_y, idle_x, idle_y, idle_at;
     const float x = (eyes[0][0] + eyes[1][0]) / 2, y = (eyes[0][1] + eyes[1][1]) / 2;
-    float dx = motion.mouse_x - x, dy = motion.mouse_y - y, far = sqrtf(dx * dx + dy * dy) + 1;
+    float dx = motion.mouse_x - x, dy = motion.mouse_y - y, distance = sqrtf(dx * dx + dy * dy) + 1;
 
     if (fabsf(input.x - last_x) + fabsf(input.y - last_y) > 2)
         moved_at = motion.now;
@@ -951,15 +951,15 @@ static void look_around(SceneState *state)
         }
         dx = idle_x;
         dy = idle_y;
-        far = 1;
+        distance = 1;
     } else {
-        const float reach = SDL_min(1.0f, far / 260);
+        const float reach = SDL_min(1.0f, distance / 260);
 
         dx *= reach;
         dy *= reach;
     }
-    motion.gaze_x = ui_towards(motion.gaze_x, dx / far, 11);
-    motion.gaze_y = ui_towards(motion.gaze_y, dy / far, 11);
+    motion.gaze_x = ui_towards(motion.gaze_x, dx / distance, 11);
+    motion.gaze_y = ui_towards(motion.gaze_y, dy / distance, 11);
     if (motion.now > motion.blink_at) {
         motion.blink = 1;
         /* Now and then twice in a row. */
