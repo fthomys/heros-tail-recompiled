@@ -25,8 +25,8 @@ from run import ROOT, convert_pictures, read_bmp, start, write_png
 
 NOTES = ROOT / "docs" / "game-notes" / "levels.md"
 FOLDER = ROOT / "build" / "runs" / "levels"
-# When the title's menu is there: START does not skip the films before it
-MENU = {"europe": 33, "usa": 23}
+# When the title's menu is there, with a second to spare: a fresh user folder skips the intro
+MENU = {"europe": 5, "usa": 5}
 # From there to the level: the menu, two saves, loading
 TO_LEVEL = 22
 # The USB driver's, which does nothing here

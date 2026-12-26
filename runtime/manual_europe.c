@@ -9,6 +9,7 @@
 #include "menu_pointer.h"
 #include "recomp_types.h"
 #include "start_map.h"
+#include "startup.h"
 
 /* Direct3D calls this with its device right after it made the GPU semaphore. */
 static void device_made(void)
@@ -147,6 +148,8 @@ static void title(void)
 static const DiscHook hooks[] = {
     HOOK_ENTER(0x00283EC0, device_made),
     HOOK_ENTER(0x00022080, new_game),
+    HOOK_ENTER(0x00013130, startup_sequence),
+    HOOK_ENTER(0x00013050, startup_notice),
     HOOK_REPLACE(0x001D2FA0, read_pads),
     HOOK_REPLACE(0x001444E0, follow),
     HOOK_REPLACE(0x00145240, follow_frame),

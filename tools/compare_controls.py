@@ -20,7 +20,7 @@ from program import VERSIONS
 from run import ROOT, read_bmp, start, write_png
 
 FOLDER = ROOT / "build" / "runs" / "controls"
-MENU = {"europe": 33, "usa": 23}
+MENU = {"europe": 5, "usa": 5}
 # From there into the level, with the page that explains a minigame
 TO_LEVEL = {"europe": 35, "usa": 27}
 SECONDS = 15

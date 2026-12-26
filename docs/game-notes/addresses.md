@@ -10,6 +10,8 @@ Functions and variables of the program, for both versions.
 | 0x0027062C | 0x0026F7CC | XAPI starts the main thread here |
 | 0x001B9580 | 0x001B87A0 | `main` ([program.md](program.md#start-up)) |
 | 0x001B94F0 | 0x001B8710 | runs the game object from start to end |
+| 0x00013130 | 0x00013040 | makes the first part of the logos and the legal text |
+| 0x00013050 | 0x00012F70 | counts how long the legal text stays |
 | 0x00470F70 | 0x0046FFA0 | address of the game object |
 | 0x002EF020 | 0x002EE180 | table of the kernel imports |
 | 0x004B82AC | 0x004B72D4 | TLS index |

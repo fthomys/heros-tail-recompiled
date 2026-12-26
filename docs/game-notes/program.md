@@ -38,6 +38,15 @@ every address of the US version is 0xEA0 lower; in `.text` and `.data` the dista
 | 3 | 0x001B94F0 | takes the game object from 0x00470F70 and calls its virtual methods +0x08, +0x0C and +0x10 to start, then +0x68 again and again until its word at +0x08 is set, then +0x14, +0x18 and +0x1C to end |
 | 4 | 0x001D2420 | makes the Direct3D device, with the mode of 0x001D0810. If that fails, step 3 returns and only the loop of step 2 is left |
 
+Before the title comes `BootupTitleSequence`, which shows a list of parts one after the other:
+
+| Place | What |
+|---|---|
+| 0x0042B8E4 | the list, 8 bytes each: the film `eurocom`, then `psierra` (`NVUGlogo` on the US disc), then `TitleScreen`, the legal text |
+| +0x7C, +0x8C | the part it is at, and how many there are. 0x00013130 makes the first one |
+| +0x78 | 1 while a part runs, 2 while it changes to the next. After the last one the sequence ends |
+| +0x2D8 of `TitleScreen` | for how many frames it stays, 500 at first, counted by 0x00013050 |
+
 ## Traces of the developers
 
 | Found in the XBE | What it could be good for |

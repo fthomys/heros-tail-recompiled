@@ -25,6 +25,7 @@ typedef enum {
     SETTING_MOUSE_INVERT,       /* mouse forwards looks down */
     SETTING_CAMERA_RETURN,      /* seconds without the mouse until the game turns the camera again, 0: never */
     SETTING_CHARGE_CAMERA,      /* the mouse turns the camera during a charge too, which the game does not allow */
+    SETTING_SKIP_INTRO,         /* straight to the title, without logos and legal text */
     SETTING_KEYS,               /* two for each KeyAct */
     SETTINGS = SETTING_KEYS + 2 * KEYS
 } SettingId;

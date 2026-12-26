@@ -40,15 +40,15 @@ nothing then.
 
 ## Runs with a script
 
-Seconds until the game is that far, measured on a computer with 16 threads. An M4 was no slower:
+Seconds until the game is that far on an M4. A computer with 16 threads took as long:
 
 | | Europe | USA |
 |---|---|---|
-| the title's menu is there | 33 | 23 |
-| a level is there, with START at the title and A every second or two from then on | about 58 | about 44 |
-| a minigame, after its page of explanations | about 68 | about 50 |
+| the title's menu is there, with START every second | 4 | 4 |
+| the same with `--skip-intro 0`; START does not skip the films | 33 | 23 |
+| from there to a level, with A every second or two | about 25 | about 21 |
+| from there to a minigame, after its page of explanations | about 35 | about 27 |
 
-- START does not skip the films before the title.
 - `HT_START_MAP` saves the way: 0x0100003A begins in a quiet cave with one enemy, 0x01000039 near an abyss, 0x01000037
   with two minutes of film.
 - `HT_KEYS` counts from the start of the program, `RECOMP_PAD_SCRIPT` from the first time the game asks a controller,

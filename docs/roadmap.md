@@ -112,7 +112,7 @@ decided.
   - [x] nothing of ours gets into the game's saved games, and the game's font has every character in all six languages
   - [x] every page tried from the title and from the pause
 - [x] "Exit Game" in the title's menu, which ends the program after a question
-- [ ] A quick start, straight to the title screen
+- [x] A quick start, straight to the title screen (`skip-intro`)
 - [x] [Texture packs](user/texture-packs.md): every texture written out as PNG, packs drawn in their place, F9
       switches
 - [ ] The name of the chosen pack in the picture, in the game's font. So far the title bar of the window has it

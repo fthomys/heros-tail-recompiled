@@ -28,6 +28,7 @@ The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
 | `more_options.c`, `menu_texts.c` | the pages behind [More Options](#more-options), their texts in six languages |
 | `game_menu.c` | puts those pages into the game |
 | `engine.c` | names of the game's classes, and calls of its functions |
+| `startup.c` | the way past the logos and the legal text |
 | `button_pictures.c` | the buttons in the game's texts as they look on the controller in use, by changing the [table](../game-notes/archives.md#button-pictures) of the letters. What the disc has no picture for is drawn by `key_art.c` and shown by the renderer in the place of a button of a console nobody uses |
 | `key_art.c` | draws keys, the mouse and today's buttons, as large as the picture is drawn, from the stone and the font on the player's disc. The names of the keys come from the window's thread, which alone may ask SDL for them |
 | `console.c` | the console's language, its TV standard and picture setting, which have to [fit together](../game-notes/discs.md#tv-standard-and-picture), and its sound setting, which follows the sound mode |
@@ -135,6 +136,7 @@ disc with their addresses, one a line, which `recomp arrange` reads too:
 | Hook | Runs | Why |
 |---|---|---|
 | `new_game` | before the game lays out a new game | `HT_START_MAP` puts another map in as the first one, to look at a level without playing up to it |
+| `startup_sequence`, `startup_notice` | before the first of the logos is made, and in each frame of the legal text | `skip-intro` begins with the text, the last part, and ends it at once ([program.md](../game-notes/program.md#start-up)) |
 | `language_chosen` | before the game changes its language, on the European disc | the choice in its menu goes into `settings.ini`, or the next start would be in the console's language again |
 | `read_pads`, `follow`, `follow_frame`, `follow_ball` | in place of the game's, which run inside | the keys and the mouse |
 | `menu_rows`, `game_menu_answer`, `game_menu_title_confirm`, `text` | before a menu makes its rows; in place of the game's, which run inside | [More Options](#more-options) |

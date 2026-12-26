@@ -70,6 +70,7 @@ set(RUNTIME_SOURCES
     runtime/sound_mix.c
     runtime/sound_spatial.c
     runtime/start_map.c
+    runtime/startup.c
     runtime/switch2.c
     runtime/threads.c
     runtime/version.c

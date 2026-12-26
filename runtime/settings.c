@@ -45,6 +45,7 @@ static Setting settings[SETTINGS] = {
     [SETTING_MOUSE_INVERT] = { "mouse-invert", 0, 1, 0, { 0 } },
     [SETTING_CAMERA_RETURN] = { "camera-return", 0, 10, 3, { 3 } },
     [SETTING_CHARGE_CAMERA] = { "charge-camera", 0, 1, 1, { 1 } },
+    [SETTING_SKIP_INTRO] = { "skip-intro", 0, 1, 1, { 1 } },
     KEY_ACTS(KEY_ROWS)
 };
 

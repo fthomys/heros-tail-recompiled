@@ -114,6 +114,7 @@ static const char *const texts[T_SAME][LANGUAGES - 1] = {
     [T_KEYBOARD] = { "Keyboard", "Tastatur", "Clavier", "Teclado", "Tastiera", "Toetsenbord" },
     [T_CHARGE_CAMERA] = { "Mouse camera while charging", "Mauskamera beim Rammen", "Caméra souris en charge",
                           "Cámara con ratón al embestir", "Telecamera mouse in carica", "Muiscamera bij rammen" },
+    [T_SKIP_INTRO] = { "Skip intro", "Intro überspringen", "Passer l'intro", "Omitir intro", "Salta intro", "Intro overslaan" },
 };
 
 static const char *const same[MENU_TEXTS - T_SAME] = {
