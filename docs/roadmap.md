@@ -53,6 +53,7 @@ the order. A box counts for both discs unless it says otherwise.
   - [x] confirming, going back and changing values in menus
   - [ ] seen at work: Hunter, swimming, the shop, the cannons, the wheel through the breaths
 - [x] The mouse aims the guns and steers Sparx. The cannons on their pedestals work the same way and were not tried
+- [ ] The mouse turns the camera while charging too. It does nothing then, seen by the owner
 - [ ] Keyboard and mouse played by hand: the feel of the mouse, its capture and return
 - [x] Every level, boss and minigame loads and runs, each for 20 seconds steered by a script
       (`tools/levels.py`)
