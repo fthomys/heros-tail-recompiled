@@ -50,7 +50,8 @@ and minigame of both discs loads and runs, but each was only tried for a moment.
   played with so far.
 - Settings for the picture, the sound and the controls are in the game's own options, under More Options, in its six
   languages. Its main menu has "Exit Game".
-- Each saved game is a file of its own, with backups, and goes on on either disc.
+- Each saved game is a file of its own, with backups, and goes on on either disc. Those of an Xbox and of the European
+  PlayStation 2 version can be [imported](docs/architecture/saved-games.md#importing).
 - Every texture can be written out as PNG and replaced by [texture packs](docs/user/texture-packs.md).
 
 What comes next, and what is planned after that, is on the [roadmap](docs/roadmap.md).

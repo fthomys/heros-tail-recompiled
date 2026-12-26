@@ -9,6 +9,7 @@ one run of each disc with HT_OBJECT_KINDS=1 writes that down, up to a new game. 
 """
 
 import argparse
+import concurrent.futures
 import difflib
 import re
 import shutil
@@ -98,16 +99,18 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
-    found = {version: run(version) for version in VERSIONS}
+    with concurrent.futures.ThreadPoolExecutor(2) as pool:
+        found = dict(zip(VERSIONS, pool.map(run, VERSIONS)))
     if found["usa"][1] != found["europe"][1] or found["usa"][0] != found["europe"][0]:
         raise SystemExit("the discs differ in their maps or kinds of objects, which this tool does not expect")
     maps, kinds = found["usa"]
-    changes, levels = [], []
+    changes, levels, sizes = [], [], []
     for number, (name, second) in sorted(maps.items()):
         try:
             usa, europe = objects("usa", name, second), objects("europe", name, second)
         except KeyError:
             continue        # a level of the developers, whose archive is not on the disc
+        sizes += [(number, sum(bits(kinds, kind) for kind in row)) for row in europe.values()]
         for key in usa:
             rows = list(compare(kinds, usa[key], europe[key]))
             if rows:
@@ -124,6 +127,9 @@ def main():
     lines += ["};", "", "/* USA, then Europe: the first object, how many, the first of their bits, how many, and those of a new game. */",
               "static const struct { struct { int object, objects, bit, bits; uint32_t fresh; } disc[2]; } layout_changes[] = {"]
     lines += ["    { { { %d, %d, %d, %d, 0x%X }, { %d, %d, %d, %d, 0x%X } } }," % row for row in changes]
+    lines += ["};", "", "/* How many bits every map takes on the European disc, by its place in the list. */",
+              "static const struct { int map, bits; } layout_sizes[] = {"]
+    lines += ["    " + " ".join("{ %d, %d }," % size for size in sizes[i:i + 8]) for i in range(0, len(sizes), 8)]
     HEADER.write_text("\n".join(lines + ["};", ""]), encoding="utf-8", newline="\n")
     print(f"{HEADER.relative_to(ROOT)}: {len(levels)} levels, {len(changes)} differences")
 

@@ -26,21 +26,22 @@ What we make of it is in [architecture](../architecture/saved-games.md). On the 
 | In the state | What |
 |---|---|
 | 0x0000 | a checksum of the names and hashes of all maps (0x00021FE0): 0x427FB6DA, USA 0x427FB5C2, PlayStation 2 0x41B44FCE |
-| 0x0008 | the map, by its place in the list ([levels.md](levels.md#the-maps)). The PlayStation 2 counts in another order, which is not known |
+| 0x0008 | the map, by its place in the list ([levels.md](levels.md#the-maps)), in another order on the [PlayStation 2](#the-playstation-2) |
 | 0x0010 | how many marks there are, then 256 of them of 32 bytes: an object of a level (the map in the lower half of the word, the object's number in the upper), its place and a text |
 | 0x2018 | when the game was begun: the year in 2 bytes, then month, day, hour and minute in one each |
 | 0x2020 | seconds played, a float |
-| 0x2028 | the figures: the breath, what was learned |
+| 0x2028 | the figures: the breath, what was learned, where they stood last (0x2088) and on which map (0x20B0) |
+| 0x2144 | 88 bytes of tasks |
 | 0x21A0 | 0x4000 bytes of [bits](#objects), then how many of them are in use, then 0xFFFFFFFF |
 | 0x6428 | 200 records of 100 bytes, one for each map |
 
 | In a map's record | What |
 |---|---|
+| +0x00 | where the figure starts: a hash such as 0x4A000003, or an object of the level by its number. 0xFFFFFFFF before the first visit |
 | +0x08, +0x0C, +0x10 | what there is to collect in it, three kinds. 0xFFFFFFFF in a level that does not count |
 | +0x5C, +0x60 | the first of its bits and how many. 0x7FFFFFFF before the first visit |
 
-0x000165D0 copies a state and shows how it is divided. On the PlayStation 2 everything from the bits on lies 28 bytes later, and
-12 bytes more follow at the end.
+0x000165D0 copies a state and shows how it is divided.
 
 ## Objects
 
@@ -62,6 +63,32 @@ needs none has none. In a new game each object has 1, whatever its kind.
 The discs have the same maps and kinds. They differ in 33 places of 11 levels, where the US disc has 34 objects the
 other one lacks and the European one 23, and in the squares of one map (row 8 of the table), 16 instead of 20 units wide on the European disc. That is 280 bits, and also
 the difference between their checksums. The PlayStation 2 version for Europe has the objects and squares of the European disc.
+
+## The PlayStation 2
+
+The version for Europe has the objects and squares of the European Xbox disc. Its state is 40 bytes longer, because places in it
+begin at multiples of 16:
+
+| On the Xbox | Farther behind by |
+|---|---|
+| 0x0000 to 0x2027 | 0 |
+| 0x2028 to 0x213F, the figures | 8 |
+| 0x2140 | 16 |
+| from 0x2144 on | 28, with 12 bytes more at the end |
+
+It counts its maps in another order. These are certain, by what there is to collect, by the number of bits and by the places of marks:
+
+| PlayStation 2 | Xbox | PlayStation 2 | Xbox | PlayStation 2 | Xbox |
+|---|---|---|---|---|---|
+| 17 | 32 | 24 | 24 | 42 | 41 |
+| 18 | 30 | 28 | 38 | 43 | 27 |
+| 19 | 31 | 29 | 34 | 44 | 28 |
+| 20 | 20 | 30 | 25 | 45 | 29 |
+| 21 | 21 | 31 | 35 | 58 | 45 |
+| 22 | 22 | 33 | 36 | 59 | 46 |
+| 23 | 23 | 38 | 40 | 62 | 33 |
+
+The others were not visited in the games we have. Most can be told by their number of bits, which `save_layout.h` lists.
 
 ## Loading
 

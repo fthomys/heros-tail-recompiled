@@ -11,6 +11,7 @@
 #include "engine.h"
 #include "recomp_types.h"
 #include "save_convert.h"
+#include "save_import.h"
 
 /* docs/game-notes/saved-games.md */
 #define CONSOLE_FOLDER "UDATA/56550034/4D5C8B0D6357"
@@ -24,7 +25,8 @@ enum {
 /* Ours, docs/architecture/saved-games.md */
 enum {
     HEADER = 0x180, OF_HEADER = 0x08, OF_STATE = 0x0C, OF_CHECK = 0x10, OF_MAP = 0x14, OF_TIME = 0x18, OF_TITLE = 0x20,
-    TITLE = 0x60, OF_COMMON = 0x80, COMMON_LENGTH = FIRST_PLACE - COMMON, BACKUPS_KEPT = 100, LOOK_EVERY = 15
+    TITLE = 0x60, OF_COMMON = 0x80, COMMON_LENGTH = SAVE_COMMON, BACKUPS_KEPT = 100, LOOK_EVERY = 15,
+    IMPORT_MOST = 64 << 20
 };
 static const char MAGIC[8] = "HTSAVE01";
 
@@ -35,7 +37,7 @@ typedef struct {
     SDL_Time saved;
 } Place;
 
-static char folder[1100], backups[1120], console_file[1300];
+static char folder[1100], backups[1120], imports[1120], console_file[1300];
 /* What the game's file holds as far as we know, for this disc, and whether a file of ours has it. */
 static Place known[PLACES];
 static bool stored[PLACES];
@@ -276,6 +278,63 @@ static void take_what_was_put_aside(const char *console)
     }
 }
 
+/* Every game in the folder for them that was not taken over before goes into a free place. The files are only read. */
+static void import_games(void)
+{
+    static ImportedGame game;
+    char list[1200], path[1400], line[1500], check[16];
+    int count = 0;
+    char **names, *done;
+    SDL_IOStream *notes;
+
+    if (!SDL_CreateDirectory(imports))
+        return;
+    SDL_snprintf(list, sizeof list, "%s/Imported.txt", imports);
+    done = SDL_LoadFile(list, NULL);
+    names = SDL_GlobDirectory(imports, NULL, 0, &count);
+    if (names)
+        SDL_qsort(names, (size_t)count, sizeof *names, by_name);
+    notes = names && count ? SDL_IOFromFile(list, "ab") : NULL;
+    for (int i = 0; notes && i < count; i++) {
+        SDL_PathInfo info;
+        size_t size = 0;
+        uint8_t *data;
+
+        SDL_snprintf(path, sizeof path, "%s/%s", imports, names[i]);
+        if (!SDL_GetPathInfo(path, &info) || info.type != SDL_PATHTYPE_FILE || info.size > IMPORT_MOST)
+            continue;
+        data = SDL_LoadFile(path, &size);
+        for (int k = 0; data && k < PLACES; k++) {
+            int place = 0;
+
+            if (!save_import(data, size, k, &game))
+                continue;
+            SDL_snprintf(check, sizeof check, "%08X", (unsigned)SDL_crc32(0, game.state, SAVE_STATE));
+            if (done && strstr(done, check))
+                continue;
+            while (place < PLACES && known[place].used)
+                place++;
+            if (place == PLACES) {
+                fprintf(stderr, "[SAVES] no place is free for game %d of %s\n", k + 1, names[i]);
+                continue;
+            }
+            known[place].used = true;
+            known[place].saved = info.modify_time;
+            memcpy(known[place].state, game.state, SAVE_STATE);
+            memcpy(known[place].common, game.common, COMMON_LENGTH);
+            stored[place] = false;
+            SDL_snprintf(line, sizeof line, "%s  game %d of %s is in place %d\n", check, k + 1, names[i], place + 1);
+            SDL_WriteIO(notes, line, strlen(line));
+            fprintf(stderr, "[SAVES] imported %s", line);
+        }
+        SDL_free(data);
+    }
+    if (notes)
+        SDL_CloseIO(notes);
+    SDL_free(names);
+    SDL_free(done);
+}
+
 static bool write_game_file(uint8_t *data)
 {
     static const char name[] = "Name=Saved Games\r\n";
@@ -318,11 +377,14 @@ void saves_to_console(const char *user_dir, const char *console)
     static Place there[PLACES];
     SDL_PathInfo info;
     bool have, ours, any = false, differs = false;
+    int count;
 
     SDL_snprintf(folder, sizeof folder, "%s/Saved games", user_dir);
     SDL_snprintf(backups, sizeof backups, "%s/Backups", folder);
     SDL_snprintf(console_file, sizeof console_file, "%s/" CONSOLE_FOLDER "/Saved Games", console);
-    ours = SDL_GetPathInfo(folder, NULL);
+    SDL_snprintf(imports, sizeof imports, "%s/Import", folder);
+    SDL_free(list_files(folder, &count));
+    ours = count > 0;
     have = read_game_file(console_file, there, data);
     if (!have && SDL_GetPathInfo(console_file, &info)) {
         /* Not ours to judge: the game says what is wrong with it. */
@@ -337,6 +399,7 @@ void saves_to_console(const char *user_dir, const char *console)
             known[i] = there[i];
     if (!ours)
         take_what_was_put_aside(console);
+    import_games();
     for (int i = 0; i < PLACES; i++) {
         if (known[i].used && !save_convert(known[i].state, disc->name)) {
             fprintf(stderr, "[SAVES] place %d cannot be converted for this disc and is left out\n", i + 1);

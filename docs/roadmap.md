@@ -129,8 +129,9 @@ decided.
       ([program.md](game-notes/program.md#traces-of-the-developers))
 - [x] Saved games as on a PC: one file per place with level, playing time and date in its name, backups,
       the same places for both discs
-- [ ] Importing saved games from an Xbox and from the PlayStation 2 version, whose file is nearly the
-      same ([saved-games.md](game-notes/saved-games.md)). The chosen file is only read
+- [x] Importing saved games from an Xbox and from the PlayStation 2 version, by a folder for now
+      ([saved-games.md](architecture/saved-games.md#importing))
+- [ ] Importing from images of whole PlayStation 2 memory cards
 - [ ] The game on the player's Discord profile
 - [ ] Dolby Digital 5.1, which the Xbox made for its digital output, in place of Pro Logic II, which this
       version never had

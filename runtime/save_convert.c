@@ -13,6 +13,7 @@ enum {
     MARKS = 0x10, MARK = 0x14, MARK_SIZE = 32, MARKS_MOST = 256,
     BITS = 0x21A0, BITS_SIZE = 0x4000, BITS_USED = BITS + BITS_SIZE,
     RECORDS = 0x6428, RECORD_SIZE = 100, RECORDS_MOST = 200, RECORD_FIRST = 0x5C, RECORD_BITS = 0x60, NO_BITS = 0x7FFFFFFF,
+    HASHES = 0x01000000,    /* numbers from here on are no objects */
     PLACES_ON_MAP = 80,     /* bits between the explored maps and the levels */
     USA = 0, EUROPE = 1
 };
@@ -158,9 +159,17 @@ static bool convert(uint8_t *state, const uint8_t *old, int side, int other)
         at += count;
         to_at += made;
     }
-    /* Levels without any bits have a place among the others all the same. */
+    /* Levels without any bits have a place among the others all the same. Where the figure starts is a hash, or an object
+     * of the level by its number. */
     for (int map = 0; map < RECORDS_MOST; map++) {
         const uint8_t *before = old + RECORDS + map * RECORD_SIZE;
+        const uint32_t bits = word(before + RECORD_FIRST) == NO_BITS ? NO_BITS : word(before + RECORD_BITS);
+
+        if (word(before) < HASHES) {
+            const int object = object_there(level_of(map, side, bits), (int)word(before), side, other);
+
+            put_word(state + RECORDS + map * RECORD_SIZE, object < 0 ? 0xFFFFFFFF : (uint32_t)object);
+        }
 
         if (word(before + RECORD_FIRST) != NO_BITS && !word(before + RECORD_BITS))
             put_word(state + RECORDS + map * RECORD_SIZE + RECORD_FIRST, (uint32_t)grids[other].all + PLACES_ON_MAP);
