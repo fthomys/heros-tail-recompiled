@@ -1,20 +1,46 @@
 # Saved games
 
-On the Xbox everything is in one file, `UDATA/56550034/<folder>/Saved Games`, 138240 bytes on the US disc. The
-PlayStation 2 version (`BESLES-52569` on the memory card, Europe) has the same in `DATA0`, 137412 bytes.
+On the Xbox everything is in one file, `UDATA/56550034/<folder>/Saved Games`, 138240 bytes. The PlayStation 2 version
+(`BESLES-52569` on the memory card, Europe) has the same in `DATA0`, 137412 bytes. `tools/saves.py` shows what is in both.
 
-| Offset | What | Xbox, USA | PlayStation 2, Europe |
+## The file
+
+| Offset | What | Xbox | PlayStation 2, Europe |
 |---|---|---|---|
-| 0x00 | time the program was built, text of 32 bytes, filled up with 0x51 | `17:19:54` | `12:39:42` |
-| 0x20 | the day, the same way | `Sep 10 2004` | `Oct  6 2004` |
+| 0x00 | time the program was built, text of 32 bytes, filled up with 0x51 | `17:19:28`, USA `17:19:54` | `12:39:42` |
+| 0x20 | the day, the same way | `Sep 24 2004`, USA `Sep 10 2004` | `Oct  6 2004` |
 | 0x40 | 3, the number of places | | |
-| 0x44 | differs from file to file. Not looked into | | |
-| 0x50 | size of a place | 0xB248 | 0xB270 |
+| 0x44 | the number of each place, three words. 0 for an empty one | | |
+| 0x50 | size of a game's state | 0xB248 | 0xB270 |
 | 0x54 | 16 minigames of 12 bytes: the map's hash ([levels.md](levels.md#the-maps)) and two words | | |
-| 0x118 | the options, eight words. The first is the language ([discs.md](discs.md#language)); 0x00348524 in memory | | |
+| 0x118 | the options. The first is the language ([discs.md](discs.md#language)); 0x00348524 in memory | 9 words | 10 words |
+| | the three places, one after the other | from 0x13C, 0xB250 bytes each | from 0x140, 0xB280 bytes each |
+| | the end | rests of memory up to 0x21A00, then 20 bytes that change with the contents, probably the signature of the console | 4 bytes |
 
-The three places follow one another; where exactly the first begins has not been found out yet. What is in them lies
-at nearly the same distances in both versions, although a place of the PlayStation 2 is 40 bytes longer. That was
-read from one Xbox file with one new game and two files of the PlayStation 2.
+| In a place | Xbox | PlayStation 2 |
+|---|---|---|
+| its number, drawn by lot when a game is saved into it | 0x0 | 0x0 |
+| 1 when there is a game in it, a byte | 0x4 | 0x4 |
+| the state | 0x8 | 0x10 |
 
-In memory a place takes 0xB250 bytes, from 0x3C8 of the game object at `[0x004472FC]` on (0x00016E54).
+| In the state | What |
+|---|---|
+| 0x0000 | a checksum of the names and hashes of all maps (0x00021FE0): 0x427FB6DA, USA 0x427FB5C2, PlayStation 2 0x41B44FCE |
+| 0x0008 | the map, by its place in the list ([levels.md](levels.md#the-maps)). The PlayStation 2 counts in another order, which is not known |
+| 0x2018 | when the game was begun: the year in 2 bytes, then month, day, hour and minute in one each |
+| 0x2020 | seconds played, a float |
+
+The rest of the state has not been looked into. 0x000165D0 copies one and shows how it is divided.
+
+## Loading
+
+The file goes to 0x28C of the object at `[0x004472FC]`, so that the places begin at 0x3C8. 0x00016980 goes through the steps of
+saving and loading, and takes a file only if
+
+- there are 3 places at 0x40,
+- the checksum of the maps is the program's in every place, the empty ones too,
+- the number of each place is the one at the beginning of the file.
+
+The day and time of the program are not compared. A game of the other disc fails at the checksum.
+
+0x00026BD0 draws what is known of a place: a picture and the name of the map, the start and the time played.

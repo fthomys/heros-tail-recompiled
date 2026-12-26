@@ -34,6 +34,7 @@ nothing then.
 | see what is translated | `coverage.py` |
 | play every level for a moment | `levels.py usa`, with `--window` to watch |
 | compare keys and controller, figure by figure | `compare_controls.py usa` |
+| see what is in a saved game, also of the PlayStation 2 | `saves.py FILE` |
 | look at the pictures in the archives | `textures.py europe 0x01000028 --sheet` |
 | find flicker | `run.py usa --env HT_GPU_FRAMES=25:120`, then `flicker.py build/runs/usa` |
 | compare the draws of two frames | `frame_diff.py`, and `vertex_program.py` for a vertex program one of them names |
