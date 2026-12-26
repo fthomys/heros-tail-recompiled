@@ -90,6 +90,24 @@ It counts its maps in another order. These are certain, by what there is to coll
 
 The others were not visited in the games we have. Most can be told by their number of bits, which `save_layout.h` lists.
 
+### Memory cards
+
+The image of a card (`.ps2`) has pages of 512 bytes, two to a cluster, with 16 bytes of checks behind each page or without.
+A card of 8 MB has 8192 clusters, which makes 8,650,752 or 8,388,608 bytes.
+
+| In the first page | What |
+|---|---|
+| 0x00 | `Sony PS2 Memory Card Format ` |
+| 0x28, 0x2A | bytes of a page, pages of a cluster, 2 bytes each |
+| 0x30 | how many clusters |
+| 0x34 | where those of files begin. The clusters of files and folders, and the words of the table, count from there |
+| 0x3C | the root folder |
+| 0x50 | up to 32 clusters, counted from the beginning of the card, with the numbers of those that hold the table |
+
+The table has a word for each cluster: 0xFFFFFFFF at the end of a file, else the next one with the highest bit set. A folder
+is a file of entries of 512 bytes: 0x00 the mode (0x8000 there, 0x20 a folder, 0x10 a file), 0x04 its length, in entries for
+a folder, 0x10 its first cluster, 0x40 its name. The root has its own length only in its first entry.
+
 ## Loading
 
 The file goes to 0x28C of the object at `[0x004472FC]`, so that the places begin at 0x3C8. 0x00016980 goes through the steps of

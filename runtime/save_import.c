@@ -5,12 +5,14 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "save_card.h"
 #include "save_layout.h"
 
 enum {
     PLACES = 3, PLACE_COUNT = 0x40, STATE_LENGTH = 0x50, COMMON = 0x54, USED = 0x4,
     XBOX_FIRST = 0x13C, XBOX_PLACE = 0xB250, XBOX_STATE = 0x8,
     PS2_FIRST = 0x140, PS2_PLACE = 0xB280, PS2_STATE = 0x10, PS2_LENGTH = 0xB270, PS2_FILE = PS2_FIRST + PLACES * PS2_PLACE,
+    PS2_END = 4,
     PS2_MAPS = 0x41B44FCE, OPTIONS = 0x118,
 
     MARKS = 0x10, MARK = 0x14, MARK_SIZE = 32, MARKS_MOST = 256, WHEN = 0x2014,
@@ -119,16 +121,44 @@ static bool from_playstation(const uint8_t *old, uint8_t *state)
     return true;
 }
 
+static bool is_playstation(const uint8_t *file)
+{
+    return word(file + PLACE_COUNT) == PLACES && word(file + STATE_LENGTH) == PS2_LENGTH && word(file + COMMON) == 0x010000D3;
+}
+
 /* A folder copied from a memory card (.psu) has the file somewhere inside, in one piece. */
 static const uint8_t *find_playstation(const uint8_t *data, size_t size)
 {
     enum { STEP = 0x200 };
 
     for (size_t at = 0; at + PS2_FILE <= size; at += STEP)
-        if (word(data + at + PLACE_COUNT) == PLACES && word(data + at + STATE_LENGTH) == PS2_LENGTH
-            && word(data + at + COMMON) == 0x010000D3)
+        if (is_playstation(data + at))
             return data + at;
     return NULL;
+}
+
+static bool import_playstation(const uint8_t *file, int place, ImportedGame *game)
+{
+    const uint8_t *from = file + PS2_FIRST + place * PS2_PLACE;
+
+    if (!from[USED])
+        return false;
+    /* The minigames are the same there. The options are not, and become those of a new start. */
+    memset(game->common, 0, SAVE_COMMON);
+    memcpy(game->common, file + COMMON, OPTIONS - COMMON);
+    put_word(game->common + OPTIONS - COMMON + 0x04, 0x42B40000);
+    put_word(game->common + OPTIONS - COMMON + 0x08, 0x32);
+    put_word(game->common + OPTIONS - COMMON + 0x20, 1);
+    return from_playstation(from + PS2_STATE, game->state);
+}
+
+typedef struct { int place; ImportedGame *game; } Wanted;
+
+static bool take_from_card(const uint8_t *file, void *user)
+{
+    const Wanted *wanted = user;
+
+    return is_playstation(file) && import_playstation(file, wanted->place, wanted->game);
 }
 
 bool save_import(const uint8_t *data, size_t size, int place, ImportedGame *game)
@@ -144,15 +174,8 @@ bool save_import(const uint8_t *data, size_t size, int place, ImportedGame *game
         memcpy(game->state, from + XBOX_STATE, SAVE_STATE);
         return word(game->state) == save_maps_of("europe") || word(game->state) == save_maps_of("usa");
     }
+    if (save_card_is(data, size))
+        return save_card_find(data, size, PS2_FILE + PS2_END, take_from_card, &(Wanted){ place, game });
     file = find_playstation(data, size);
-    from = file ? file + PS2_FIRST + place * PS2_PLACE : NULL;
-    if (!from || !from[USED])
-        return false;
-    /* The minigames are the same there. The options are not, and become those of a new start. */
-    memset(game->common, 0, SAVE_COMMON);
-    memcpy(game->common, file + COMMON, OPTIONS - COMMON);
-    put_word(game->common + OPTIONS - COMMON + 0x04, 0x42B40000);
-    put_word(game->common + OPTIONS - COMMON + 0x08, 0x32);
-    put_word(game->common + OPTIONS - COMMON + 0x20, 1);
-    return from_playstation(from + PS2_STATE, game->state);
+    return file && import_playstation(file, place, game);
 }

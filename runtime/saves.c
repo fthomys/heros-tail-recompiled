@@ -26,7 +26,8 @@ enum {
 enum {
     HEADER = 0x180, OF_HEADER = 0x08, OF_STATE = 0x0C, OF_CHECK = 0x10, OF_MAP = 0x14, OF_TIME = 0x18, OF_TITLE = 0x20,
     TITLE = SAVE_TITLE, OF_COMMON = 0x80, COMMON_LENGTH = SAVE_COMMON, BACKUPS_KEPT = 100, LOOK_EVERY = 15,
-    IMPORT_MOST = 64 << 20
+    /* A memory card of 64 MB with its checks. */
+    IMPORT_MOST = 70 << 20
 };
 static const char MAGIC[8] = "HTSAVE01";
 

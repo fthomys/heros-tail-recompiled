@@ -263,12 +263,18 @@
     X(HOURS, "%d h %d min", "%d h %d min", "%d h %d min", "%d h %d min", "%d h %d min", "%d u %d min") \
     X(IMPORT, "Import a game here", "Spielstand hierher importieren", "Importer une partie ici", \
       "Importar una partida aquí", "Importa qui una partita", "Spel hierheen importeren") \
-    X(ABOUT_IMPORT, "A .sav of this program, Saved Games of an Xbox, or DATA0 or a .psu of a PlayStation 2.", \
-      "Eine .sav dieses Programms, Saved Games einer Xbox oder DATA0 oder eine .psu einer PlayStation 2.", \
-      "Un .sav de ce programme, Saved Games d'une Xbox, ou DATA0 ou un .psu d'une PlayStation 2.", \
-      "Un .sav de este programa, Saved Games de una Xbox, o DATA0 o un .psu de una PlayStation 2.", \
-      "Un .sav di questo programma, Saved Games di una Xbox, oppure DATA0 o un .psu di una PlayStation 2.", \
-      "Een .sav van dit programma, Saved Games van een Xbox, of DATA0 of een .psu van een PlayStation 2.") \
+    X(ABOUT_IMPORT, "A .sav of this program, Saved Games of an Xbox, or DATA0, a .psu or a memory card (.ps2) of a " \
+      "PlayStation 2.", \
+      "Eine .sav dieses Programms, Saved Games einer Xbox oder DATA0, eine .psu oder eine Memory Card (.ps2) einer " \
+      "PlayStation 2.", \
+      "Un .sav de ce programme, Saved Games d'une Xbox, ou DATA0, un .psu ou une carte mémoire (.ps2) d'une " \
+      "PlayStation 2.", \
+      "Un .sav de este programa, Saved Games de una Xbox, o DATA0, un .psu o una tarjeta de memoria (.ps2) de una " \
+      "PlayStation 2.", \
+      "Un .sav di questo programma, Saved Games di una Xbox, oppure DATA0, un .psu o una memory card (.ps2) di una " \
+      "PlayStation 2.", \
+      "Een .sav van dit programma, Saved Games van een Xbox, of DATA0, een .psu of een geheugenkaart (.ps2) van een " \
+      "PlayStation 2.") \
     X(OPEN_FOLDER, "Open the folder", "Ordner öffnen", "Ouvrir le dossier", "Abrir la carpeta", "Apri la cartella", \
       "Map openen") \
     X(ABOUT_SAVES_FOLDER, "Each game is a file, which can be copied to another computer.", \

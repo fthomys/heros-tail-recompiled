@@ -75,6 +75,7 @@ set(RUNTIME_SOURCES
     runtime/frame_rate.c
     runtime/saves.c
     runtime/save_convert.c
+    runtime/save_card.c
     runtime/save_import.c
     runtime/switch2.c
     runtime/threads.c

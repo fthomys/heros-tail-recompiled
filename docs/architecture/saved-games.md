@@ -36,10 +36,11 @@ by their names, and only reads them:
 |---|---|
 | `Saved Games` | an Xbox, or `Console/` of this program |
 | `DATA0` in `BESLES-52569` | a PlayStation 2, European version, or a folder that PCSX2 uses as a memory card |
-| `.psu` | a folder copied from a PlayStation 2's memory card. Not tried |
+| `.psu` | a folder copied from a PlayStation 2's memory card |
+| `.ps2` | the image of a whole memory card, as PCSX2 keeps it ([`save_card.c`](../game-notes/saved-games.md#memory-cards)). Tried with one that [mymcplus](https://git.sr.ht/~thestr4ng3r/mymcplus) made |
 
 Of a file in the folder each game goes into the next free place, and `Import/Imported.txt` notes it, so that it comes only once. When no place is free, the
-log says so and the next start tries again. Images of whole memory cards (`.ps2`) cannot be read yet.
+log says so and the next start tries again.
 
 A game of the PlayStation 2 is brought into the form of the European disc, whose levels have the same objects. Its options are not
 taken over. It is refused when it has been to a level that cannot be told

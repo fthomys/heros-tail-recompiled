@@ -138,7 +138,7 @@ decided.
       the same places for both discs
 - [x] Importing saved games from an Xbox and from the PlayStation 2 version, in the launcher or by a folder
       ([saved-games.md](architecture/saved-games.md#importing))
-- [ ] Importing from images of whole PlayStation 2 memory cards
+- [x] Importing from images of whole PlayStation 2 memory cards
 - [ ] The game on the player's Discord profile
 - [ ] Dolby Digital 5.1, which the Xbox made for its digital output, in place of Pro Logic II, which this
       version never had
