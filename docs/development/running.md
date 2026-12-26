@@ -48,7 +48,7 @@ give the picture of the Xbox.
 | `--mouse-invert N` | 0 | 1 looks down when the mouse moves away |
 | `--camera-return N` | 3 | seconds without the mouse until the game turns the camera again; 0 is never |
 | `--charge-camera N` | 1 | 0 keeps the camera behind Spyro during a charge, as in the original; with 1 the mouse turns it then too |
-| `--refresh N` | 50 | 60 runs the European disc at 60 Hz from the next start on. The US disc always does |
+| `--frame-rate N` | 0 | frames a second: 0 the disc's 50 or 60, else 60 to 1000, where 1000 is without a limit. The game keeps its speed; `tools/pace.py` measures it at each |
 | `--skip-intro N` | 0 | 1 goes straight to the title, without the logos and the legal text |
 | `--graphics N` | 0 | 1 for Vulkan, 2 for Direct3D 12; 0 chooses, Vulkan first. If the chosen one does not work, the other is taken. `--gpu` wins over it |
 

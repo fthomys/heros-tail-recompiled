@@ -3,6 +3,7 @@
 #include "d3d.h"
 #include "disc.h"
 #include "disc_constants.h"
+#include "frame_rate.h"
 #include "game_menu.h"
 #include "menu_pointer.h"
 #include "recomp_types.h"
@@ -28,7 +29,7 @@ static const ControlAddresses controls = {
     .read_pads = 0x001D2200, .follow = 0x00143BE0, .follow_ball = 0x001397B0, .port = 0x0044CC90,
     .breath = 0x0043CD10, .breaths = 0x0043CD38,
     .turret_angle = 0x000A93A0, .cannon_angle = 0x0007DE20, .sparx_flight = 0x00114AB0,
-    .pads = 0x0046FF98, .frame_time = 0x0034EC5C, .sparx_invert = 0x00347618,
+    .pads = 0x0046FF98, .frame_time = 0x0034EC5C, .sparx_invert = 0x00347618, .played = 0x0043CD08,
     .pictures = { .table = 0x00347F10, .archives = 0x0034ECA4 }
 };
 
@@ -36,8 +37,21 @@ static const SaveAddresses saves = {
     .maps = 0x00446008, .map_count = 0x00446000, .map_title = 0x00022C90, .text = 0x00017610, .texts = 0x0042ADD0
 };
 
+static const FrameRateAddresses frame_rate = { .device = 0x004703F0, .rates = 0x0034EC40, .run_up = 0x0031BE3C };
+
+static void frame_length(void)
+{
+    frame_rate_length(&frame_rate, 0x001C0EC0);
+}
+
+static void field_status(void)
+{
+    frame_rate_field_status(0x00286D90);
+}
+
 static void read_pads(void)
 {
+    frame_rate_frame(&frame_rate);
     saves_from_console(&saves);
     controls_read(&controls);
 }
@@ -49,7 +63,7 @@ static void follow(void)
 
 static void follow_frame(void)
 {
-    controls_follow_frame(0x00144940);
+    controls_follow_frame(&controls, 0x00144940);
 }
 
 static void follow_ball(void)
@@ -147,6 +161,8 @@ static void title(void)
 }
 
 static const DiscHook hooks[] = {
+    HOOK_REPLACE(0x001C0EC0, frame_length),
+    HOOK_REPLACE(0x00286D90, field_status),
     HOOK_ENTER(0x00283020, device_made),
     HOOK_ENTER(0x00021D00, new_game),
     HOOK_ENTER(0x00013040, startup_sequence),

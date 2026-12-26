@@ -30,6 +30,20 @@ Functions and variables of the program, for both versions.
 | 0x0042BDA0 | not looked up | the texts; the byte at +4 is their language |
 | 0x000179C0 | not looked up | changes the texts to a language |
 
+## The length of a frame
+
+[program.md](program.md#the-length-of-a-frame)
+
+| Europe | USA | What |
+|---|---|---|
+| 0x001B92A0 | 0x001B84C0 | measures it |
+| 0x001C1C30 | 0x001C0EC0 | works out all that follows from it |
+| 0x0034FBC8 to 0x0034FC00 | 0x0034EC40 to 0x0034EC78 | the rates and what follows from them |
+| 0x004713C0 | 0x004703F0 | points to the engine's device |
+| 0x001D19C0 | 0x001D0C20 | makes the pictures anew for another rate |
+| 0x000F0D10, 0x0031CD04 | 0x000F0440, 0x0031BE3C | Spyro's jump, what it gathers in a frame |
+| 0x0043DCD8 | 0x0043CD08 | seconds played |
+
 ## Direct3D
 
 | Europe | USA | What |

@@ -24,6 +24,7 @@ typedef struct {
     uint32_t sparx_flight;      /* a frame of Sparx in his own levels */
     uint32_t pads;              /* points to what the controllers said */
     uint32_t frame_time, sparx_invert;
+    uint32_t played;            /* seconds of play, a float */
     ButtonPictureAddresses pictures;
 } ControlAddresses;
 
@@ -31,7 +32,7 @@ typedef struct {
 void controls_read(const ControlAddresses *game);
 void controls_follow(uint32_t original);
 /* In place of the frame of the camera that calls follow. */
-void controls_follow_frame(uint32_t original);
+void controls_follow_frame(const ControlAddresses *game, uint32_t original);
 /* On entry of the function that brings a value closer to another one. */
 void controls_ease(void);
 /* On entry of the frame of the camera in a figure's eyes. */

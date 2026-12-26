@@ -789,8 +789,24 @@ void controls_follow(uint32_t original)
     MEMF(camera + FOLLOW_PITCH) = own + offset;
 }
 
+/* HT_MOVES=1 writes down where the figure and the camera are in every frame, for tools/pace.py. */
+static void print_moves(const ControlAddresses *game, uint32_t camera)
+{
+    enum { CAMERA_PLACE = 0x2A4, CAMERA_FIGURE = 0x384, PLACE = 0xC8 };
+    static int wanted = -1;
+    const uint32_t figure = MEM32(camera + CAMERA_FIGURE);
+
+    if (wanted < 0)
+        wanted = getenv("HT_MOVES") != NULL;
+    if (wanted)
+        fprintf(stderr, "[MOVE] %.3f figure %.3f %.3f %.3f camera %.3f %.3f %.3f played %.3f length %.4f\n",
+                (double)SDL_GetTicksNS() / SDL_NS_PER_MS, MEMF(figure + PLACE), MEMF(figure + PLACE + 4), MEMF(figure + PLACE + 8),
+                MEMF(camera + CAMERA_PLACE), MEMF(camera + CAMERA_PLACE + 4), MEMF(camera + CAMERA_PLACE + 8),
+                MEMF(game->played), MEMF(game->frame_time));
+}
+
 /* The figure sets these bits once and clears them when the charge ends, so they have to be back before its next frame. */
-void controls_follow_frame(uint32_t original)
+void controls_follow_frame(const ControlAddresses *game, uint32_t original)
 {
     const uint32_t camera = g_ecx;
 
@@ -800,6 +816,7 @@ void controls_follow_frame(uint32_t original)
     follow_camera = 0;
     if (let_go)
         MEM32(camera + FOLLOW_FLAGS) |= let_go;
+    print_moves(game, camera);
 }
 
 void controls_eyes(void)

@@ -29,6 +29,7 @@ The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
 | `game_menu.c` | puts those pages into the game |
 | `engine.c` | names of the game's classes, and calls of its functions |
 | `startup.c` | the way past the logos and the legal text |
+| `frame_rate.c` | [frame rates](#frame-rates) other than the disc's |
 | `saves.c`, `save_convert.c`, `save_import.c`, `save_layout.h` | a file for each place, shared by both discs ([saved-games.md](saved-games.md)) |
 | `button_pictures.c` | the buttons in the game's texts as they look on the controller in use, by changing the [table](../game-notes/archives.md#button-pictures) of the letters. What the disc has no picture for is drawn by `key_art.c` and shown by the renderer in the place of a button of a console nobody uses |
 | `key_art.c` | draws keys, the mouse and today's buttons, as large as the picture is drawn, from the stone and the font on the player's disc. The names of the keys come from the window's thread, which alone may ask SDL for them |
@@ -67,7 +68,7 @@ toolkit answers at register level:
 | GPU (NV2A) | the pushbuffer executor, which reads the game's commands (`RECOMP_PB_EXEC`), and our renderer behind it; the 2D blitter is patch 0003. A method that the game handles itself holds the GPU until it has, for 5 s at most (patch 0020) |
 | sound chip (APU) | xemu's voice processor (`RECOMP_AC97_READY`), which reads by physical address: blocks of memory the game asks for stay off the pages of the program itself (`RECOMP_CONTIG_AVOID_IMAGE`); the stage after the mix bins is ours (`sound_mix.c`). The chip remembers one selected voice; patch 0019 remembers one for each thread, as DirectSound's DPC runs beside the game here |
 | controllers | an emulated USB host with Xbox controllers, fed by SDL3 (`RECOMP_USB`) |
-| screen timing | vertical blanks at 50 or 60 Hz, as the disc wants, or on the European one the player (`refresh`, [how the game asks](../game-notes/discs.md#tv-standard-and-picture)) (`RECOMP_VBLANK_HZ`, patches 0004 and 0017). `KeTickCount` counts every millisecond, as on the console (patch 0018). The GPU waits behind every frame for the next blank (`RECOMP_FLIP_PACING`, patches 0012 and 0013) |
+| screen timing | vertical blanks at 50 or 60 Hz, as the disc wants, or as many as `frame-rate` says (`RECOMP_VBLANK_HZ`, patches 0004 and 0017). `KeTickCount` counts every millisecond, as on the console (patch 0018). The GPU waits behind every frame for the next blank (`RECOMP_FLIP_PACING`, patches 0012 and 0013) |
 
 `options.c` sets these switches unless the environment already has them.
 All of them are described in
@@ -121,6 +122,20 @@ the program.
 What the original cannot do at all is switched on the page "Enhancements". A new setting needs a line in `more_options.c` and
 its texts in `menu_texts.c`; a language without one shows the English. A row is grey while its `off` function says
 so, and a page's "Defaults" sets every setting on it back.
+
+## Frame rates
+
+`frame-rate` counts from the next frame on. The vertical blank changes its rate, and the game is told the same in all places where it
+looks ([program.md](../game-notes/program.md#the-length-of-a-frame)), also where it would otherwise make its pictures anew.
+
+| Part | How |
+|---|---|
+| the length of a frame | in place of the game's average in whole frames a second: a whole number of blanks, or without a limit the time it took |
+| the jump, the legal text | what the game counts in frames there is scaled |
+| films | their clock are the blanks, which are counted down to the disc's rate |
+
+What else the game does by a fixed amount in every frame is as it was: some things float, turn or fade faster above 60, and
+cameras follow more tightly.
 
 ## Threads
 

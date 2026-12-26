@@ -54,10 +54,33 @@ Before the title comes `BootupTitleSequence`, which shows a list of parts one af
 | `d:\Spyro\Albert\Spyro.ini`, not on the disc | the developers' settings, perhaps a level to start in |
 | `MenuItem_CheatNoDeath`, `MenuItem_CheatScanMode`, `Kill Player Cheat`, `DebugWnd` | a menu for cheats and debugging |
 | the float 4/3, once: 0x0031FC88 | probably the shape of the camera's picture ([below](#from-the-gamecube-version)) |
-| the float 1/50 stands there 19 times, 1/60 twice, in both versions | perhaps a fixed time step |
+| the float 1/50 stands there 19 times, 1/60 twice, in both versions | not looked into. The [length of a frame](#the-length-of-a-frame) is measured |
 
-The length of a frame is at 0x0034FBE4, 1 at 60 Hz and 1.1765 at 50, and many things are multiplied by it. Whether others count
-frames has not been looked into.
+## The length of a frame
+
+The game measures how many vertical blanks went by since the last frame (0x001B92A0), smooths the frames a second it gets from
+that by a tenth, and hands them in whole numbers to 0x001C1C30, which fills in:
+
+| Place | What |
+|---|---|
+| 0x0034FBC8, 0x0034FBCC, 0x0034FBD0 | the rate of the screen, half of it, the one wanted. 0x001D0810 sets them |
+| 0x0034FBD8 | frames a second |
+| 0x0034FBDC | seconds a frame |
+| 0x0034FBE4, 0x0034FBEC | the length of a frame: 1 at 60 a second, 1.1765 at 50, where 1.2 would be right |
+| 0x0034FBE0, 0x0034FBE8 | the same upside down |
+| +0x84 of the device at `[0x004713C0]` | the rate again, for the measuring |
+| +0x980 of the device | the wanted rate it was set up for. When 0x0034FBD0 is another one, the pictures are made anew, for which a level has no memory left |
+
+202 functions multiply by the length of a frame. Others add or smooth by a fixed amount in every frame, which goes too fast
+when there are more of them:
+
+| Where | What it does in every frame |
+|---|---|
+| 0x000F0D10 with 0x0031CD04 | Spyro gathers speed for a jump, as long as the button is down on the ground. Nothing else uses this constant |
+| 0x00013050 | counts how long the legal text stays |
+| 0x000F1A70, 0x00104100, 0x00126AF0 with 0x0031CD0C | a fall of the figures, speed and way both |
+| 0x000481F0, 0x0004A810, 0x0007B1B0, 0x000B1AF0, 0x000B58E0, 0x000BF830, 0x00118180, 0x001993B0 | things that float, turn or fade |
+| about 70 places with 0.05 to 0.33 | go a part of the way to where something should be, cameras among them |
 
 ## From the GameCube version
 

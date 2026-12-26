@@ -34,6 +34,7 @@ nothing then.
 | see what is translated | `coverage.py` |
 | play every level for a moment | `levels.py usa`, with `--window` to watch |
 | compare keys and controller, figure by figure | `compare_controls.py usa` |
+| measure the game's speed at several frame rates | `pace.py europe` |
 | see what is in a saved game, ours, the Xbox's or the PlayStation 2's | `saves.py FILE` |
 | compare the objects of every level on both discs, for saved games | `save_layout.py` |
 | look at the pictures in the archives | `textures.py europe 0x01000028 --sheet` |
@@ -86,6 +87,7 @@ Neither sees the game, and nothing they make is kept or published.
 | `HT_KEYS=60000:W+Space:1500,62000:mouse:200:-50` | holds keys for so many milliseconds, by SDL's names with `_` for a space or as `mouse-left` and `wheel-up`, and moves the mouse; `62000:point:320:240` puts it on that place of the game's 640 by 480 |
 | `HT_OBJECT_KINDS=1` | writes the kinds of objects and their bits in saved games into the log when a new game begins, for `save_layout.py` |
 | `HT_TEXTS=1` | writes each text the game asks for into the log, with its number |
+| `HT_MOVES=1` | writes where the figure and the camera are in every frame into the log, for `pace.py` |
 | `HT_MENUS=1` | writes every menu of the game into the log, with the class, the number and the place of each row, and the parts of the atlas |
 | `HT_ACTIONS=1` | writes each action a figure asked for and got into the log, with its [number](../game-notes/controls.md#the-controller) |
 | `HT_WINDOW_AT=2560,0` | where the window appears, for several games side by side |

@@ -1,6 +1,7 @@
 #include "startup.h"
 
 #include "engine.h"
+#include "frame_rate.h"
 #include "recomp_types.h"
 #include "settings.h"
 
@@ -15,6 +16,10 @@ void startup_sequence(void)
 
 void startup_notice(void)
 {
-    if (setting(SETTING_SKIP_INTRO) && MEM32(g_ecx + NOTICE_FRAMES) > 1)
-        MEM32(g_ecx + NOTICE_FRAMES) = 1;
+    static float part;
+    const uint32_t frames = MEM32(g_ecx + NOTICE_FRAMES);
+
+    /* The game takes one off in every frame, however short. */
+    if (frames > 1 && frames < 0x80000000)
+        MEM32(g_ecx + NOTICE_FRAMES) = setting(SETTING_SKIP_INTRO) ? 1 : frames + !frame_rate_counts(&part);
 }

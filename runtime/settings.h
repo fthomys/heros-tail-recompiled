@@ -26,7 +26,7 @@ typedef enum {
     SETTING_CAMERA_RETURN,      /* seconds without the mouse until the game turns the camera again, 0: never */
     SETTING_CHARGE_CAMERA,      /* the mouse turns the camera during a charge too, which the game does not allow */
     SETTING_SKIP_INTRO,         /* straight to the title, without logos and legal text */
-    SETTING_REFRESH,            /* 50 or 60 pictures a second on the European disc */
+    SETTING_FRAME_RATE,         /* frames a second, 0 for the disc's 50 or 60, FRAME_RATE_UNLIMITED for as many as there can be */
     SETTING_KEYS,               /* two for each KeyAct */
     SETTINGS = SETTING_KEYS + 2 * KEYS
 } SettingId;

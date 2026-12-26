@@ -10,6 +10,7 @@
 #include <SDL3/SDL_mutex.h>
 #include <SDL3/SDL_stdinc.h>
 
+#include "frame_rate.h"
 #include "gamepads.h"
 
 typedef struct {
@@ -46,7 +47,7 @@ static Setting settings[SETTINGS] = {
     [SETTING_CAMERA_RETURN] = { "camera-return", 0, 10, 3, { 3 } },
     [SETTING_CHARGE_CAMERA] = { "charge-camera", 0, 1, 1, { 1 } },
     [SETTING_SKIP_INTRO] = { "skip-intro", 0, 1, 0, { 0 } },
-    [SETTING_REFRESH] = { "refresh", 50, 60, 50, { 50 } },
+    [SETTING_FRAME_RATE] = { "frame-rate", 0, FRAME_RATE_UNLIMITED, 0, { 0 } },
     KEY_ACTS(KEY_ROWS)
 };
 
@@ -64,6 +65,9 @@ int settings_find(const char *name)
 
 int setting_allows(SettingId id, int value)
 {
+    /* The game was not made for fewer frames than the disc's own. */
+    if (id == SETTING_FRAME_RATE && value > 0 && value < 60)
+        return 0;
     return value >= settings[id].low && value <= settings[id].high;
 }
 
