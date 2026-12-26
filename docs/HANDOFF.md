@@ -11,7 +11,7 @@ What stays true moves to the page it belongs to when it is used. Delete this fil
 |---|---|
 | Windows | both discs run: title, menus, levels, sound, saving, keyboard, mouse, controllers |
 | Linux | the CI builds the program and the translator. The game has not run there |
-| macOS | nothing has been built or run yet, neither the program nor a game library |
+| macOS | both discs run without a window on an M4, from the logos into the first scene of a new game, at 50 and 60 Hz. Sound, keyboard, mouse and controllers are not checked there |
 | Playing | every level was run for 20 seconds by a script. Nobody has played the game through |
 
 The [roadmap](roadmap.md) is the checklist. Last finished: the pages behind "More Options", texture packs, "Exit Game",
@@ -48,21 +48,20 @@ For Claude Code, copy `.claude/memory/*` into its memory folder of the new check
 
 ### In this order
 
-1. `.venv/bin/python tools/build.py --program`: our code and the toolkit, no disc needed.
-2. The same in the CI: a third row in `.github/workflows/build.yml` with an ARM runner and
-   `MACOSX_DEPLOYMENT_TARGET=11.0`, the version `recomp/compile.c` names.
-3. `make GAME=usa`: the translation and `game.dylib`.
-4. `.venv/bin/python tools/run.py usa --seconds 60`: no window. The log, a picture a second and `sheet.png` are in
-   `build/runs/usa/`.
-5. With the window: title, menu, first level, sound, keyboard and mouse, then a controller.
-6. The European disc, which runs at 50 Hz.
-7. Then tick the [roadmap](roadmap.md#4-linux-and-macos) and correct [setup.md](development/setup.md) and the badge in
+1. With the window: title, menu, first level, sound, keyboard and mouse, then a controller, on both discs.
+2. The CI: a third row in `.github/workflows/build.yml` with an ARM runner and `MACOSX_DEPLOYMENT_TARGET=11.0`, the
+   version `recomp/compile.c` names. With `HT_WARNINGS_AS_ERRORS` Apple's clang stops at a comment in the toolkit's
+   `kernel.h`, which is not our code.
+3. Then tick the [roadmap](roadmap.md#4-linux-and-macos) and correct [setup.md](development/setup.md) and the badge in
    the README, which call macOS untried and planned.
+
+`.venv/bin/python tools/run.py usa --seconds 60` runs without a window. The log, a picture a second and `sheet.png` are
+in `build/runs/usa/`.
 
 ### What is prepared for it
 
-None of this has run with this game. The toolkit with these patches, SDL3 with Metal and the translation of shaders to
-Metal's language have worked on an M4 with another game.
+`game.dylib` with Apple's clang, the memory pages and Metal's shaders have worked with this game on an M4. A bundled
+clang was not tried there.
 
 | Part | Where |
 |---|---|
