@@ -26,4 +26,16 @@ bool menu_pointer_next_frame(bool down, bool pressed);
 /* On entry of the frame of a menu. */
 void menu_pointer_menu(const MenuAddresses *game);
 
+/* For pages of the game that are no menus, on its thread. */
+typedef struct { int32_t x, y, w, h; } MenuBox;
+
+/* Where something of the game's menus is. */
+MenuBox menu_pointer_box(const MenuAddresses *game, uint32_t object);
+/* The page is there: a click beside its parts does nothing. */
+void menu_pointer_claim(void);
+/* Whether the button went down on that place in this frame. A click is only for the first one that asks. */
+bool menu_pointer_clicks(MenuBox box);
+/* Where the pointer is, and whether the button is down. */
+bool menu_pointer_at(float *x, float *y);
+
 #endif

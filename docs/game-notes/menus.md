@@ -85,3 +85,43 @@ says "Choose".
 
 The atlas, the shop and the lists of what was unlocked come from `GUI_ScreenItem`. They have no rows: animated scenes from
 the archives say where text goes, and each class counts its own lines.
+
+Whether something was pressed is asked by nearly all of them, and by the menus, through 0x00158060(buttons, 1). It keeps
+what was down when it was asked last, so that a press counts once, for the first one that asks.
+
+### The atlas
+
+`GUI_Status` shows one page at a time, made of parts with a box each. 0x001B6060 is its frame, 0x001B5ED0 asks for the
+buttons that lead to another page.
+
+| Page | What |
+|---|---|
+| +0x16C, +0x198 | the page shown, the one asked for |
+| +0x178, +0x17C | its parts, and how many |
+| +0x1A0 | 0 comes, 1 stands, 2 goes |
+| +0x1A4 | 0 when the player opens the atlas. With 1 and 3 A does something else on the map, not looked at closely |
+
+| Part | What |
+|---|---|
+| +0x3C | bit 0x40: not shown |
+| +0x28C | the number of its text or picture |
+| +0x2D8 | 4 once it stands still |
+| +0x300 | its description, with its number at +0x14 |
+
+| Page | What | Its labels, by the text's number |
+|---|---|---|
+| 0x61000010 | the map | 0x2800085B close (B), 0x2800085E help (A), 0x2800085D status (Y), 0x2800085C tasks (X) |
+| 0x61000023 | status | 0x280001EE map (B), 0x280005AC power-ups (R) |
+| 0x61000043 | power-ups | 0x280001EE map (B), 0x280005AD status (L) |
+| 0x61000024 | tasks | 0x280001EE map (B) |
+| 0x6100002F | help | 0x280001EE map (B) |
+
+`GUI_MiniMap` is the map in it:
+
+| Map | What |
+|---|---|
+| +0xB4 | bit 1 it can be moved, 2 and 0x10 L and R change the level, 4 left and right go through places and the map follows |
+| +0x2D8 | the zoom: pixels of the 640 by 480 for one unit of the level |
+| +0x2DC, +0x2E4 | what is in the middle, x and z of the level. Up on the map is a growing z |
+
+0x001B0CC0 moves it by up to 10 pixels a frame with the left stick, then keeps it inside the picture.

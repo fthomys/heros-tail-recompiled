@@ -24,7 +24,7 @@ The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
 | File | Does |
 |---|---|
 | `controls.c`, `keys.h` | [keyboard and mouse](#keyboard-and-mouse) |
-| `menu_pointer.c` | the mouse in [menus](#keyboard-and-mouse) |
+| `menu_pointer.c`, `atlas.c` | the mouse in [menus](#keyboard-and-mouse) and in the atlas |
 | `more_options.c`, `menu_texts.c` | the pages behind [More Options](#more-options), their texts in six languages |
 | `game_menu.c` | puts those pages into the game |
 | `engine.c` | names of the game's classes, and calls of its functions |
@@ -73,7 +73,7 @@ All of them are described in
 
 ## Keyboard and mouse
 
-No controller is imitated. A key stands for something a figure can do, such as attack or aim, and `controls.c` knows what
+A key stands for something a figure can do, such as attack or aim, and `controls.c` knows what
 that is called for the one that is played ([controls.md](../game-notes/controls.md#what-the-buttons-do)): the left
 mouse button is Spyro's breath, Hunter's bow and Sgt. Byrd's missiles.
 
@@ -87,6 +87,8 @@ mouse button is Spyro's breath, Hunter's bow and Sgt. Byrd's missiles.
 | breath | the wheel goes to the next one that was learned |
 | the pointer | belongs to the game while a figure can be moved, and is free otherwise. It disappears when it rests for three seconds |
 | menus | keys become buttons. `menu_pointer.c` asks the game where the rows of a menu are ([menus.md](../game-notes/menus.md)), chooses the one under the pointer, and turns a click into what the row does: confirming, the next value, a bar that follows, or the button a question's row stands for. A click beside the rows does nothing; where there are none it confirms |
+| the atlas | `atlas.c` moves the middle of the map by the way of the hand that holds it, or by the walking keys. A click on a label is the answer when the page asks whether its button was pressed. A click elsewhere does nothing |
+| a key held while a menu opens or closes | does nothing on the other side until it is let go, except for walking |
 
 The window's thread notes what is down and counts presses, so that one shorter than a frame is not lost; the game's
 thread takes both when it reads the controllers.

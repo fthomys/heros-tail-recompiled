@@ -266,6 +266,28 @@ static bool act_again(KeyAct act)
            || again[setting((SettingId)(SETTING_KEYS + 2 * (int)act + 1))];
 }
 
+static bool moves(int code)
+{
+    for (int act = KEY_FORWARD; act <= KEY_WALK; act++)
+        if (setting((SettingId)(SETTING_KEYS + 2 * act)) == code || setting((SettingId)(SETTING_KEYS + 2 * act + 1)) == code)
+            return true;
+    return false;
+}
+
+/* A key that went down in a menu does nothing to the figure until it is let go, and the other way round. Only walking
+ * goes on. */
+static void keep_apart(bool playing)
+{
+    static bool began_playing[KEY_CODES];
+
+    for (int code = 1; code < KEY_CODES; code++) {
+        if (again[code])
+            began_playing[code] = playing;
+        if (began_playing[code] != playing && !(playing && moves(code)))
+            keys[code] = false;
+    }
+}
+
 /* The next breath he has already learned, in the order of the keys. */
 static uint32_t breath_beside(const ControlAddresses *game, int step)
 {
@@ -380,6 +402,33 @@ int controls_key_for(char letter)
     return 0;
 }
 
+/* What was done since the menus were asked last, in the words of their question. */
+static uint32_t done;
+
+void controls_menu_act(MenuAct act)
+{
+    static const uint32_t question[] = {
+        [MENU_CONFIRM] = A, [MENU_BACK] = B, [MENU_STATUS] = Y, [MENU_TASKS] = X, [MENU_PAGE_BEFORE] = L, [MENU_PAGE_NEXT] = R
+    };
+
+    done |= question[act];
+}
+
+void controls_menu_asks(uint32_t original)
+{
+    const uint32_t question = ARGUMENT(0);
+
+    library_original(original);
+    g_eax |= done & question;
+    done &= ~question;
+}
+
+void controls_direction(float *right, float *forward)
+{
+    *right = (float)(act(KEY_RIGHT) || keys[SDL_SCANCODE_RIGHT]) - (float)(act(KEY_LEFT) || keys[SDL_SCANCODE_LEFT]);
+    *forward = (float)(act(KEY_FORWARD) || keys[SDL_SCANCODE_UP]) - (float)(act(KEY_BACK) || keys[SDL_SCANCODE_DOWN]);
+}
+
 /* A click on a row of a menu is for menu_pointer.c, everywhere else it goes on like Return. */
 static uint32_t menu_bits(uint32_t *pressed, bool in_menu)
 {
@@ -469,6 +518,7 @@ void controls_read(const ControlAddresses *game)
     controller = MEM32(words + PAD_HELD);
 
     frame_number++;
+    done = 0;
     run_test();
     for (int code = 1; code < KEY_CODES; code++) {
         const bool wheel = code >= MOUSE_WHEEL_UP, rests = wheel && keys[code];
@@ -496,6 +546,7 @@ void controls_read(const ControlAddresses *game)
         mute = controller;
     }
     mute &= controller;
+    keep_apart(playing);
     in_menu = menu_pointer_next_frame(keys[MOUSE_LEFT] && !playing, again[MOUSE_LEFT] && !playing);
     bits = playing ? playing_bits(game, &pressed) : menu_bits(&pressed, in_menu);
     if (playing) {

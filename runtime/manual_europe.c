@@ -1,3 +1,4 @@
+#include "atlas.h"
 #include "console.h"
 #include "controls.h"
 #include "d3d.h"
@@ -74,6 +75,21 @@ static void menu_frame(void)
     menu_pointer_menu(&menus);
 }
 
+static void atlas_frame(void)
+{
+    atlas_page(&menus);
+}
+
+static void atlas_scroll(void)
+{
+    atlas_map(&menus);
+}
+
+static void menu_asks(void)
+{
+    controls_menu_asks(0x00158060);
+}
+
 static const GameMenuAddresses more_options = {
     .text = 0x00017860, .language = 0x0042BDA4, .row_table = 0x002F009C, .row_class = 0x00337144,
     .row_frame = 0x001AEF30, .lay_out = 0x001ABFD0,
@@ -109,6 +125,9 @@ static const DiscHook hooks[] = {
     HOOK_REPLACE(0x00115160, sparx_flight),
     HOOK_ENTER(0x000179C0, language_chosen),
     HOOK_ENTER(0x001AF330, menu_frame),
+    HOOK_ENTER(0x001B6060, atlas_frame),
+    HOOK_ENTER(0x001B0CC0, atlas_scroll),
+    HOOK_REPLACE(0x00158060, menu_asks),
     HOOK_ENTER(0x001AF9B0, menu_rows),
     HOOK_REPLACE(0x000333C0, game_menu_title_confirm),
     HOOK_REPLACE(0x00015280, game_menu_answer),

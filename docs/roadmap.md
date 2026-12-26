@@ -42,11 +42,16 @@ the order. A box counts for both discs unless it says otherwise.
 - [x] Saving, saving by itself and loading, on the US disc
 - [x] All six languages of the European disc, menus and subtitles. The first start is in the computer's,
       the choice in the game's options is kept ([discs.md](game-notes/discs.md#language))
-- [x] The keyboard and the mouse, without imitating a controller: every figure's own acts, the camera, aiming
+- [x] The keyboard and the mouse: every figure's own acts, the camera, aiming
       through a figure's eyes, the menus. Keys of one's own choice are in `settings.ini` so far
 - [x] The mouse points in menus: rows, values, bars, questions and places for saved games. In the atlas, the shop and
       other lists the wheel turns the pages
 - [ ] The mouse points at the lines of the atlas and the shop
+- [ ] No key becomes a button of the controller any more; the game's own questions are answered instead
+  - [x] the atlas: the hand moves the map, its labels can be clicked
+  - [ ] the figures' actions and walking
+  - [ ] confirming and going back in menus
+  - [ ] what reads the controllers past all of these
 - [x] The mouse aims the guns and steers Sparx. The cannons on their pedestals work the same way and were not tried
 - [ ] Keyboard and mouse played by hand: the feel of the mouse, its capture and return
 - [x] Every level, boss and minigame loads and runs, each for 20 seconds steered by a script

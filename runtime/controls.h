@@ -1,10 +1,9 @@
 #ifndef HEROS_TAIL_CONTROLS_H
 #define HEROS_TAIL_CONTROLS_H
 
-/* The keyboard and the mouse in the game. No controller is imitated: a key stands for something Spyro and the
- * others can do, and what that is called inside the game depends on who is played
- * (docs/game-notes/controls.md). The mouse changes the cameras' own angles. The window's thread hands over
- * what is pressed, the game's thread takes it once a frame. */
+/* The keyboard and the mouse in the game. A key stands for something Spyro and the others can do, and what that is
+ * called inside the game depends on who is played (docs/game-notes/controls.md). The mouse changes the cameras' own
+ * angles. The window's thread hands over what is pressed, the game's thread takes it once a frame. */
 
 #include <stdbool.h>
 #include <stddef.h>
@@ -42,8 +41,18 @@ void controls_cannon_angle(uint32_t original);
 void controls_sparx_flight(const ControlAddresses *game);
 /* On entry of the frame of a figure in a cannon. */
 void controls_cannon(void);
+/* In place of the function by which the menus ask whether something was pressed. */
+void controls_menu_asks(uint32_t original);
 /* On entry of the frame of the title, which waits for START. */
 void controls_title(void);
+
+/* What can be done in the menus. One of these is done in this frame, as soon as the menu asks for it. */
+typedef enum {
+    MENU_CONFIRM, MENU_BACK, MENU_STATUS, MENU_TASKS, MENU_PAGE_BEFORE, MENU_PAGE_NEXT
+} MenuAct;
+void controls_menu_act(MenuAct act);
+/* Where the keys for walking and the arrows point to, each from -1 to 1. */
+void controls_direction(float *right, float *forward);
 
 /* Whether the keyboard or the mouse was used last. */
 bool controls_by_keys(void);

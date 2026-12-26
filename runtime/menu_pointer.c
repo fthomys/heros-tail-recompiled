@@ -24,8 +24,6 @@ enum {
     SOUND_MOVE = 0x1AF00010, SOUND_CHANGE = 0x1AF00017
 };
 
-typedef struct { int32_t x, y, w, h; } Box;
-
 /* In 1/16 of the game's pixels, both in one word. */
 static SDL_AtomicInt place;
 static SDL_AtomicInt moves;
@@ -56,25 +54,60 @@ bool menu_pointer_next_frame(bool down, bool pressed)
     return menu_frame && frame - menu_frame <= 2;
 }
 
-/* The three places for saved games, which their menu draws by numbers of its own. */
-static Box place_box(uint32_t number)
+void menu_pointer_claim(void)
 {
-    return (Box){ 51, 87 + 59 * (int32_t)number, 204, 59 };
+    menu_frame = frame;
 }
 
-static Box box_of(const MenuAddresses *game, uint32_t menu, uint32_t object)
+bool menu_pointer_at(float *x, float *y)
+{
+    const int at = SDL_GetAtomicInt(&place);
+
+    *x = (float)(at >> 16) / 16;
+    *y = (float)(int16_t)at / 16;
+    return held;
+}
+
+static bool inside(MenuBox box, float x, float y)
+{
+    return x >= (float)box.x && x < (float)(box.x + box.w) && y >= (float)box.y && y < (float)(box.y + box.h);
+}
+
+bool menu_pointer_clicks(MenuBox box)
+{
+    float x, y;
+
+    menu_pointer_at(&x, &y);
+    if (!clicked || !inside(box, x, y))
+        return false;
+    clicked = false;
+    return true;
+}
+
+/* The three places for saved games, which their menu draws by numbers of its own. */
+static MenuBox place_box(uint32_t number)
+{
+    return (MenuBox){ 51, 87 + 59 * (int32_t)number, 204, 59 };
+}
+
+MenuBox menu_pointer_box(const MenuAddresses *game, uint32_t object)
 {
     const uint32_t room = g_esp - 0x40;
     const RecompRegs before = g_recomp_regs;
-    Box box;
+    MenuBox box;
 
-    if (engine_is(menu, "MemCardSlotMenu"))
-        return place_box(MEM32(object + ROW_NUMBER));
     g_esp = room;
     engine_call(game->place, object, 1, &room);
     g_recomp_regs = before;
-    box = (Box){ (int32_t)MEM32(room), (int32_t)MEM32(room + 4), (int32_t)MEM32(room + 8), (int32_t)MEM32(room + 12) };
+    box = (MenuBox){ (int32_t)MEM32(room), (int32_t)MEM32(room + 4), (int32_t)MEM32(room + 8), (int32_t)MEM32(room + 12) };
     return box;
+}
+
+static MenuBox box_of(const MenuAddresses *game, uint32_t menu, uint32_t object)
+{
+    if (engine_is(menu, "MemCardSlotMenu"))
+        return place_box(MEM32(object + ROW_NUMBER));
+    return menu_pointer_box(game, object);
 }
 
 static bool has_places(const MenuAddresses *game, uint32_t menu)
@@ -93,7 +126,7 @@ static void list(const MenuAddresses *game, uint32_t menu)
     char name[64];
 
     for (uint32_t node = MEM32(menu + MENU_ROWS); node; node = MEM32(node + NEXT)) {
-        const Box box = box_of(game, menu, MEM32(node + NODE_ROW));
+        const MenuBox box = box_of(game, menu, MEM32(node + NODE_ROW));
 
         sum = sum * 31 + (uint32_t)(box.x + 7 * box.y + 49 * box.w + 343 * box.h) + MEM32(MEM32(node + NODE_ROW) + ROW_FLAGS);
     }
@@ -106,7 +139,7 @@ static void list(const MenuAddresses *game, uint32_t menu)
             MEM32(menu + MENU_FLAGS), (float)(SDL_GetAtomicInt(&place) >> 16) / 16, (float)(int16_t)SDL_GetAtomicInt(&place) / 16);
     for (uint32_t node = MEM32(menu + MENU_ROWS); node; node = MEM32(node + NEXT)) {
         const uint32_t row = MEM32(node + NODE_ROW);
-        const Box box = box_of(game, menu, row);
+        const MenuBox box = box_of(game, menu, row);
 
         engine_name(row, name, sizeof name);
         fprintf(stderr, "[MENU]   %s %d, flags %X, at %d %d, %d x %d\n", name, (int)MEM32(row + ROW_NUMBER),
@@ -115,7 +148,7 @@ static void list(const MenuAddresses *game, uint32_t menu)
 }
 
 /* The bar goes to the pointer as long as the button is down. */
-static void drag(uint32_t row, const Box *box, float x)
+static void drag(uint32_t row, const MenuBox *box, float x)
 {
     const float part = (x - (float)(box->x + BAR_EDGE)) / (float)SDL_max(box->w - 2 * BAR_EDGE, 1);
     const float value = SDL_clamp(part * 100, 0.0f, 100.0f);
@@ -152,10 +185,9 @@ void menu_pointer_menu(const MenuAddresses *game)
 {
     static int listing = -1;
     const uint32_t menu = g_ecx;
-    const int at = SDL_GetAtomicInt(&place);
-    const float x = (float)(at >> 16) / 16, y = (float)(int16_t)at / 16;
     uint32_t order = 0;
     bool buttons;
+    float x, y;
 
     if (listing < 0)
         listing = getenv("HT_MENUS") != NULL;
@@ -166,21 +198,21 @@ void menu_pointer_menu(const MenuAddresses *game)
     /* A message has one row without a size: a click anywhere confirms it. */
     if (!has_places(game, menu))
         return;
-    menu_frame = frame;
+    menu_pointer_claim();
+    menu_pointer_at(&x, &y);
     if (!has_moved && !clicked && !(held && dragged))
         return;
     buttons = has_buttons(menu);
     for (uint32_t node = MEM32(menu + MENU_ROWS); node; node = MEM32(node + NEXT), order++) {
         const uint32_t row = MEM32(node + NODE_ROW), number = MEM32(row + ROW_NUMBER), sound = SOUND_MOVE;
-        const Box box = box_of(game, menu, row);
+        const MenuBox box = box_of(game, menu, row);
         const bool bar = MEM32(MEM32(row) + ROW_FRAME) == game->bar_frame;
 
         if (row == dragged) {
             drag(row, &box, x);
             return;
         }
-        if (dragged || MEM32(row + ROW_FLAGS) & ROW_OFF || x < (float)box.x || x >= (float)(box.x + box.w)
-            || y < (float)box.y || y >= (float)(box.y + box.h))
+        if (dragged || MEM32(row + ROW_FLAGS) & ROW_OFF || !inside(box, x, y))
             continue;
         if (!buttons && number != MEM32(menu + MENU_CHOSEN)) {
             engine_call(game->choose, menu, 1, &number);

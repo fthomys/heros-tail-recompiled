@@ -44,6 +44,7 @@ set(RUNTIME_SOURCES
     runtime/settings.c
     runtime/button_pictures.c
     runtime/console.c
+    runtime/atlas.c
     runtime/controls.c
     runtime/crash.c
     runtime/d3d.c
