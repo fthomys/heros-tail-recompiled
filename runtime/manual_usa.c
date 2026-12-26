@@ -69,6 +69,7 @@ static void menu_frame(void)
 
 static const GameMenuAddresses more_options = {
     .text = 0x00017610, .language = 0x0042ADD4, .row_table = 0x002EF1FC, .row_class = 0x0033627C,
+    .row_frame = 0x001AE260, .lay_out = 0x001AB240,
     .choice_table = 0x002EF5A8, .choice_make = 0x00015150, .menu_table = 0x002EF4F8,
     .menu_init = 0x000125F0, .menu_setup = 0x00014210, .menu_frame = 0x001AE640, .menu_rows = 0x001AECC0,
     .title_make = 0x00014890, .hold = 0x00022840, .attach = 0x000260F0, .answer = 0x00013E90

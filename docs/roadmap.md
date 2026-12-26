@@ -89,17 +89,17 @@ decided.
 - [ ] Our settings in the game's own options, behind a line "More Options" (working title), drawn by the game so
       that it looks like the original team's work:
   - [x] how the game builds its options written down in the [game notes](game-notes/menus.md#how-a-menu-is-made)
-  - [x] pages for Display, Graphics, Sound and Controls
-  - [ ] a page for the keys, and pages for Performance and System once there is something for them
+  - [x] pages for Display, Graphics, Sound, Controls and Keys
+  - [ ] pages for Performance and System once there is something for them
   - [x] the game's own pages, fonts, cursor, movements, sounds and button pictures, loaded from the player's copy
         while it runs
   - [x] on and off, choices, greyed-out lines, back to the defaults
-  - [ ] sliders, headings, long lists that scroll, changing buttons and keys
+  - [x] changing keys; the pressed key does nothing else
+  - [ ] sliders, headings, long lists that scroll, changing the buttons of a controller
   - [x] with the keyboard and the mouse: left click chooses, right click goes back, and the hints show what is in use
   - [ ] the same with a controller, not tried yet
   - [x] a change counts at once where possible and is kept; what needs a new start says so on the screen
   - [x] nothing of ours gets into the game's saved games, and the game's font has every character in all six languages
-  - [ ] a button pressed to be assigned does nothing else
   - [x] every page tried from the title and from the pause
 - [ ] A quick start, straight to the title screen
 - [x] [Texture packs](user/texture-packs.md): every texture written out as PNG, packs drawn in their place, F9

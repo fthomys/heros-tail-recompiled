@@ -36,7 +36,8 @@ the menu. Rows with something to change do other things there:
 
 ## How a menu is made
 
-The function at +0x30 of a menu makes its rows (0x001AF9B0) from descriptions, 0x48 bytes each:
+The function at +0x30 of a menu makes its rows (0x001AF9B0) from descriptions, 0x48 bytes each. At its end 0x001ABFD0
+measures every row and gives it its place, with the four numbers from +0x17C on:
 
 | Menu | What |
 |---|---|
@@ -54,7 +55,8 @@ The function at +0x30 of a menu makes its rows (0x001AF9B0) from descriptions, 0
 
 `MenuItem_OneOf` shows its text and one of several others behind it, and is as wide as its widest value. It has their
 number at +0x2FC and a list of text numbers at +0x300. The functions at +0xB8 and +0xBC set and get the value. Its
-subclasses are nothing more than these four things.
+subclasses are nothing more than these four things. It keeps its texts and the width at +0x2F4 until the language at +0x314
+is another one.
 
 0x00017860 finds a text by its number in the language at 0x0042BDA4 and returns it as UTF-16.
 

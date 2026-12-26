@@ -12,10 +12,12 @@ typedef struct {
     uint32_t text;              /* finds a text by its number */
     uint32_t language;          /* the game's number of the one it speaks */
     uint32_t row_table, row_class;      /* of a description, and the class it makes */
+    uint32_t row_frame;         /* a frame of a row that is only confirmed */
     uint32_t choice_table, choice_make; /* MenuItem_OneOf */
     uint32_t menu_table;        /* LanguageMenu, which opens over the options */
     uint32_t menu_init, menu_setup;     /* what makes one in memory */
     uint32_t menu_frame, menu_rows;     /* a frame of any menu, and making its rows */
+    uint32_t lay_out;           /* measures a menu and gives its rows their places */
     uint32_t title_make;        /* a description of a title or a last line */
     uint32_t hold, attach;      /* lets a menu wait, lays another one over it */
     uint32_t answer;            /* what the options do with the row that was confirmed */

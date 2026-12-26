@@ -1,7 +1,9 @@
 #include "more_options.h"
 
+#include <assert.h>
 #include <stdlib.h>
 
+#include <SDL3/SDL_scancode.h>
 #include <SDL3/SDL_stdinc.h>
 
 #include "gamepads.h"
@@ -19,6 +21,7 @@ typedef struct {
     bool (*off)(void);
 } Row;
 
+#define KEY(act) { ROW_KEY, T_ACTS + KEY_##act, KEY_##act }
 #define CHOICE(text, setting, values, ...) { ROW_CHOICE, text, setting, values, SDL_arraysize(values), __VA_ARGS__ }
 
 static const Value on_off[] = { { 0, T_OFF }, { 1, T_ON } };
@@ -50,6 +53,11 @@ static const Value buttons[] = {
     { 1 + BUTTONS_SWITCH, T_SWITCH }, { 1 + BUTTONS_GAMECUBE, T_GAMECUBE }
 };
 
+static SettingId key_setting(int act, int which)
+{
+    return (SettingId)(SETTING_KEYS + 2 * act + which);
+}
+
 static bool covers_the_screen(void)
 {
     return setting(SETTING_FULLSCREEN) != DISPLAY_WINDOW;
@@ -67,7 +75,7 @@ static bool mouse_is_free(void)
 
 static const Row root[] = {
     { ROW_PAGE, T_DISPLAY, PAGE_DISPLAY }, { ROW_PAGE, T_GRAPHICS, PAGE_GRAPHICS }, { ROW_PAGE, T_SOUND, PAGE_SOUND },
-    { ROW_PAGE, T_CONTROLS, PAGE_CONTROLS }
+    { ROW_PAGE, T_CONTROLS, PAGE_CONTROLS }, { ROW_PAGE, T_KEYS, PAGE_KEYS }
 }, display[] = {
     CHOICE(T_MODE, SETTING_FULLSCREEN, display_modes, NULL),
     CHOICE(T_WINDOW_SIZE, SETTING_WINDOW_SIZE, sizes, covers_the_screen),
@@ -93,6 +101,16 @@ static const Row root[] = {
     CHOICE(T_SHOULDERS, SETTING_SHOULDER_BUTTONS, shoulders, NULL),
     CHOICE(T_BUTTON_PICTURES, SETTING_BUTTON_PICTURES, buttons, NULL),
     { ROW_DEFAULTS, T_DEFAULTS }
+}, all_keys[] = {
+    { ROW_PAGE, T_MOVING, PAGE_MOVING }, { ROW_PAGE, T_ACTING, PAGE_ACTING }, { ROW_PAGE, T_LOOKING, PAGE_LOOKING },
+    { ROW_DEFAULTS, T_DEFAULTS }
+}, moving[] = {
+    KEY(FORWARD), KEY(BACK), KEY(LEFT), KEY(RIGHT), KEY(WALK), KEY(JUMP), KEY(CHARGE), KEY(BRAKE)
+}, acting[] = {
+    KEY(ATTACK), KEY(AIM), KEY(SPECIAL), KEY(USE), KEY(BREATH_FIRE), KEY(BREATH_ELECTRIC), KEY(BREATH_WATER),
+    KEY(BREATH_ICE), KEY(BREATH_NEXT), KEY(BREATH_BEFORE)
+}, looking[] = {
+    KEY(CAMERA_LEFT), KEY(CAMERA_RIGHT), KEY(CAMERA_UP), KEY(CAMERA_DOWN), KEY(CAMERA_BEHIND), KEY(COUNTS), KEY(ATLAS)
 };
 
 static const struct { int title; const Row *rows; int count; } pages[PAGES] = {
@@ -100,8 +118,15 @@ static const struct { int title; const Row *rows; int count; } pages[PAGES] = {
     [PAGE_DISPLAY] = { T_DISPLAY, display, SDL_arraysize(display) },
     [PAGE_GRAPHICS] = { T_GRAPHICS, graphics, SDL_arraysize(graphics) },
     [PAGE_SOUND] = { T_SOUND, sound, SDL_arraysize(sound) },
-    [PAGE_CONTROLS] = { T_CONTROLS, controls, SDL_arraysize(controls) }
+    [PAGE_CONTROLS] = { T_CONTROLS, controls, SDL_arraysize(controls) },
+    [PAGE_KEYS] = { T_KEYS, all_keys, SDL_arraysize(all_keys) },
+    [PAGE_MOVING] = { T_MOVING, moving, SDL_arraysize(moving) },
+    [PAGE_ACTING] = { T_ACTING, acting, SDL_arraysize(acting) },
+    [PAGE_LOOKING] = { T_LOOKING, looking, SDL_arraysize(looking) }
 };
+
+/* The act whose key is being asked for, -1 for none. */
+static int waiting = -1;
 
 static const Row *row_of(MenuPage page, int row)
 {
@@ -142,6 +167,8 @@ int row_values(MenuPage page, int row)
 {
     const Row *found = row_of(page, row);
 
+    if (found->kind == ROW_KEY)
+        return 1;
     return found->target == SETTING_TEXTURE_PACKS ? SDL_min(packs_choices(), ROW_VALUES) : found->count;
 }
 
@@ -149,6 +176,8 @@ int row_value_text(MenuPage page, int row, int value)
 {
     const Row *found = row_of(page, row);
 
+    if (found->kind == ROW_KEY)
+        return found->target == waiting ? T_PRESS_A_KEY : TEXT_KEYS + found->target;
     if (found->target != SETTING_TEXTURE_PACKS)
         return found->values[value].text;
     return packs_name(value) ? TEXT_PACKS + value : value ? T_ALL : T_OFF;
@@ -158,9 +187,11 @@ int row_value_text(MenuPage page, int row, int value)
 int row_value(MenuPage page, int row)
 {
     const Row *found = row_of(page, row);
-    const int now = setting((SettingId)found->target);
-    int nearest = 0;
+    int now, nearest = 0;
 
+    if (found->kind == ROW_KEY)
+        return 0;
+    now = setting((SettingId)found->target);
     if (found->target == SETTING_TEXTURE_PACKS)
         return packs_choice();
     for (int i = 1; i < found->count; i++)
@@ -173,6 +204,8 @@ void row_choose(MenuPage page, int row, int value)
 {
     const Row *found = row_of(page, row);
 
+    if (found->kind == ROW_KEY)
+        return;
     if (found->target == SETTING_TEXTURE_PACKS)
         packs_choose(value);
     else
@@ -181,13 +214,64 @@ void row_choose(MenuPage page, int row, int value)
 
 void page_defaults(MenuPage page)
 {
-    for (int i = 0; i < pages[page].count; i++)
-        if (pages[page].rows[i].kind == ROW_CHOICE)
-            setting_change((SettingId)pages[page].rows[i].target, setting_default((SettingId)pages[page].rows[i].target));
+    for (int i = 0; i < pages[page].count; i++) {
+        const Row *row = &pages[page].rows[i];
+
+        if (row->kind == ROW_PAGE)
+            page_defaults((MenuPage)row->target);
+        else if (row->kind == ROW_CHOICE)
+            setting_change((SettingId)row->target, setting_default((SettingId)row->target));
+        for (int k = 0; row->kind == ROW_KEY && k < 2; k++)
+            setting_change(key_setting(row->target, k), setting_default(key_setting(row->target, k)));
+    }
+}
+
+void row_wait(MenuPage page, int row, bool waits)
+{
+    waiting = waits ? row_of(page, row)->target : -1;
+}
+
+/* The program and the pause have these for themselves. */
+static bool can_be_had(int code)
+{
+    return code > 0 && code != SDL_SCANCODE_ESCAPE && code != SDL_SCANCODE_F9 && code != SDL_SCANCODE_F11
+           && code != SDL_SCANCODE_PRINTSCREEN;
+}
+
+bool row_take_key(MenuPage page, int row, int code)
+{
+    const SettingId mine = key_setting(row_of(page, row)->target, 0);
+    const int before = setting(mine);
+
+    if (!can_be_had(code))
+        return false;
+    for (int act = 0; act < KEYS; act++)
+        for (int k = 0; k < 2; k++)
+            if (key_setting(act, k) != mine && setting(key_setting(act, k)) == code)
+                setting_change(key_setting(act, k), before);
+    setting_change(mine, code);
+    return true;
+}
+
+static_assert((int)MENU_TEXTS <= (int)TEXT_PACKS && (int)KEYS <= TEXT_NUMBERS - TEXT_KEYS, "the numbers of texts overlap");
+
+/* Both keys of an act. */
+static const char *keys_text(int act, Language language)
+{
+    static char text[96];
+    char name[2][40] = { "", "" };
+
+    for (int k = 0; k < 2; k++)
+        if (setting(key_setting(act, k)))
+            menu_key_text(setting(key_setting(act, k)), language, name[k], sizeof name[k]);
+    SDL_snprintf(text, sizeof text, "%s%s%s", name[0], *name[0] && *name[1] ? ", " : "", name[1]);
+    return *text ? text : "-";
 }
 
 const char *options_text(int number, Language language)
 {
+    if (number >= TEXT_KEYS)
+        return number - TEXT_KEYS < KEYS ? keys_text(number - TEXT_KEYS, language) : "";
     if (number >= TEXT_PACKS)
         return packs_name(number - TEXT_PACKS) ? packs_name(number - TEXT_PACKS) : "";
     return number >= 0 && number < MENU_TEXTS ? menu_text((MenuText)number, language) : "";

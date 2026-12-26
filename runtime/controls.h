@@ -55,6 +55,11 @@ int controls_key_for(char letter);
 void controls_key_name(int code, char *name, size_t size);
 int controls_key_names(void);
 
+/* The next key that goes down is only for controls_caught(), and does nothing else until it is let go. */
+void controls_catch(void);
+/* That key, 0 while there is none yet, -1 when a controller was used instead. */
+int controls_caught(void);
+
 /* The window's thread. Reads the names of the keys: once before the game starts, then with every new layout. */
 void controls_learn_keys(void);
 void controls_event(const union SDL_Event *event);

@@ -1,5 +1,9 @@
 #include "menu_texts.h"
 
+#include <SDL3/SDL_stdinc.h>
+
+#include "controls.h"
+
 /* English, German, French, Spanish, Italian, Dutch, as in Language. */
 static const char *const texts[T_SAME][LANGUAGES - 1] = {
     [T_MORE_OPTIONS] = { "More Options", "Weitere Optionen", "Plus d'options", "Más opciones", "Altre opzioni", "Meer opties" },
@@ -36,6 +40,56 @@ static const char *const texts[T_SAME][LANGUAGES - 1] = {
     [T_RENDERER] = { "Renderer (next start)", "Renderer (nächster Start)", "Moteur (au redémarrage)",
                      "Motor (al reiniciar)", "Motore (al riavvio)", "Renderer (na herstart)" },
     [T_SPEAKERS] = { "Speakers", "Lautsprecher", "Haut-parleurs", "Altavoces", "Altoparlanti", "Luidsprekers" },
+    [T_KEYS] = { "Keys", "Tasten", "Touches", "Teclas", "Tasti", "Toetsen" },
+    [T_MOVING] = { "Movement", "Bewegung", "Déplacements", "Movimiento", "Movimento", "Bewegen" },
+    [T_ACTING] = { "Actions", "Aktionen", "Actions", "Acciones", "Azioni", "Acties" },
+    [T_LOOKING] = { "Camera and screens", "Kamera und Ansichten", "Caméra et écrans", "Cámara y pantallas", "Telecamera e schermate", "Camera en schermen" },
+    [T_PRESS_A_KEY] = { "press a key", "Taste drücken", "appuyez", "pulsa una tecla", "premi un tasto", "druk op een toets" },
+    [T_ACTS + KEY_FORWARD] = { "Forwards", "Vorwärts", "Avancer", "Adelante", "Avanti", "Vooruit" },
+    [T_ACTS + KEY_BACK] = { "Backwards", "Rückwärts", "Reculer", "Atrás", "Indietro", "Achteruit" },
+    [T_ACTS + KEY_LEFT] = { "Left", "Links", "Gauche", "Izquierda", "Sinistra", "Links" },
+    [T_ACTS + KEY_RIGHT] = { "Right", "Rechts", "Droite", "Derecha", "Destra", "Rechts" },
+    [T_ACTS + KEY_WALK] = { "Walk slowly", "Langsam gehen", "Marcher", "Caminar", "Camminare", "Langzaam lopen" },
+    [T_ACTS + KEY_JUMP] = { "Jump, glide", "Springen, gleiten", "Sauter, planer", "Saltar, planear", "Saltare, planare", "Springen, zweven" },
+    [T_ACTS + KEY_ATTACK] = { "Breath, shoot", "Atem, schießen", "Souffle, tirer", "Aliento, disparar", "Soffio, sparare", "Adem, schieten" },
+    [T_ACTS + KEY_AIM] = { "Aim", "Zielen", "Viser", "Apuntar", "Mirare", "Richten" },
+    [T_ACTS + KEY_CHARGE] = { "Charge, boost", "Rammen, Schub", "Charger, turbo", "Embestir, turbo", "Carica, turbo", "Rammen, turbo" },
+    [T_ACTS + KEY_SPECIAL] = { "Strong attack", "Starker Angriff", "Attaque forte", "Ataque fuerte", "Attacco forte", "Sterke aanval" },
+    [T_ACTS + KEY_USE] = { "Talk, use, shield", "Reden, benutzen, Schild", "Parler, utiliser, bouclier", "Hablar, usar, escudo", "Parlare, usare, scudo", "Praten, gebruiken, schild" },
+    [T_ACTS + KEY_BRAKE] = { "Brake", "Bremsen", "Freiner", "Frenar", "Frenare", "Remmen" },
+    [T_ACTS + KEY_BREATH_FIRE] = { "Fire breath", "Feueratem", "Souffle de feu", "Aliento de fuego", "Soffio di fuoco", "Vuuradem" },
+    [T_ACTS + KEY_BREATH_ELECTRIC] = { "Electric breath", "Elektroatem", "Souffle électrique", "Aliento eléctrico", "Soffio elettrico", "Elektrische adem" },
+    [T_ACTS + KEY_BREATH_WATER] = { "Water breath", "Wasseratem", "Souffle d'eau", "Aliento de agua", "Soffio d'acqua", "Wateradem" },
+    [T_ACTS + KEY_BREATH_ICE] = { "Ice breath", "Eisatem", "Souffle de glace", "Aliento de hielo", "Soffio di ghiaccio", "IJsadem" },
+    [T_ACTS + KEY_BREATH_NEXT] = { "Next breath", "Nächster Atem", "Souffle suivant", "Aliento siguiente", "Soffio successivo", "Volgende adem" },
+    [T_ACTS + KEY_BREATH_BEFORE] = { "Previous breath", "Voriger Atem", "Souffle précédent", "Aliento anterior", "Soffio precedente", "Vorige adem" },
+    [T_ACTS + KEY_CAMERA_LEFT] = { "Camera left", "Kamera links", "Caméra à gauche", "Cámara izquierda", "Telecamera a sinistra", "Camera links" },
+    [T_ACTS + KEY_CAMERA_RIGHT] = { "Camera right", "Kamera rechts", "Caméra à droite", "Cámara derecha", "Telecamera a destra", "Camera rechts" },
+    [T_ACTS + KEY_CAMERA_UP] = { "Camera up", "Kamera hoch", "Caméra en haut", "Cámara arriba", "Telecamera in alto", "Camera omhoog" },
+    [T_ACTS + KEY_CAMERA_DOWN] = { "Camera down", "Kamera runter", "Caméra en bas", "Cámara abajo", "Telecamera in basso", "Camera omlaag" },
+    [T_ACTS + KEY_CAMERA_BEHIND] = { "Camera behind", "Kamera dahinter", "Caméra derrière", "Cámara detrás", "Telecamera dietro", "Camera achter" },
+    [T_ACTS + KEY_COUNTS] = { "Show counts", "Zähler zeigen", "Voir les totaux", "Ver recuento", "Mostra totali", "Tellers tonen" },
+    [T_ACTS + KEY_ATLAS] = { "Atlas", "Atlas", "Atlas", "Atlas", "Atlante", "Atlas" },
+    [T_KEY_SPACE] = { "Space", "Leertaste", "Espace", "Espacio", "Spazio", "Spatie" },
+    [T_KEY_ENTER] = { "Enter", "Enter", "Entrée", "Intro", "Invio", "Enter" },
+    [T_KEY_BACKSPACE] = { "Backspace", "Rücktaste", "Retour arrière", "Retroceso", "Backspace", "Backspace" },
+    [T_KEY_LEFT_SHIFT] = { "Left Shift", "Shift links", "Maj gauche", "Mayús izquierda", "Maiusc sinistro", "Shift links" },
+    [T_KEY_RIGHT_SHIFT] = { "Right Shift", "Shift rechts", "Maj droite", "Mayús derecha", "Maiusc destro", "Shift rechts" },
+    [T_KEY_LEFT_CTRL] = { "Left Ctrl", "Strg links", "Ctrl gauche", "Ctrl izquierda", "Ctrl sinistro", "Ctrl links" },
+    [T_KEY_RIGHT_CTRL] = { "Right Ctrl", "Strg rechts", "Ctrl droite", "Ctrl derecha", "Ctrl destro", "Ctrl rechts" },
+    [T_KEY_LEFT_ALT] = { "Left Alt", "Alt links", "Alt gauche", "Alt izquierda", "Alt sinistro", "Alt links" },
+    [T_KEY_RIGHT_ALT] = { "Right Alt", "Alt Gr", "Alt Gr", "Alt Gr", "Alt Gr", "Alt Gr" },
+    [T_KEY_UP] = { "Up arrow", "Pfeil hoch", "Flèche haut", "Flecha arriba", "Freccia su", "Pijl omhoog" },
+    [T_KEY_DOWN] = { "Down arrow", "Pfeil runter", "Flèche bas", "Flecha abajo", "Freccia giù", "Pijl omlaag" },
+    [T_KEY_LEFT] = { "Left arrow", "Pfeil links", "Flèche gauche", "Flecha izquierda", "Freccia sinistra", "Pijl links" },
+    [T_KEY_RIGHT] = { "Right arrow", "Pfeil rechts", "Flèche droite", "Flecha derecha", "Freccia destra", "Pijl rechts" },
+    [T_MOUSE_LEFT] = { "Left mouse button", "Linke Maustaste", "Clic gauche", "Clic izquierdo", "Tasto sinistro", "Linkermuisknop" },
+    [T_MOUSE_MIDDLE] = { "Middle mouse button", "Mittlere Maustaste", "Clic central", "Clic central", "Tasto centrale", "Middelste muisknop" },
+    [T_MOUSE_RIGHT] = { "Right mouse button", "Rechte Maustaste", "Clic droit", "Clic derecho", "Tasto destro", "Rechtermuisknop" },
+    [T_MOUSE_BACK] = { "Back thumb button", "Hintere Daumentaste", "Bouton pouce arrière", "Botón pulgar atrás", "Tasto pollice dietro", "Achterste duimknop" },
+    [T_MOUSE_FORWARD] = { "Front thumb button", "Vordere Daumentaste", "Bouton pouce avant", "Botón pulgar delante", "Tasto pollice davanti", "Voorste duimknop" },
+    [T_WHEEL_UP] = { "Wheel up", "Mausrad hoch", "Molette haut", "Rueda arriba", "Rotella su", "Wiel omhoog" },
+    [T_WHEEL_DOWN] = { "Wheel down", "Mausrad runter", "Molette bas", "Rueda abajo", "Rotella giù", "Wiel omlaag" },
     [T_MOUSE_CAMERA] = { "Mouse camera", "Mauskamera", "Caméra à la souris", "Cámara con ratón",
                          "Telecamera col mouse", "Camera met muis" },
     [T_MOUSE_SPEED] = { "Mouse speed", "Mausgeschwindigkeit", "Vitesse de la souris", "Velocidad del ratón",
@@ -68,6 +122,27 @@ static const char *const same[MENU_TEXTS - T_SAME] = {
     SAME(PLAYSTATION_5) = "PlayStation 5",
 #undef SAME
 };
+
+void menu_key_text(int code, Language language, char *text, size_t size)
+{
+    static const struct { int code; MenuText text; } named[] = {
+        { SDL_SCANCODE_SPACE, T_KEY_SPACE }, { SDL_SCANCODE_RETURN, T_KEY_ENTER }, { SDL_SCANCODE_BACKSPACE, T_KEY_BACKSPACE },
+        { SDL_SCANCODE_LSHIFT, T_KEY_LEFT_SHIFT }, { SDL_SCANCODE_RSHIFT, T_KEY_RIGHT_SHIFT },
+        { SDL_SCANCODE_LCTRL, T_KEY_LEFT_CTRL }, { SDL_SCANCODE_RCTRL, T_KEY_RIGHT_CTRL },
+        { SDL_SCANCODE_LALT, T_KEY_LEFT_ALT }, { SDL_SCANCODE_RALT, T_KEY_RIGHT_ALT }, { SDL_SCANCODE_UP, T_KEY_UP },
+        { SDL_SCANCODE_DOWN, T_KEY_DOWN }, { SDL_SCANCODE_LEFT, T_KEY_LEFT }, { SDL_SCANCODE_RIGHT, T_KEY_RIGHT },
+        { MOUSE_LEFT, T_MOUSE_LEFT }, { MOUSE_MIDDLE, T_MOUSE_MIDDLE }, { MOUSE_RIGHT, T_MOUSE_RIGHT },
+        { MOUSE_BACK, T_MOUSE_BACK }, { MOUSE_FORWARD, T_MOUSE_FORWARD }, { MOUSE_WHEEL_UP, T_WHEEL_UP },
+        { MOUSE_WHEEL_DOWN, T_WHEEL_DOWN }
+    };
+
+    for (size_t i = 0; i < SDL_arraysize(named); i++)
+        if (named[i].code == code) {
+            SDL_strlcpy(text, menu_text(named[i].text, language), size);
+            return;
+        }
+    controls_key_name(code, text, size);
+}
 
 const char *menu_text(MenuText text, Language language)
 {

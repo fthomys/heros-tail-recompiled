@@ -51,6 +51,9 @@ give the picture of the Xbox.
 
 ### Keys
 
+The game has a page for them under More Options. A new key takes the place of an act's first one; if it belonged to
+another act, the two change places. Escape leaves the key as it was. Escape, F9 and F11 cannot be had.
+
 `settings.ini` has two for each act, `key-jump` and `key-jump-2`, as SDL's numbers for the place on the keyboard, 0 for
 none and from 513 on for the mouse: left, middle, right, back, forward, wheel up, wheel down.
 

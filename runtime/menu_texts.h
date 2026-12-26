@@ -3,6 +3,8 @@
 
 /* What our pages in the game's options say, in the game's six languages. */
 
+#include <stddef.h>
+
 #include "settings.h"
 
 typedef enum {
@@ -11,6 +13,13 @@ typedef enum {
     T_MODE, T_WINDOW, T_BORDERLESS, T_FULL_SCREEN, T_WINDOW_SIZE, T_VSYNC,
     T_RESOLUTION, T_AS_WINDOW, T_SMOOTH_EDGES, T_SHARP_TEXTURES, T_TEXTURE_PACK, T_RENDERER,
     T_SPEAKERS,
+    T_KEYS, T_MOVING, T_ACTING, T_LOOKING, T_PRESS_A_KEY,
+    /* In the order of KeyAct. */
+    T_ACTS, T_ACTS_END = T_ACTS + KEYS - 1,
+    /* Keys whose names the system only has in English. */
+    T_KEY_SPACE, T_KEY_ENTER, T_KEY_BACKSPACE, T_KEY_LEFT_SHIFT, T_KEY_RIGHT_SHIFT, T_KEY_LEFT_CTRL, T_KEY_RIGHT_CTRL,
+    T_KEY_LEFT_ALT, T_KEY_RIGHT_ALT, T_KEY_UP, T_KEY_DOWN, T_KEY_LEFT, T_KEY_RIGHT, T_MOUSE_LEFT, T_MOUSE_MIDDLE,
+    T_MOUSE_RIGHT, T_MOUSE_BACK, T_MOUSE_FORWARD, T_WHEEL_UP, T_WHEEL_DOWN,
     T_MOUSE_CAMERA, T_MOUSE_SPEED, T_MOUSE_Y, T_CAMERA_RETURN, T_SHOULDERS, T_BUTTON_PICTURES, T_KEYBOARD,
     /* The same in every language. */
     T_SAME, T_SIZE_1 = T_SAME, T_SIZE_2, T_SIZE_3, T_SIZE_4, T_SIZE_5, T_SIZE_6, T_SIZE_7, T_SIZE_8,
@@ -24,6 +33,8 @@ typedef enum {
     MENU_TEXTS
 } MenuText;
 
+/* What a key is called, as it stands on it where that is a letter. */
+void menu_key_text(int code, Language language, char *text, size_t size);
 /* UTF-8. */
 const char *menu_text(MenuText text, Language language);
 

@@ -102,6 +102,7 @@ closes them, and `menu_pointer.c` finds their rows like any others.
 | the line in the options | the game's list of descriptions is copied with one more at its end |
 | pages | objects like the one of "Language", with four functions of ours in their table: what rows there are, what happens on confirming, any menu's frame, and one that never deletes them |
 | settings | `MenuItem_OneOf` with two functions of ours, which read and change a setting |
+| keys | the same class again, but with the frame of a row that is only confirmed. `controls_catch()` then keeps the next key for the page, until it is let go. After a change the game measures the page anew |
 | texts | numbers from 0x2800F000 on, which the game does not use, are answered by `options_text()` |
 
 The game reaches our functions by addresses from 0xFE200000 on, as it does the kernel's. What it reads of ours lies in

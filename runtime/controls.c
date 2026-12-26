@@ -414,9 +414,45 @@ static void add_direction(uint32_t axes, uint32_t *bits)
              | (x > 0.4f ? STICK_RIGHT : 0u);
 }
 
+/* The game's thread: a key that is to be caught, was caught, and is still down since. */
+static bool catching;
+static int caught, silent;
+/* The buttons of the controller that were down meanwhile, until they are let go. */
+static uint32_t mute;
+
+void controls_catch(void)
+{
+    catching = true;
+    caught = 0;
+}
+
+int controls_caught(void)
+{
+    return caught;
+}
+
+/* Whether what is pressed belongs to controls_catch(). */
+static bool catches(uint32_t new_buttons)
+{
+    for (int code = 1; catching && code < KEY_CODES; code++)
+        if (again[code]) {
+            catching = false;
+            caught = silent = code;
+        }
+    if (catching && new_buttons) {
+        catching = false;
+        caught = -1;
+        return true;
+    }
+    if (silent && !keys[silent] && !again[silent])
+        silent = 0;
+    return catching || silent;
+}
+
 void controls_read(const ControlAddresses *game)
 {
     static uint32_t controller, before;
+    uint32_t new_buttons;
     const uint32_t pads = g_ecx, port = MEM8(game->port);
     const uint32_t words = pads + 4 * port, axes = pads + PAD_AXES + PAD_AXES_SIZE * port;
     uint32_t bits, pressed = 0;
@@ -429,6 +465,7 @@ void controls_read(const ControlAddresses *game)
     stick = fabsf(MEMF(axes)) + fabsf(MEMF(axes + 4)) + fabsf(MEMF(axes + 8)) + fabsf(MEMF(axes + 12));
     if (MEM32(words + PAD_HELD) & ~controller || stick > 0.5f)
         SDL_SetAtomicInt(&by_keys, 0);
+    new_buttons = MEM32(words + PAD_HELD) & ~controller;
     controller = MEM32(words + PAD_HELD);
 
     frame_number++;
@@ -453,6 +490,12 @@ void controls_read(const ControlAddresses *game)
     playing = lately(figure_frame);
     SDL_SetAtomicInt(&playing_now, playing);
 
+    if (catches(new_buttons)) {
+        memset(keys, 0, sizeof keys);
+        memset(again, 0, sizeof again);
+        mute = controller;
+    }
+    mute &= controller;
     in_menu = menu_pointer_next_frame(keys[MOUSE_LEFT] && !playing, again[MOUSE_LEFT] && !playing);
     bits = playing ? playing_bits(game, &pressed) : menu_bits(&pressed, in_menu);
     if (playing) {
@@ -464,7 +507,7 @@ void controls_read(const ControlAddresses *game)
         turn_y += speed * ((float)act(KEY_CAMERA_DOWN) - (float)act(KEY_CAMERA_UP));
     }
     button_pictures_choose(&game->pictures);
-    bits |= controller;
+    bits |= controller & ~mute;
     MEM32(words + PAD_HELD) = bits;
     MEM32(words + PAD_BEFORE) = before;
     MEM32(words + PAD_PRESSED) = (bits & ~before) | pressed;

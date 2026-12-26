@@ -98,6 +98,8 @@ Functions and variables of the program, for both versions.
 | 0x00015980 | 0x000157A0 | a frame of a row with a bar |
 | 0x000149C0, 0x00015280 | 0x000148E0, 0x00013E90 | makes the rows of the options, answers the one that was confirmed |
 | 0x001AF9B0 | 0x001AECC0 | makes the rows of any menu |
+| 0x001ABFD0 | 0x001AB240 | measures a menu and gives its rows their places |
+| 0x001AEF30 | 0x001AE260 | a frame of a row that is only confirmed |
 | 0x00017860 | 0x00017610 | finds a text by its number |
 | 0x0042BDA4 | 0x0042ADD4 | the language |
 | 0x002F009C | 0x002EF1FC | table of functions of a row's description |
