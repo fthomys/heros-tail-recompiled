@@ -75,7 +75,8 @@ static bool mouse_is_free(void)
 
 static const Row root[] = {
     { ROW_PAGE, T_DISPLAY, PAGE_DISPLAY }, { ROW_PAGE, T_GRAPHICS, PAGE_GRAPHICS }, { ROW_PAGE, T_SOUND, PAGE_SOUND },
-    { ROW_PAGE, T_CONTROLS, PAGE_CONTROLS }, { ROW_PAGE, T_KEYS, PAGE_KEYS }
+    { ROW_PAGE, T_CONTROLS, PAGE_CONTROLS }, { ROW_PAGE, T_KEYS, PAGE_KEYS },
+    { ROW_PAGE, T_ENHANCEMENTS, PAGE_ENHANCEMENTS }
 }, display[] = {
     CHOICE(T_MODE, SETTING_FULLSCREEN, display_modes, NULL),
     CHOICE(T_WINDOW_SIZE, SETTING_WINDOW_SIZE, sizes, covers_the_screen),
@@ -101,6 +102,9 @@ static const Row root[] = {
     CHOICE(T_SHOULDERS, SETTING_SHOULDER_BUTTONS, shoulders, NULL),
     CHOICE(T_BUTTON_PICTURES, SETTING_BUTTON_PICTURES, buttons, NULL),
     { ROW_DEFAULTS, T_DEFAULTS }
+}, enhancements[] = {
+    CHOICE(T_CHARGE_CAMERA, SETTING_CHARGE_CAMERA, on_off, mouse_is_free),
+    { ROW_DEFAULTS, T_DEFAULTS }
 }, all_keys[] = {
     { ROW_PAGE, T_MOVING, PAGE_MOVING }, { ROW_PAGE, T_ACTING, PAGE_ACTING }, { ROW_PAGE, T_LOOKING, PAGE_LOOKING },
     { ROW_DEFAULTS, T_DEFAULTS }
@@ -122,6 +126,7 @@ static const struct { int title; const Row *rows; int count; } pages[PAGES] = {
     [PAGE_SOUND] = { T_SOUND, sound, SDL_arraysize(sound) },
     [PAGE_CONTROLS] = { T_CONTROLS, controls, SDL_arraysize(controls) },
     [PAGE_KEYS] = { T_KEYS, all_keys, SDL_arraysize(all_keys) },
+    [PAGE_ENHANCEMENTS] = { T_ENHANCEMENTS, enhancements, SDL_arraysize(enhancements) },
     [PAGE_MOVING] = { T_MOVING, moving, SDL_arraysize(moving) },
     [PAGE_ACTING] = { T_ACTING, acting, SDL_arraysize(acting) },
     [PAGE_LOOKING] = { T_LOOKING, looking, SDL_arraysize(looking) },

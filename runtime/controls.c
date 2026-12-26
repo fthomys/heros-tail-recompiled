@@ -28,6 +28,7 @@ enum {
     FIGURE_FLAGS = 0x54C, FIGURE_HELD_STILL = 0x90, FIGURE_BUTTONS = 0x77C, FIGURE_USED_UP = 0x7A4,
 
     FOLLOW_PITCH = 0x238, FOLLOW_FLAGS = 0x388, FOLLOW_IDLE = 0x38C, FOLLOW_GOES_BEHIND = 0x43,
+    FOLLOW_CHARGE = 0x100, FOLLOW_PULLED_BEHIND = 0x300,
     EYES_PITCH = 0x3E8, EYES_YAW = 0x3F0,
 
     IDLE_TIME = 0x8C,
@@ -741,6 +742,10 @@ void controls_ease(void)
     }
 }
 
+/* The camera whose frame runs, and the bits taken from it for this frame. */
+static uint32_t follow_camera;
+static uint32_t let_go;
+
 /* The function answers with a zoom and with how far to turn in this frame. */
 void controls_follow(uint32_t original)
 {
@@ -753,6 +758,9 @@ void controls_follow(uint32_t original)
     const int back = setting(SETTING_CAMERA_RETURN);
 
     controls_reads(original);
+    /* In a charge the function leaves this as it was, because nobody looks at it. */
+    if (MEM32(camera + FOLLOW_FLAGS) & FOLLOW_CHARGE)
+        MEMF(turn) = 0;
     if (camera != last || MEMF(camera + FOLLOW_PITCH) != own + offset)
         own = MEMF(camera + FOLLOW_PITCH);
     if (camera != last)
@@ -768,12 +776,30 @@ void controls_follow(uint32_t original)
     if (moved && (!back || SDL_GetTicks() - moved < (Uint64)back * 1000)) {
         MEM32(camera + FOLLOW_FLAGS) &= ~(uint32_t)FOLLOW_GOES_BEHIND;
         MEM32(camera + FOLLOW_IDLE) = 0;
+        if (camera == follow_camera && setting(SETTING_CHARGE_CAMERA)
+            && MEM32(camera + FOLLOW_FLAGS) & FOLLOW_PULLED_BEHIND) {
+            let_go = MEM32(camera + FOLLOW_FLAGS) & FOLLOW_PULLED_BEHIND;
+            MEM32(camera + FOLLOW_FLAGS) &= ~let_go;
+        }
         pitch_wanted = own + offset;
     } else {
         offset *= 0.95f;
         pitch_wanted = 0;
     }
     MEMF(camera + FOLLOW_PITCH) = own + offset;
+}
+
+/* The figure sets these bits once and clears them when the charge ends, so they have to be back before its next frame. */
+void controls_follow_frame(uint32_t original)
+{
+    const uint32_t camera = g_ecx;
+
+    follow_camera = camera;
+    let_go = 0;
+    library_original(original);
+    follow_camera = 0;
+    if (let_go)
+        MEM32(camera + FOLLOW_FLAGS) |= let_go;
 }
 
 void controls_eyes(void)

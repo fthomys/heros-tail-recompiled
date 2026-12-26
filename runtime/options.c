@@ -80,6 +80,7 @@ static void usage(const char *program)
            "  --mouse-speed N  percent, 10 to 400\n"
            "  --mouse-invert N 1 looks down when the mouse moves away\n"
            "  --camera-return N  seconds until the game turns the camera again, 0 is never\n"
+           "  --charge-camera N  0 keeps the mouse from turning the camera during a charge\n"
            "  --language N     1 English, 2 German, 3 French, 4 Spanish, 5 Italian, 6 Dutch, for\n"
            "                   the European disc; 0 is the computer's\n",
            program);

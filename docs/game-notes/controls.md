@@ -92,8 +92,12 @@ What 0x001444E0 answers does not always count. 0x00145240, the camera's frame, l
 | 0x23300 | replaced: a tenth of the way behind the figure in every frame |
 | 0x400 | replaced as long as it is below 0.0025 radian a frame |
 
-Spyro's charge (0x000FC970) sets 0x200 of these once he is at full speed, and clears it at the end. By the code neither the
-right stick nor the mouse turns the camera then; not yet seen in a run.
+Spyro's charge (0x000EB290) sets 0x100 of these as long as it lasts. 0x001444E0 then only moves the distance towards 2 and
+answers nothing, so the right stick does not turn the camera. He himself still runs where the left stick points as the
+camera sees it.
+
+0x000FC970 sets 0x200. There B is held too, and the left stick tilts and turns him by his own direction: probably the
+charge under water.
 
 ## Guns, cannons and Sparx
 

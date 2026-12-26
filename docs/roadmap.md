@@ -54,8 +54,7 @@ the order. A box counts for both discs unless it says otherwise.
   - [x] confirming, going back and changing values in menus
   - [ ] seen at work: Hunter, swimming, the shop, the cannons, the wheel through the breaths
 - [x] The mouse aims the guns and steers Sparx. The cannons on their pedestals work the same way and were not tried
-- [ ] The mouse turns the camera while charging too. It does nothing then, seen by the owner. The original pulls the
-      camera behind Spyro there ([controls.md](game-notes/controls.md#cameras)), so this would be an addition
+- [x] The mouse turns the camera while charging too, which the original does not allow. `charge-camera` switches it
 - [ ] Keyboard and mouse played by hand: the feel of the mouse, its capture and return, and whether a key's picture in a
       hint is ever empty again
 - [ ] "START to Continue" in the pause menu names the key. It is plain text and no button picture
@@ -100,7 +99,8 @@ decided.
 - [ ] Our settings in the game's own options, behind a line "More Options" (working title), drawn by the game so
       that it looks like the original team's work:
   - [x] how the game builds its options written down in the [game notes](game-notes/menus.md#how-a-menu-is-made)
-  - [x] pages for Display, Graphics, Sound, Controls and Keys
+  - [x] pages for Display, Graphics, Sound, Controls, Keys and Enhancements
+  - [ ] "Enhancements" and its row in the other five languages, English so far
   - [ ] pages for Performance and System once there is something for them
   - [x] the game's own pages, fonts, cursor, movements, sounds and button pictures, loaded from the player's copy
         while it runs

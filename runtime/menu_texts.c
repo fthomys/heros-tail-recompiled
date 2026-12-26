@@ -4,7 +4,7 @@
 
 #include "controls.h"
 
-/* English, German, French, Spanish, Italian, Dutch, as in Language. */
+/* English, German, French, Spanish, Italian, Dutch, as in Language. Where one is missing, the English counts. */
 static const char *const texts[T_SAME][LANGUAGES - 1] = {
     [T_EXIT_GAME] = { "Exit Game", "Spiel beenden", "Quitter le jeu", "Salir del juego", "Esci dal gioco",
                       "Spel afsluiten" },
@@ -20,6 +20,7 @@ static const char *const texts[T_SAME][LANGUAGES - 1] = {
     [T_GRAPHICS] = { "Graphics", "Grafik", "Graphismes", "Gráficos", "Grafica", "Beeld" },
     [T_SOUND] = { "Sound", "Ton", "Son", "Sonido", "Audio", "Geluid" },
     [T_CONTROLS] = { "Controls", "Steuerung", "Commandes", "Controles", "Comandi", "Besturing" },
+    [T_ENHANCEMENTS] = { "Enhancements" },
     [T_DEFAULTS] = { "Defaults", "Standardwerte", "Valeurs par défaut", "Valores iniciales", "Valori predefiniti",
                      "Standaardwaarden" },
     [T_ON] = { "On", "Ein", "On", "Sí", "On", "Aan" },
@@ -111,6 +112,7 @@ static const char *const texts[T_SAME][LANGUAGES - 1] = {
     [T_BUTTON_PICTURES] = { "Button pictures", "Tastensymbole", "Images des boutons", "Iconos de botones",
                             "Icone dei pulsanti", "Knopafbeeldingen" },
     [T_KEYBOARD] = { "Keyboard", "Tastatur", "Clavier", "Teclado", "Tastiera", "Toetsenbord" },
+    [T_CHARGE_CAMERA] = { "Mouse camera while charging" },
 };
 
 static const char *const same[MENU_TEXTS - T_SAME] = {
@@ -155,7 +157,10 @@ void menu_key_text(int code, Language language, char *text, size_t size)
 
 const char *menu_text(MenuText text, Language language)
 {
+    const char *translated;
+
     if (text >= T_SAME)
         return same[text - T_SAME];
-    return texts[text][language == LANGUAGE_AUTOMATIC ? 0 : language - 1];
+    translated = texts[text][language == LANGUAGE_AUTOMATIC ? 0 : language - 1];
+    return translated ? translated : texts[text][0];
 }

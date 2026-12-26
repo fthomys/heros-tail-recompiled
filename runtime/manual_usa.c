@@ -38,6 +38,11 @@ static void follow(void)
     controls_follow(controls.follow);
 }
 
+static void follow_frame(void)
+{
+    controls_follow_frame(0x00144940);
+}
+
 static void follow_ball(void)
 {
     controls_follow(controls.follow_ball);
@@ -137,6 +142,7 @@ static const DiscHook hooks[] = {
     HOOK_ENTER(0x00021D00, new_game),
     HOOK_REPLACE(0x001D2200, read_pads),
     HOOK_REPLACE(0x00143BE0, follow),
+    HOOK_REPLACE(0x00144940, follow_frame),
     HOOK_REPLACE(0x001397B0, follow_ball),
     HOOK_ENTER(0x0013E3E0, controls_eyes),
     HOOK_REPLACE(0x000C4A20, direction),

@@ -76,7 +76,8 @@ Functions and variables of the program, for both versions.
 | 0x00012450 | 0x000123C0 | counts how long nothing was pressed |
 | 0x001444E0 | 0x00143BE0 | how far to turn the follow camera |
 | 0x00145240 | 0x00144940 | a frame of the follow camera |
-| 0x000FC970 | 0x000FC080 | Spyro's charge |
+| 0x000EB290 | 0x000EA9E0 | Spyro's charge |
+| 0x000FC970 | 0x000FC080 | probably his charge under water |
 | 0x0013A0F0 | 0x001397B0 | the same for the camera behind the ball |
 | 0x0013EDA0 | 0x0013E3E0 | a frame of the camera in a figure's eyes |
 | 0x0007E1D0 | 0x0007DAF0 | brings a value closer to another one |

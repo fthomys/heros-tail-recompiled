@@ -83,7 +83,7 @@ What the controllers said stays as the game read it. Keys and mouse are asked wh
 |---|---|
 | a figure's actions | the game asks for them by number, and a key answers for the numbers of its act |
 | functions that look at the controller themselves | walking, the ball, choosing a breath, some pages: the keys stand in the controller's words for as long as such a function runs (`controls_reads()`), and nobody else sees them. The hooks in `manual_<version>.c` list them ([controls.md](../game-notes/controls.md#who-looks-at-the-controller)) |
-| the camera behind the figure | the mouse adds its way to the turn of the frame and changes the pitch the camera wants; the game goes on looking after walls. After `camera-return` seconds without the mouse only the game decides |
+| the camera behind the figure | the mouse adds its way to the turn of the frame and changes the pitch the camera wants; the game goes on looking after walls. After `camera-return` seconds without the mouse only the game decides. In a charge the original turns the camera itself; with `charge-camera` the bits that say so are taken away for the camera's frame and put back after it |
 | through a figure's eyes | the mouse changes both angles |
 | guns, cannons | the mouse adds to the angles the game reads from them, and the game keeps its limits |
 | Sparx's flight | the mouse asks for the stick that turns him by its angle, as the game has no other way in |
@@ -116,7 +116,8 @@ memory of its own, because the game empties its heap with every level.
 "Exit Game" is one more line in the title's menu, added the same way. It leads to a page with a question, whose "Yes" ends
 the program.
 
-A new setting needs a line in `more_options.c` and its texts in `menu_texts.c`. A row is grey while its `off` function says
+What the original cannot do at all is switched on the page "Enhancements". A new setting needs a line in `more_options.c` and
+its texts in `menu_texts.c`; a language without one shows the English. A row is grey while its `off` function says
 so, and a page's "Defaults" sets every setting on it back.
 
 ## Threads
@@ -135,7 +136,7 @@ disc with their addresses, one a line, which `recomp arrange` reads too:
 |---|---|---|
 | `new_game` | before the game lays out a new game | `HT_START_MAP` puts another map in as the first one, to look at a level without playing up to it |
 | `language_chosen` | before the game changes its language, on the European disc | the choice in its menu goes into `settings.ini`, or the next start would be in the console's language again |
-| `read_pads`, `follow`, `follow_ball` | in place of the game's, which run inside | the keys and the mouse |
+| `read_pads`, `follow`, `follow_frame`, `follow_ball` | in place of the game's, which run inside | the keys and the mouse |
 | `menu_rows`, `game_menu_answer`, `game_menu_title_confirm`, `text` | before a menu makes its rows; in place of the game's, which run inside | [More Options](#more-options) |
 | `menu_frame` | before the frame of a menu | the mouse points at its rows |
 | `turret_angle`, `cannon_angle`, `sparx_flight` | in place of the game's, which run inside | the mouse aims |
