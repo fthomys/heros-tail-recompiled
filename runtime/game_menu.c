@@ -1,0 +1,331 @@
+#include "game_menu.h"
+
+#include <stdio.h>
+#include <string.h>
+
+#include <SDL3/SDL_stdinc.h>
+#include <xbox/xboxrecomp.h>
+
+#include "console.h"
+#include "engine.h"
+#include "imports.h"
+#include "more_options.h"
+
+/* docs/game-notes/menus.md */
+enum {
+    MENU_SIZE = 0x1C0, MENU_ROWS = 0x174, MENU_COUNT = 0x178, MENU_TITLE = 0x18C, MENU_LAST_LINE = 0x190,
+    MENU_LIST = 0x15C, MENU_FLAGS = 0x1A0, MENU_OPEN = 1, MENU_GOES_BACK = 4,
+    NEXT = 0x0, NODE_ROW = 0xC,
+
+    ROW_SIZE = 0x48, ROW_NUMBER = 0x4, ROW_CLASS = 0x10, ROW_ARCHIVE = 0x14, ROW_TEXT = 0x18, ROW_LABEL = 0x24, ROW_FLAGS = 0x44,
+    ROW_OFF = 1,
+    TEXT_ARCHIVE = 0x0100002D, TEXT_SELECT_EXIT = 0x280005BE,
+
+    ITEM_NUMBER = 0x48, ITEM_VALUE = 0x2F0, ITEM_COUNT = 0x2FC, ITEM_VALUES = 0x300,
+    ITEM_MENU = 0x2E8, ITEM_FLAGS = 0x2EC,
+
+    MENU_WORDS = 44, CHOICE_WORDS = 50,
+    IN_MENU_ROWS = 0x30, IN_MENU_FRAME = 0x40, IN_MENU_DELETE = 0x70, IN_MENU_CONFIRM = 0xA0,
+    IN_CHOICE_SET = 0xB8, IN_CHOICE_GET = 0xBC,
+
+    /* Numbers the game does not use: of our texts, those with a colon behind them, and of our rows. */
+    TEXTS = 0x2800F000, LABELS = 0x2800F800, ROWS = 0x5000, ROWS_OF_A_PAGE = 0x40, ROW_MORE = 0x5FFF,
+
+    OPTIONS_MOST = 16, TEXT_LENGTH = 64
+};
+
+/* Where the game finds our functions. */
+#define OURS 0xFE200000u
+enum { MAKE_CHOICE = 0x0, GET_CHOICE = 0x4, SET_CHOICE = 0x8, MAKE_ROWS = 0xC, CONFIRM = 0x10, KEEP = 0x14 };
+
+/* Everything of ours the game reads, for good and in memory of our own: its heap is emptied with every level. */
+static struct {
+    uint32_t menus, menu_table, choice_table, choice_class;
+    uint32_t rows, titles, last_line, values, options, label;
+    uint32_t texts[2];          /* a place for each text without and with a colon */
+} ours;
+static const GameMenuAddresses *game;
+static MenuPage making;
+static int making_row;
+
+static uint32_t menu_of(MenuPage page)
+{
+    return ours.menus + (uint32_t)page * MENU_SIZE;
+}
+
+static MenuPage page_of(uint32_t menu)
+{
+    return (MenuPage)((menu - ours.menus) / MENU_SIZE);
+}
+
+static uint32_t row_at(MenuPage page, int row)
+{
+    return ours.rows + ((uint32_t)page * PAGE_ROWS + (uint32_t)row) * ROW_SIZE;
+}
+
+static uint32_t values_at(MenuPage page, int row)
+{
+    return ours.values + ((uint32_t)page * PAGE_ROWS + (uint32_t)row) * 4 * ROW_VALUES;
+}
+
+static void copy_words(uint32_t to, uint32_t from, int count)
+{
+    for (int i = 0; i < count; i++)
+        MEM32(to + 4 * (uint32_t)i) = MEM32(from + 4 * (uint32_t)i);
+}
+
+static void describe(uint32_t row, uint32_t number, uint32_t class_record, uint32_t text, bool off)
+{
+    for (uint32_t i = 0; i < ROW_SIZE; i += 4)
+        MEM32(row + i) = 0;
+    MEM32(row) = game->row_table;
+    MEM32(row + ROW_NUMBER) = number;
+    MEM32(row + ROW_CLASS) = class_record;
+    MEM32(row + ROW_ARCHIVE) = TEXT_ARCHIVE;
+    MEM32(row + ROW_TEXT) = text;
+    MEM32(row + ROW_LABEL) = ours.label;
+    MEM32(row + ROW_FLAGS) = off ? ROW_OFF : 0;
+}
+
+static bool prepare(const GameMenuAddresses *addresses)
+{
+    static bool tried;
+    const uint32_t texts = TEXT_NUMBERS * TEXT_LENGTH * 2;
+    const uint32_t sizes[] = { PAGES * MENU_SIZE, MENU_WORDS * 4, CHOICE_WORDS * 4, 4 * 4, PAGES * PAGE_ROWS * ROW_SIZE,
+                               PAGES * ROW_SIZE, ROW_SIZE, PAGES * PAGE_ROWS * ROW_VALUES * 4, OPTIONS_MOST * ROW_SIZE, 4,
+                               texts, texts };
+    uint32_t *const places[] = { &ours.menus, &ours.menu_table, &ours.choice_table, &ours.choice_class, &ours.rows,
+                                 &ours.titles, &ours.last_line, &ours.values, &ours.options, &ours.label,
+                                 &ours.texts[0], &ours.texts[1] };
+    uint32_t size = 0, at;
+
+    if (tried)
+        return ours.menus != 0;
+    tried = true;
+    game = addresses;
+    for (size_t i = 0; i < SDL_arraysize(sizes); i++)
+        size += (sizes[i] + 15) & ~15u;
+    at = xbox_HeapAlloc(size, 16);
+    if (!at) {
+        fprintf(stderr, "[MENU] no memory for our options\n");
+        return false;
+    }
+    for (uint32_t i = 0; i < size; i += 4)
+        MEM32(at + i) = 0;
+    for (size_t i = 0; i < SDL_arraysize(sizes); i++) {
+        *places[i] = at;
+        at += (sizes[i] + 15) & ~15u;
+    }
+
+    copy_words(ours.menu_table, game->menu_table, MENU_WORDS);
+    MEM32(ours.menu_table + IN_MENU_ROWS) = OURS + MAKE_ROWS;
+    MEM32(ours.menu_table + IN_MENU_FRAME) = game->menu_frame;
+    MEM32(ours.menu_table + IN_MENU_DELETE) = OURS + KEEP;
+    MEM32(ours.menu_table + IN_MENU_CONFIRM) = OURS + CONFIRM;
+    copy_words(ours.choice_table, game->choice_table, CHOICE_WORDS);
+    MEM32(ours.choice_table + IN_CHOICE_GET) = OURS + GET_CHOICE;
+    MEM32(ours.choice_table + IN_CHOICE_SET) = OURS + SET_CHOICE;
+    copy_words(ours.choice_class, game->row_class, 4);
+    MEM32(ours.choice_class + 0xC) = OURS + MAKE_CHOICE;
+
+    engine_call(game->title_make, ours.last_line, 4, (const uint32_t[4]){ ours.label, TEXT_SELECT_EXIT, 0x28, 0x3C });
+    for (int page = 0; page < PAGES; page++) {
+        const uint32_t menu = menu_of((MenuPage)page), title = ours.titles + (uint32_t)page * ROW_SIZE;
+
+        engine_call(game->menu_init, menu, 0, NULL);
+        for (uint32_t i = 0; i < 16; i += 4)
+            MEM32(menu + MENU_LIST + i) = 0;
+        engine_call(game->menu_setup, menu, 0, NULL);
+        MEM32(menu) = ours.menu_table;
+        engine_call(game->title_make, title, 4,
+                    (const uint32_t[4]){ ours.label, TEXTS + (uint32_t)page_title((MenuPage)page), 0xF, 0x1E });
+    }
+    return true;
+}
+
+/* The game's list with one more row at its end. */
+void game_menu_options(const GameMenuAddresses *addresses)
+{
+    const uint32_t menu = g_ecx, rows = MEM32(menu + MENU_ROWS), count = MEM32(menu + MENU_COUNT);
+
+    if (!prepare(addresses) || rows == ours.options || count + 1 > OPTIONS_MOST)
+        return;
+    copy_words(ours.options, rows, (int)(count * ROW_SIZE / 4));
+    describe(ours.options + count * ROW_SIZE, ROW_MORE, game->row_class, TEXTS + (uint32_t)page_title(PAGE_ROOT), false);
+    MEM32(menu + MENU_ROWS) = ours.options;
+    MEM32(menu + MENU_COUNT) = count + 1;
+}
+
+/* A menu that closes wakes the one below it. */
+static void open_over(uint32_t menu, MenuPage page)
+{
+    const uint32_t yes = 1;
+
+    engine_call(game->hold, menu, 1, &yes);
+    MEM32(menu + MENU_FLAGS) &= ~(uint32_t)MENU_OPEN;
+    engine_call(game->attach, menu, 2, (const uint32_t[2]){ menu_of(page), 0 });
+}
+
+void game_menu_answer(void)
+{
+    if (!ours.menus || ARGUMENT(0) != ROW_MORE) {
+        library_original(game->answer);
+        return;
+    }
+    open_over(g_ecx, PAGE_ROOT);
+    g_esp += 4 + 4;
+}
+
+void game_menu_text(const GameMenuAddresses *addresses)
+{
+    const uint32_t wanted = ARGUMENT(0);
+    const bool label = wanted >= LABELS;
+    const uint32_t number = wanted - (label ? LABELS : TEXTS);
+    uint32_t place;
+    const char *text;
+    Language language;
+    int length = 0;
+
+    if (!ours.menus || wanted < TEXTS || number >= TEXT_NUMBERS) {
+        library_original(addresses->text);
+        return;
+    }
+    place = ours.texts[label] + number * TEXT_LENGTH * 2;
+    language = console_language_of(MEM8(addresses->language));
+    text = options_text((int)number, language);
+    for (uint32_t character; length < TEXT_LENGTH - 4 && (character = SDL_StepUTF8(&text, NULL)); length++)
+        MEM16(place + 2 * (uint32_t)length) = (uint16_t)(character < 0x10000 ? character : '?');
+    if (label) {
+        if (language == LANGUAGE_FRENCH)
+            MEM16(place + 2 * (uint32_t)length++) = ' ';
+        MEM16(place + 2 * (uint32_t)length++) = ':';
+        MEM16(place + 2 * (uint32_t)length++) = ' ';
+    }
+    MEM16(place + 2 * (uint32_t)length) = 0;
+    for (int i = 1; i < 3; i++)
+        if (ARGUMENT(i))
+            MEM32(ARGUMENT(i)) = 0;
+    g_eax = place;
+    g_esp += 4 + 3 * 4;
+}
+
+static int row_of(uint32_t item, MenuPage *page)
+{
+    const uint32_t number = MEM32(item + ITEM_NUMBER) - ROWS;
+
+    *page = (MenuPage)(number / ROWS_OF_A_PAGE);
+    return (int)(number % ROWS_OF_A_PAGE);
+}
+
+/* Every choice of a menu shows what is set, and what depends on another one is on or off. */
+static void refresh(uint32_t menu)
+{
+    for (uint32_t node = MEM32(menu + MENU_LIST); node; node = MEM32(node + NEXT)) {
+        const uint32_t item = MEM32(node + NODE_ROW);
+        MenuPage page;
+        const int row = row_of(item, &page);
+
+        MEM32(item + ITEM_FLAGS) = (MEM32(item + ITEM_FLAGS) & ~(uint32_t)ROW_OFF) | (row_off(page, row) ? ROW_OFF : 0);
+        if (row_kind(page, row) == ROW_CHOICE)
+            MEM32(item + ITEM_VALUE) = (uint32_t)row_value(page, row);
+    }
+}
+
+/* The game asks for the choices of a page in their order. */
+static void make_choice(void)
+{
+    const uint32_t item = engine_call(game->choice_make, 0, 0, NULL);
+
+    while (making_row < page_rows(making) && row_kind(making, making_row) != ROW_CHOICE)
+        making_row++;
+    if (item && making_row < page_rows(making)) {
+        MEM32(item) = ours.choice_table;
+        MEM32(item + ITEM_COUNT) = (uint32_t)row_values(making, making_row);
+        MEM32(item + ITEM_VALUES) = values_at(making, making_row);
+        making_row++;
+    }
+    g_eax = item;
+    g_esp += 4;
+}
+
+static void get_choice(void)
+{
+    MenuPage page;
+    const int row = row_of(g_ecx, &page);
+
+    g_eax = (uint32_t)row_value(page, row);
+    g_esp += 4;
+}
+
+static void set_choice(void)
+{
+    MenuPage page;
+    const int row = row_of(g_ecx, &page), value = (int)ARGUMENT(0);
+
+    if (value >= 0 && value < row_values(page, row) && value != row_value(page, row))
+        row_choose(page, row, value);
+    refresh(MEM32(g_ecx + ITEM_MENU));
+    g_esp += 4 + 4;
+}
+
+static void make_rows(void)
+{
+    const uint32_t menu = g_ecx;
+    const MenuPage page = page_of(menu);
+
+    for (int row = 0; row < page_rows(page); row++) {
+        const bool choice = row_kind(page, row) == ROW_CHOICE;
+        const uint32_t text = (uint32_t)row_text(page, row);
+
+        describe(row_at(page, row), ROWS + (uint32_t)page * ROWS_OF_A_PAGE + (uint32_t)row,
+                 choice ? ours.choice_class : game->row_class, choice ? LABELS + text : TEXTS + text, row_off(page, row));
+        for (int value = 0; choice && value < row_values(page, row); value++)
+            MEM32(values_at(page, row) + 4 * (uint32_t)value) = TEXTS + (uint32_t)row_value_text(page, row, value);
+    }
+    MEM32(menu + MENU_ROWS) = row_at(page, 0);
+    MEM32(menu + MENU_COUNT) = (uint32_t)page_rows(page);
+    MEM32(menu + MENU_TITLE) = ours.titles + (uint32_t)page * ROW_SIZE;
+    MEM32(menu + MENU_LAST_LINE) = ours.last_line;
+    MEM32(menu + MENU_FLAGS) |= MENU_GOES_BACK;
+    making = page;
+    making_row = 0;
+    engine_call(game->menu_rows, menu, 0, NULL);
+    g_esp += 4;
+}
+
+static void confirm(void)
+{
+    const uint32_t menu = g_ecx;
+    MenuPage page;
+    const int row = row_of(ARGUMENT(0), &page);
+    const RowKind kind = row_kind(page, row);
+
+    if (kind == ROW_PAGE) {
+        open_over(menu, row_page(page, row));
+    } else if (kind == ROW_DEFAULTS) {
+        page_defaults(page);
+        refresh(menu);
+    }
+    /* The game makes a sound for whatever is not 0. */
+    g_eax = kind != ROW_CHOICE;
+    g_esp += 4 + 4;
+}
+
+static void keep(void)
+{
+    g_eax = g_ecx;
+    g_esp += 4 + 4;
+}
+
+recomp_func_t game_menu_lookup(uint32_t va)
+{
+    switch (va - OURS) {
+    case MAKE_CHOICE: return make_choice;
+    case GET_CHOICE:  return get_choice;
+    case SET_CHOICE:  return set_choice;
+    case MAKE_ROWS:   return make_rows;
+    case CONFIRM:     return confirm;
+    case KEEP:        return keep;
+    default:          return NULL;
+    }
+}

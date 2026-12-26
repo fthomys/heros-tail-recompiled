@@ -339,6 +339,7 @@ int window_run(int (*game)(void), int visible, const char *user_folder)
         place_window();
     }
     packs_folder = user_folder;
+    packs_look(packs_folder);
     use_settings();
     controls_learn_keys();
     gpu_on_frame(frame_ready);

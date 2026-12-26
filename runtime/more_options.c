@@ -1,0 +1,194 @@
+#include "more_options.h"
+
+#include <stdlib.h>
+
+#include <SDL3/SDL_stdinc.h>
+
+#include "gamepads.h"
+#include "menu_texts.h"
+#include "packs.h"
+
+typedef struct { int value, text; } Value;
+
+typedef struct {
+    RowKind kind;
+    int text;
+    int target;                 /* a SettingId or a MenuPage */
+    const Value *values;
+    int count;
+    bool (*off)(void);
+} Row;
+
+#define CHOICE(text, setting, values, ...) { ROW_CHOICE, text, setting, values, SDL_arraysize(values), __VA_ARGS__ }
+
+static const Value on_off[] = { { 0, T_OFF }, { 1, T_ON } };
+static const Value display_modes[] = { { DISPLAY_WINDOW, T_WINDOW }, { DISPLAY_BORDERLESS, T_BORDERLESS },
+                                       { DISPLAY_FULLSCREEN, T_FULL_SCREEN } };
+static const Value sizes[] = { { 1, T_SIZE_1 }, { 2, T_SIZE_2 }, { 3, T_SIZE_3 }, { 4, T_SIZE_4 }, { 5, T_SIZE_5 },
+                               { 6, T_SIZE_6 }, { 7, T_SIZE_7 }, { 8, T_SIZE_8 } };
+static const Value scales[] = { { 0, T_AS_WINDOW }, { 1, T_SIZE_1 }, { 2, T_SIZE_2 }, { 3, T_SIZE_3 }, { 4, T_SIZE_4 },
+                                { 5, T_SIZE_5 }, { 6, T_SIZE_6 }, { 7, T_SIZE_7 }, { 8, T_SIZE_8 } };
+static const Value samples[] = { { 1, T_OFF }, { 2, T_TIMES_2 }, { 4, T_TIMES_4 }, { 8, T_TIMES_8 } };
+static const Value anisotropy[] = { { 1, T_OFF }, { 2, T_TIMES_2 }, { 4, T_TIMES_4 }, { 8, T_TIMES_8 },
+                                    { 16, T_TIMES_16 } };
+#ifdef _WIN32
+static const Value renderers[] = { { 0, T_AUTOMATIC }, { 1, T_VULKAN }, { 2, T_DIRECT3D } };
+#endif
+static const Value speakers[] = { { SOUND_AUTOMATIC, T_AUTOMATIC }, { SOUND_STEREO, T_STEREO },
+                                  { SOUND_SURROUND, T_SURROUND }, { SOUND_PRO_LOGIC, T_PRO_LOGIC }, { SOUND_MONO, T_MONO } };
+static const Value speeds[] = { { 25, T_PERCENT_25 }, { 50, T_PERCENT_50 }, { 75, T_PERCENT_75 }, { 100, T_PERCENT_100 },
+                                { 125, T_PERCENT_125 }, { 150, T_PERCENT_150 }, { 200, T_PERCENT_200 },
+                                { 300, T_PERCENT_300 }, { 400, T_PERCENT_400 } };
+static const Value directions[] = { { 0, T_NORMAL }, { 1, T_REVERSED } };
+static const Value returns[] = { { 0, T_NEVER }, { 1, T_SECONDS_1 }, { 2, T_SECONDS_2 }, { 3, T_SECONDS_3 },
+                                 { 5, T_SECONDS_5 }, { 10, T_SECONDS_10 } };
+static const Value shoulders[] = { { 1, T_LB_RB }, { 0, T_LT_RT } };
+static const Value buttons[] = {
+    { 0, T_AUTOMATIC }, { 1 + BUTTONS_KEYS, T_KEYBOARD }, { 1 + BUTTONS_XBOX_TODAY, T_XBOX_ONE },
+    { 1 + BUTTONS_XBOX_360, T_XBOX_360 }, { 1 + BUTTONS_XBOX, T_XBOX }, { 1 + BUTTONS_PLAYSTATION_5, T_PLAYSTATION_5 },
+    { 1 + BUTTONS_PLAYSTATION_4, T_PLAYSTATION_4 }, { 1 + BUTTONS_PLAYSTATION, T_PLAYSTATION_2 },
+    { 1 + BUTTONS_SWITCH, T_SWITCH }, { 1 + BUTTONS_GAMECUBE, T_GAMECUBE }
+};
+
+static bool covers_the_screen(void)
+{
+    return setting(SETTING_FULLSCREEN) != DISPLAY_WINDOW;
+}
+
+static bool no_packs(void)
+{
+    return packs_choices() == 1;
+}
+
+static bool mouse_is_free(void)
+{
+    return !setting(SETTING_MOUSE_CAMERA);
+}
+
+static const Row root[] = {
+    { ROW_PAGE, T_DISPLAY, PAGE_DISPLAY }, { ROW_PAGE, T_GRAPHICS, PAGE_GRAPHICS }, { ROW_PAGE, T_SOUND, PAGE_SOUND },
+    { ROW_PAGE, T_CONTROLS, PAGE_CONTROLS }
+}, display[] = {
+    CHOICE(T_MODE, SETTING_FULLSCREEN, display_modes, NULL),
+    CHOICE(T_WINDOW_SIZE, SETTING_WINDOW_SIZE, sizes, covers_the_screen),
+    CHOICE(T_VSYNC, SETTING_VSYNC, on_off, NULL),
+    { ROW_DEFAULTS, T_DEFAULTS }
+}, graphics[] = {
+    CHOICE(T_RESOLUTION, SETTING_RENDER_SCALE, scales, NULL),
+    CHOICE(T_SMOOTH_EDGES, SETTING_ANTI_ALIASING, samples, NULL),
+    CHOICE(T_SHARP_TEXTURES, SETTING_ANISOTROPY, anisotropy, NULL),
+    { ROW_CHOICE, T_TEXTURE_PACK, SETTING_TEXTURE_PACKS, NULL, 0, no_packs },
+#ifdef _WIN32
+    CHOICE(T_RENDERER, SETTING_GRAPHICS, renderers, NULL),
+#endif
+    { ROW_DEFAULTS, T_DEFAULTS }
+}, sound[] = {
+    CHOICE(T_SPEAKERS, SETTING_SOUND_MODE, speakers, NULL),
+    { ROW_DEFAULTS, T_DEFAULTS }
+}, controls[] = {
+    CHOICE(T_MOUSE_CAMERA, SETTING_MOUSE_CAMERA, on_off, NULL),
+    CHOICE(T_MOUSE_SPEED, SETTING_MOUSE_SPEED, speeds, mouse_is_free),
+    CHOICE(T_MOUSE_Y, SETTING_MOUSE_INVERT, directions, mouse_is_free),
+    CHOICE(T_CAMERA_RETURN, SETTING_CAMERA_RETURN, returns, mouse_is_free),
+    CHOICE(T_SHOULDERS, SETTING_SHOULDER_BUTTONS, shoulders, NULL),
+    CHOICE(T_BUTTON_PICTURES, SETTING_BUTTON_PICTURES, buttons, NULL),
+    { ROW_DEFAULTS, T_DEFAULTS }
+};
+
+static const struct { int title; const Row *rows; int count; } pages[PAGES] = {
+    [PAGE_ROOT] = { T_MORE_OPTIONS, root, SDL_arraysize(root) },
+    [PAGE_DISPLAY] = { T_DISPLAY, display, SDL_arraysize(display) },
+    [PAGE_GRAPHICS] = { T_GRAPHICS, graphics, SDL_arraysize(graphics) },
+    [PAGE_SOUND] = { T_SOUND, sound, SDL_arraysize(sound) },
+    [PAGE_CONTROLS] = { T_CONTROLS, controls, SDL_arraysize(controls) }
+};
+
+static const Row *row_of(MenuPage page, int row)
+{
+    return &pages[page].rows[row];
+}
+
+int page_title(MenuPage page)
+{
+    return pages[page].title;
+}
+
+int page_rows(MenuPage page)
+{
+    return pages[page].count;
+}
+
+RowKind row_kind(MenuPage page, int row)
+{
+    return row_of(page, row)->kind;
+}
+
+int row_text(MenuPage page, int row)
+{
+    return row_of(page, row)->text;
+}
+
+bool row_off(MenuPage page, int row)
+{
+    return row_of(page, row)->off && row_of(page, row)->off();
+}
+
+MenuPage row_page(MenuPage page, int row)
+{
+    return (MenuPage)row_of(page, row)->target;
+}
+
+int row_values(MenuPage page, int row)
+{
+    const Row *found = row_of(page, row);
+
+    return found->target == SETTING_TEXTURE_PACKS ? SDL_min(packs_choices(), ROW_VALUES) : found->count;
+}
+
+int row_value_text(MenuPage page, int row, int value)
+{
+    const Row *found = row_of(page, row);
+
+    if (found->target != SETTING_TEXTURE_PACKS)
+        return found->values[value].text;
+    return packs_name(value) ? TEXT_PACKS + value : value ? T_ALL : T_OFF;
+}
+
+/* The nearest one for a number somebody wrote into settings.ini. */
+int row_value(MenuPage page, int row)
+{
+    const Row *found = row_of(page, row);
+    const int now = setting((SettingId)found->target);
+    int nearest = 0;
+
+    if (found->target == SETTING_TEXTURE_PACKS)
+        return packs_choice();
+    for (int i = 1; i < found->count; i++)
+        if (abs(found->values[i].value - now) < abs(found->values[nearest].value - now))
+            nearest = i;
+    return nearest;
+}
+
+void row_choose(MenuPage page, int row, int value)
+{
+    const Row *found = row_of(page, row);
+
+    if (found->target == SETTING_TEXTURE_PACKS)
+        packs_choose(value);
+    else
+        setting_change((SettingId)found->target, found->values[value].value);
+}
+
+void page_defaults(MenuPage page)
+{
+    for (int i = 0; i < pages[page].count; i++)
+        if (pages[page].rows[i].kind == ROW_CHOICE)
+            setting_change((SettingId)pages[page].rows[i].target, setting_default((SettingId)pages[page].rows[i].target));
+}
+
+const char *options_text(int number, Language language)
+{
+    if (number >= TEXT_PACKS)
+        return packs_name(number - TEXT_PACKS) ? packs_name(number - TEXT_PACKS) : "";
+    return number >= 0 && number < MENU_TEXTS ? menu_text((MenuText)number, language) : "";
+}

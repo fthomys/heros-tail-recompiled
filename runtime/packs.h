@@ -11,6 +11,8 @@ void packs_look(const char *user_folder);
 int packs_choices(void);
 /* The one that is set. */
 int packs_choice(void);
+/* From 0 to packs_choices() - 1. */
+void packs_choose(int choice);
 /* The next one, none after the last. Returns it. */
 int packs_next(void);
 /* The folder in UTF-8, NULL for none and for all together. */

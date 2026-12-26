@@ -12,7 +12,7 @@
 #define IMPORT_PS_CREATE_SYSTEM_THREAD_EX IMPORT(60)
 #define IMPORT_AV_SEND_TV_ENCODER_OPTION IMPORT(99)
 
-/* Above every import: where new threads start (guest_threads.c). */
+/* Above every import: where new threads start (guest_threads.c). game_menu.c has more of them behind it. */
 #define THREAD_START 0xFE100000u
 
 /* Argument n of a guest function at its entry. */

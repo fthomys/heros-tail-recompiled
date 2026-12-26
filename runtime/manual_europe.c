@@ -3,6 +3,7 @@
 #include "d3d.h"
 #include "disc.h"
 #include "disc_constants.h"
+#include "game_menu.h"
 #include "imports.h"
 #include "menu_pointer.h"
 #include "recomp_types.h"
@@ -73,6 +74,23 @@ static void menu_frame(void)
     menu_pointer_menu(&menus);
 }
 
+static const GameMenuAddresses more_options = {
+    .text = 0x00017860, .language = 0x0042BDA4, .row_table = 0x002F009C, .row_class = 0x00337144,
+    .choice_table = 0x002F0448, .choice_make = 0x00015330, .menu_table = 0x002F0398,
+    .menu_init = 0x00012680, .menu_setup = 0x00014280, .menu_frame = 0x001AF330, .menu_rows = 0x001AF9B0,
+    .title_make = 0x000148D0, .hold = 0x00022BC0, .attach = 0x00014DD0, .answer = 0x00015280
+};
+
+static void options_rows(void)
+{
+    game_menu_options(&more_options);
+}
+
+static void text(void)
+{
+    game_menu_text(&more_options);
+}
+
 static const DiscHook hooks[] = {
     HOOK_ENTER(0x00283EC0, device_made),
     HOOK_ENTER(0x00022080, new_game),
@@ -90,6 +108,9 @@ static const DiscHook hooks[] = {
     HOOK_REPLACE(0x00115160, sparx_flight),
     HOOK_ENTER(0x000179C0, language_chosen),
     HOOK_ENTER(0x001AF330, menu_frame),
+    HOOK_ENTER(0x000149C0, options_rows),
+    HOOK_REPLACE(0x00015280, game_menu_answer),
+    HOOK_REPLACE(0x00017860, text),
 };
 
 const Disc disc_europe = {

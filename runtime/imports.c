@@ -3,6 +3,7 @@
 #include <stdio.h>
 
 #include "crash.h"
+#include "game_menu.h"
 
 /* Halts a console. The game's exit() and abort() end here. */
 static void on_ke_bug_check(void)
@@ -21,6 +22,6 @@ recomp_func_t imports_lookup(uint32_t va)
     case IMPORT_NT_CREATE_FILE: return on_nt_create_file;
     case IMPORT_PS_CREATE_SYSTEM_THREAD_EX: return on_ps_create_system_thread_ex;
     case THREAD_START: return on_thread_start;
-    default: return NULL;
+    default: return game_menu_lookup(va);
     }
 }

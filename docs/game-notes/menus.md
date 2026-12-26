@@ -34,6 +34,34 @@ the menu. Rows with something to change do other things there:
 | `MenuItem_OneOf` | 0x00014D60 | left and right change the value through the functions at +0xC0 and +0xC4. A does nothing |
 | `MenuItem_Level` | 0x00015980 | left and right move the bar, the function at +0xBC sets the volume. The bar begins 6 pixels inside the row's box |
 
+## How a menu is made
+
+The function at +0x30 of a menu makes its rows (0x001AF9B0) from descriptions, 0x48 bytes each:
+
+| Menu | What |
+|---|---|
+| +0x174, +0x178 | the descriptions of the rows, and how many |
+| +0x18C, +0x190 | that of the title and of the last line; 0x000148D0 makes these two from a name, a text and the room above and below |
+
+| Description | What |
+|---|---|
+| +0x00 | 0x002F009C, a table whose function at +0x10 makes the row |
+| +0x04 | the row's number |
+| +0x10 | the record of its class, whose last word makes the object |
+| +0x14, +0x18 | the archive of the texts, 0x0100002D, and the text's number |
+| +0x24 | a name nobody sees |
+| +0x44 | what the row has at +0x2EC |
+
+`MenuItem_OneOf` shows its text and one of several others behind it, and is as wide as its widest value. It has their
+number at +0x2FC and a list of text numbers at +0x300. The functions at +0xB8 and +0xBC set and get the value. Its
+subclasses are nothing more than these four things.
+
+0x00017860 finds a text by its number in the language at 0x0042BDA4 and returns it as UTF-16.
+
+"Language" lays another menu over the options: 0x00022BC0 lets the options wait, their bit 1 at +0x1A0 is taken away, and
+0x00014DD0 hangs the new menu below them. The new one's function at +0x48 wakes the options when it closes. The US disc
+has that menu too, but nothing opens it.
+
 ## Rows that are buttons
 
 `GUI_ButtonMenu`, `GUI_Confirm` and, with bit 1 at +0x1D0, `MemCardMenu` do not choose a row. Each row is a button, and a

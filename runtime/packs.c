@@ -79,12 +79,17 @@ int packs_choice(void)
     return 0;
 }
 
+void packs_choose(int choice)
+{
+    if (choice >= 0 && choice < packs_choices() && packs_choices() > 1)
+        setting_change(SETTING_TEXTURE_PACKS, !choice ? 0 : packs_name(choice) ? texture_pack_key(packs_name(choice))
+                                              : TEXTURE_PACKS_ALL);
+}
+
 int packs_next(void)
 {
     const int next = (packs_choice() + 1) % packs_choices();
 
-    if (packs_choices() > 1)
-        setting_change(SETTING_TEXTURE_PACKS, !next ? 0 : packs_name(next) ? texture_pack_key(packs_name(next))
-                                              : TEXTURE_PACKS_ALL);
+    packs_choose(next);
     return next;
 }

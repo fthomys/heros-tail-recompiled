@@ -52,6 +52,14 @@ void console_language_chosen(uint32_t language)
             setting_change(SETTING_LANGUAGE, i);
 }
 
+Language console_language_of(uint32_t language)
+{
+    for (int i = LANGUAGE_ENGLISH; i < LANGUAGES; i++)
+        if (disc->languages && game_language[i] == language)
+            return (Language)i;
+    return LANGUAGE_ENGLISH;
+}
+
 /* The game asks for it once at the start. */
 static uint32_t language(void)
 {

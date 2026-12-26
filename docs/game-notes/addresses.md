@@ -96,6 +96,15 @@ Functions and variables of the program, for both versions.
 | 0x00154C40 | 0x001542E0 | plays a sound: 0x1AF00010 for another row, 0x1AF00017 for a change |
 | 0x00014D60 | 0x00014C60 | a frame of a row with one of several values |
 | 0x00015980 | 0x000157A0 | a frame of a row with a bar |
+| 0x000149C0, 0x00015280 | 0x000148E0, 0x00013E90 | makes the rows of the options, answers the one that was confirmed |
+| 0x001AF9B0 | 0x001AECC0 | makes the rows of any menu |
+| 0x00017860 | 0x00017610 | finds a text by its number |
+| 0x0042BDA4 | 0x0042ADD4 | the language |
+| 0x002F009C | 0x002EF1FC | table of functions of a row's description |
+| 0x000148D0 | 0x00014890 | makes the description of a title |
+| 0x00012680, 0x00014280 | 0x000125F0, 0x00014210 | make a menu in memory |
+| 0x00015330 | 0x00015150 | makes a `MenuItem_OneOf` |
+| 0x00022BC0, 0x00014DD0 | 0x00022840, 0x000260F0 | lets a menu wait, lays another over it |
 | 0x0034F648 | 0x0034E6C0 | the buttons of questions |
 | 0x00349500 | 0x00348578 | the buttons for saving |
 | 0x003494E0 | none | the same in the order of the rows |

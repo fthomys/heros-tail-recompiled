@@ -50,6 +50,7 @@ set(RUNTIME_SOURCES
     runtime/disc.c
     runtime/engine.c
     runtime/files.c
+    runtime/game_menu.c
     runtime/gamepads.c
     runtime/guest_threads.c
     runtime/imports.c
@@ -59,6 +60,8 @@ set(RUNTIME_SOURCES
     runtime/manual_europe.c
     runtime/manual_usa.c
     runtime/menu_pointer.c
+    runtime/menu_texts.c
+    runtime/more_options.c
     runtime/packs.c
     runtime/sha256.c
     runtime/sound_device.c

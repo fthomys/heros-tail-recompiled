@@ -25,6 +25,8 @@ The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
 |---|---|
 | `controls.c`, `keys.h` | [keyboard and mouse](#keyboard-and-mouse) |
 | `menu_pointer.c` | the mouse in [menus](#keyboard-and-mouse) |
+| `more_options.c`, `menu_texts.c` | the pages behind [More Options](#more-options), their texts in six languages |
+| `game_menu.c` | puts those pages into the game |
 | `engine.c` | names of the game's classes, and calls of its functions |
 | `button_pictures.c` | the buttons in the game's texts as they look on the controller in use, by changing the [table](../game-notes/archives.md#button-pictures) of the letters. What the disc has no picture for is drawn by `key_art.c` and shown by the renderer in the place of a button of a console nobody uses |
 | `key_art.c` | draws keys, the mouse and today's buttons, as large as the picture is drawn, from the stone and the font on the player's disc. The names of the keys come from the window's thread, which alone may ask SDL for them |
@@ -89,6 +91,25 @@ mouse button is Spyro's breath, Hunter's bow and Sgt. Byrd's missiles.
 The window's thread notes what is down and counts presses, so that one shorter than a frame is not lost; the game's
 thread takes both when it reads the controllers.
 
+## More Options
+
+The last line of the game's options leads to pages of our own. They are menus and rows of the game's classes
+([menus.md](../game-notes/menus.md#how-a-menu-is-made)): the game draws them, moves through them, makes the sounds and
+closes them, and `menu_pointer.c` finds their rows like any others.
+
+| Part | How |
+|---|---|
+| the line in the options | the game's list of descriptions is copied with one more at its end |
+| pages | objects like the one of "Language", with four functions of ours in their table: what rows there are, what happens on confirming, any menu's frame, and one that never deletes them |
+| settings | `MenuItem_OneOf` with two functions of ours, which read and change a setting |
+| texts | numbers from 0x2800F000 on, which the game does not use, are answered by `options_text()` |
+
+The game reaches our functions by addresses from 0xFE200000 on, as it does the kernel's. What it reads of ours lies in
+memory of its own, because the game empties its heap with every level.
+
+A new setting needs a line in `more_options.c` and its texts in `menu_texts.c`. A row is grey while its `off` function says
+so, and a page's "Defaults" sets every setting on it back.
+
 ## Threads
 
 The program's main thread belongs to the window, as macOS demands. The
@@ -106,6 +127,7 @@ disc with their addresses, one a line, which `recomp arrange` reads too:
 | `new_game` | before the game lays out a new game | `HT_START_MAP` puts another map in as the first one, to look at a level without playing up to it |
 | `language_chosen` | before the game changes its language, on the European disc | the choice in its menu goes into `settings.ini`, or the next start would be in the console's language again |
 | `read_pads`, `follow`, `follow_ball` | in place of the game's, which run inside | the keys and the mouse |
+| `options_rows`, `game_menu_answer`, `text` | before the options make their rows; in place of the game's, which run inside | [More Options](#more-options) |
 | `menu_frame` | before the frame of a menu | the mouse points at its rows |
 | `turret_angle`, `cannon_angle`, `sparx_flight` | in place of the game's, which run inside | the mouse aims |
 | `controls_figure`, `controls_cannon`, `controls_eyes`, `controls_ease`, `controls_title` | before the game's | who is played, the camera in his eyes, how fast the camera may tilt, that START is awaited |

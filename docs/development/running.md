@@ -25,7 +25,8 @@ make run GAME=usa ARGS="--window-size 3"
 ## Settings
 
 They are in `settings.ini` in the user folder (`runtime/settings.c`) and take effect while
-the game runs. Each is an option as well, which then counts for this run only. The defaults
+the game runs. Most can be changed in the game, under Options and then More Options. Each is an option as well, which
+then counts for this run only. The defaults
 give the picture of the Xbox.
 
 | Setting | Default | Meaning |

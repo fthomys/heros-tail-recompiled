@@ -18,6 +18,7 @@ typedef struct {
     int saved;
     SDL_AtomicInt value;
     int overridden;
+    int standard;               /* what `saved` was before the file was read */
 } Setting;
 
 #define KEY_ROWS(name, text, first, second) \
@@ -61,6 +62,11 @@ int settings_find(const char *name)
 int setting_allows(SettingId id, int value)
 {
     return value >= settings[id].low && value <= settings[id].high;
+}
+
+int setting_default(SettingId id)
+{
+    return settings[id].standard;
 }
 
 int setting(SettingId id)
@@ -147,6 +153,8 @@ void settings_load(const char *folder)
 
     lock = SDL_CreateMutex();
     SDL_CreateDirectory(folder);
+    for (int i = 0; i < SETTINGS; i++)
+        settings[i].standard = settings[i].saved;
     snprintf(path, sizeof path, "%s/settings.ini", folder);
     file = fopen(path, "r");
     if (!file)
