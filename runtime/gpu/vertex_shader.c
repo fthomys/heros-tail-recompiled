@@ -78,7 +78,8 @@ static const char *const helpers =
     "    return vec4(1.0, max(s.x, 0.0),\n"
     "                s.x > 0.0 ? pow(max(s.y, 0.0), power) : 0.0, 1.0);\n"
     "}\n"
-    "vec4 constant(int i) { return c[i >= 0 && i < 192 ? i : 0]; }\n"
+    /* Not "constant": Metal has that as a keyword, and SPIRV-Cross keeps the name. */
+    "vec4 indexed(int i) { return c[i >= 0 && i < 192 ? i : 0]; }\n"
     "float fog_factor(float d) {\n"
     "    int mode = int(fog.z);\n"
     "    float f;\n"
@@ -150,7 +151,7 @@ static void source_text(char *out, size_t size, const uint32_t *ins, int which)
     else if (kind == SOURCE_INPUT)
         snprintf(base, sizeof base, "v%u", field(ins, 1, 9, 4));
     else if (field(ins, 3, 1, 1))
-        snprintf(base, sizeof base, "constant(a0 + %u)", constant);
+        snprintf(base, sizeof base, "indexed(a0 + %u)", constant);
     else
         snprintf(base, sizeof base, "c[%u]", constant < VERTEX_CONSTANTS ? constant : 0);
     snprintf(out, size, "%s%s.%c%c%c%c", negative ? "-" : "", base,
