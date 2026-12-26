@@ -54,8 +54,8 @@ the order. A box counts for both discs unless it says otherwise.
   - [x] confirming, going back and changing values in menus
   - [ ] seen at work: Hunter, swimming, the shop, the cannons, the wheel through the breaths
 - [x] The mouse aims the guns and steers Sparx. The cannons on their pedestals work the same way and were not tried
-- [ ] The mouse turns the camera while charging too. It does nothing then, seen by the owner. First to find out: whether
-      0x001444E0 runs during a charge and whether the right stick turns the camera then. If not, the original holds it still
+- [ ] The mouse turns the camera while charging too. It does nothing then, seen by the owner. The original pulls the
+      camera behind Spyro there ([controls.md](game-notes/controls.md#cameras)), so this would be an addition
 - [ ] Keyboard and mouse played by hand: the feel of the mouse, its capture and return, and whether a key's picture in a
       hint is ever empty again
 - [ ] "START to Continue" in the pause menu names the key. It is plain text and no button picture

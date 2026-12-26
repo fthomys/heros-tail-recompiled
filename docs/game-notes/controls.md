@@ -84,6 +84,17 @@ Every camera is a class of its own. These two follow the player:
 Without any button or stick for 120 frames, counted at +0x38C, the follow camera goes behind the figure, unless the
 option "Camera" says passive.
 
+What 0x001444E0 answers does not always count. 0x00145240, the camera's frame, looks at the bits at +0x388:
+
+| Bits | What happens to the turn |
+|---|---|
+| 0x1, 0x40 | replaced: the camera goes behind the figure, after the 120 frames or because the right stick was pressed |
+| 0x23300 | replaced: a tenth of the way behind the figure in every frame |
+| 0x400 | replaced as long as it is below 0.0025 radian a frame |
+
+Spyro's charge (0x000FC970) sets 0x200 of these once he is at full speed, and clears it at the end. By the code neither the
+right stick nor the mouse turns the camera then; not yet seen in a run.
+
 ## Guns, cannons and Sparx
 
 | What | How it is aimed |
