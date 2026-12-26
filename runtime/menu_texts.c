@@ -20,7 +20,7 @@ static const char *const texts[T_SAME][LANGUAGES - 1] = {
     [T_GRAPHICS] = { "Graphics", "Grafik", "Graphismes", "Gráficos", "Grafica", "Beeld" },
     [T_SOUND] = { "Sound", "Ton", "Son", "Sonido", "Audio", "Geluid" },
     [T_CONTROLS] = { "Controls", "Steuerung", "Commandes", "Controles", "Comandi", "Besturing" },
-    [T_ENHANCEMENTS] = { "Enhancements" },
+    [T_ENHANCEMENTS] = { "Enhancements", "Verbesserungen", "Améliorations", "Mejoras", "Miglioramenti", "Verbeteringen" },
     [T_DEFAULTS] = { "Defaults", "Standardwerte", "Valeurs par défaut", "Valores iniciales", "Valori predefiniti",
                      "Standaardwaarden" },
     [T_ON] = { "On", "Ein", "On", "Sí", "On", "Aan" },
@@ -112,7 +112,8 @@ static const char *const texts[T_SAME][LANGUAGES - 1] = {
     [T_BUTTON_PICTURES] = { "Button pictures", "Tastensymbole", "Images des boutons", "Iconos de botones",
                             "Icone dei pulsanti", "Knopafbeeldingen" },
     [T_KEYBOARD] = { "Keyboard", "Tastatur", "Clavier", "Teclado", "Tastiera", "Toetsenbord" },
-    [T_CHARGE_CAMERA] = { "Mouse camera while charging" },
+    [T_CHARGE_CAMERA] = { "Mouse camera while charging", "Mauskamera beim Rammen", "Caméra souris en charge",
+                          "Cámara con ratón al embestir", "Telecamera mouse in carica", "Muiscamera bij rammen" },
 };
 
 static const char *const same[MENU_TEXTS - T_SAME] = {

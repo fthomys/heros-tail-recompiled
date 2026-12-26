@@ -100,7 +100,6 @@ decided.
       that it looks like the original team's work:
   - [x] how the game builds its options written down in the [game notes](game-notes/menus.md#how-a-menu-is-made)
   - [x] pages for Display, Graphics, Sound, Controls, Keys and Enhancements
-  - [ ] "Enhancements" and its row in the other five languages, English so far
   - [ ] pages for Performance and System once there is something for them
   - [x] the game's own pages, fonts, cursor, movements, sounds and button pictures, loaded from the player's copy
         while it runs
