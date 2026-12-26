@@ -310,6 +310,232 @@
     X(NOT_WRITTEN, "The file could not be written.", "Die Datei ließ sich nicht schreiben.", \
       "Le fichier n'a pas pu être écrit.", "No se ha podido escribir el archivo.", "Impossibile scrivere il file.", \
       "Het bestand kon niet worden geschreven.") \
+    X(PACKS, "Texture packs", "Texturpakete", "Packs de textures", "Paquetes de texturas", "Pacchetti texture", \
+      "Textuurpakketten") \
+    X(REMASTER, "Remaster", "Remaster", "Remaster", "Remaster", "Remaster", "Remaster") \
+    X(ORIGINALS, "The originals", "Die Originale", "Les originaux", "Los originales", "Gli originali", "De originelen") \
+    X(PICTURES_MB, "%d pictures, %d MB", "%d Bilder, %d MB", "%d images, %d Mo", "%d imágenes, %d MB", \
+      "%d immagini, %d MB", "%d beelden, %d MB") \
+    X(PICTURES_GB, "%d pictures, %d.%d GB", "%d Bilder, %d,%d GB", "%d images, %d,%d Go", "%d imágenes, %d,%d GB", \
+      "%d immagini, %d,%d GB", "%d beelden, %d,%d GB") \
+    X(NO_PACK, "The game's own textures", "Die eigenen Texturen des Spiels", "Les textures du jeu", \
+      "Las texturas del juego", "Le texture del gioco", "De texturen van het spel") \
+    X(ABOUT_NO_PACK, "As on the disc.", "Wie auf der Disc.", "Comme sur le disque.", "Como en el disco.", \
+      "Come sul disco.", "Zoals op de disc.") \
+    X(ALL_PACKS, "All packs together", "Alle Pakete zusammen", "Tous les packs ensemble", "Todos los paquetes juntos", \
+      "Tutti i pacchetti insieme", "Alle pakketten samen") \
+    X(ABOUT_ALL_PACKS, "Where two have the same texture, the first by name counts.", \
+      "Haben zwei dieselbe Textur, zählt das erste nach dem Namen.", \
+      "Si deux packs ont la même texture, le premier par ordre de nom compte.", \
+      "Si dos tienen la misma textura, cuenta el primero por nombre.", \
+      "Se due hanno la stessa texture, conta il primo per nome.", \
+      "Hebben twee dezelfde textuur, dan telt de eerste op naam.") \
+    X(ABOUT_ONE_PACK, "Choose it to play with it. In the game, F9 switches between the packs.", \
+      "Wähle es aus, um damit zu spielen. Im Spiel wechselt F9 zwischen den Paketen.", \
+      "Choisissez-le pour jouer avec. Dans le jeu, F9 passe d'un pack à l'autre.", \
+      "Elígelo para jugar con él. En el juego, F9 cambia de paquete.", \
+      "Sceglilo per giocarci. Nel gioco, F9 passa da un pacchetto all'altro.", \
+      "Kies het om ermee te spelen. In het spel wisselt F9 tussen de pakketten.") \
+    X(ABOUT_PACK_MISSING, "%d textures are still missing in it. The page Remaster goes on with them.", \
+      "%d Texturen fehlen darin noch. Auf der Seite Remaster geht es damit weiter.", \
+      "Il y manque encore %d textures. La page Remaster les reprend.", \
+      "Aún le faltan %d texturas. La página Remaster continúa con ellas.", \
+      "Mancano ancora %d texture. La pagina Remaster va avanti con quelle.", \
+      "Er ontbreken nog %d texturen. De pagina Remaster gaat ermee verder.") \
+    X(NO_PACKS_YET, "There is no pack yet. The page Remaster makes one from your disc.", \
+      "Es gibt noch kein Paket. Die Seite Remaster macht eines aus deiner Disc.", \
+      "Il n'y a pas encore de pack. La page Remaster en fait un à partir de votre disque.", \
+      "Aún no hay ningún paquete. La página Remaster hace uno con tu disco.", \
+      "Non c'è ancora nessun pacchetto. La pagina Remaster ne crea uno dal tuo disco.", \
+      "Er is nog geen pakket. De pagina Remaster maakt er een van je disc.") \
+    X(ABOUT_PACKS_FOLDER, "Each folder in it is a pack, with a PNG file for each texture it changes.", \
+      "Jeder Ordner darin ist ein Paket, mit einer PNG-Datei für jede Textur, die es ändert.", \
+      "Chaque dossier est un pack, avec un fichier PNG pour chaque texture qu'il change.", \
+      "Cada carpeta es un paquete, con un archivo PNG por cada textura que cambia.", \
+      "Ogni cartella è un pacchetto, con un file PNG per ogni texture che cambia.", \
+      "Elke map erin is een pakket, met een PNG-bestand voor elke textuur die het verandert.") \
+    X(DELETE, "Delete", "Löschen", "Supprimer", "Eliminar", "Elimina", "Verwijderen") \
+    X(FOR_GOOD, "The folder and everything in it are gone for good.", "Der Ordner und alles darin ist endgültig weg.", \
+      "Le dossier et tout son contenu disparaissent pour de bon.", \
+      "La carpeta y todo lo que contiene desaparecen para siempre.", \
+      "La cartella e tutto il contenuto spariscono per sempre.", "De map en alles erin zijn dan voorgoed weg.") \
+    X(NOT_DELETED, "Not all of the pack could be deleted.", "Nicht alles vom Paket ließ sich löschen.", \
+      "Tout le pack n'a pas pu être supprimé.", "No se ha podido eliminar todo el paquete.", \
+      "Non è stato possibile eliminare tutto il pacchetto.", "Niet alles van het pakket kon worden verwijderd.") \
+    X(NEEDS_DISC, "The remaster is made from your own disc. Set one up first.", \
+      "Der Remaster entsteht aus deiner eigenen Disc. Richte zuerst eine ein.", \
+      "Le remaster est fait à partir de votre propre disque. Installez-en d'abord un.", \
+      "El remaster se hace con tu propio disco. Primero configura uno.", \
+      "Il remaster nasce dal tuo disco. Prima configurane uno.", \
+      "De remaster wordt van je eigen disc gemaakt. Stel er eerst een in.") \
+    X(MODEL, "Model", "Modell", "Modèle", "Modelo", "Modello", "Model") \
+    X(MODEL_FROM, "%s by %s, %s.", "%s von %s, %s.", "%s de %s, %s.", "%s de %s, %s.", "%s di %s, %s.", \
+      "%s van %s, %s.") \
+    X(MODEL_NOT_SOLD, "%s by %s, %s: what it makes may not be sold.", \
+      "%s von %s, %s: Was es macht, darf nicht verkauft werden.", \
+      "%s de %s, %s : ce qu'il produit ne peut pas être vendu.", \
+      "%s de %s, %s: lo que hace no se puede vender.", "%s di %s, %s: ciò che crea non può essere venduto.", \
+      "%s van %s, %s: wat het maakt, mag niet worden verkocht.") \
+    X(ABOUT_ULTRASHARP, "Sharp, invents little.", "Scharf, erfindet wenig.", "Net, invente peu.", \
+      "Nítido, inventa poco.", "Nitido, inventa poco.", "Scherp, verzint weinig.") \
+    X(ABOUT_HDCUBE, "Recommended for this game: smooth and clear, takes the pattern of the compression out.", \
+      "Für dieses Spiel empfohlen: glatt und klar, nimmt das Muster der Kompression heraus.", \
+      "Recommandé pour ce jeu : lisse et clair, enlève les traces de compression.", \
+      "Recomendado para este juego: liso y claro, quita el patrón de la compresión.", \
+      "Consigliato per questo gioco: liscio e chiaro, toglie le tracce della compressione.", \
+      "Aanbevolen voor dit spel: glad en helder, haalt het patroon van de compressie eruit.") \
+    X(ABOUT_REMACRI, "The sharpest, invents the most.", "Am schärfsten, erfindet am meisten.", \
+      "Le plus net, invente le plus.", "El más nítido, inventa más.", "Il più nitido, inventa di più.", \
+      "Het scherpst, verzint het meest.") \
+    X(ABOUT_NOMOS, "Soft and clean, closest to the original.", "Weich und sauber, am nächsten am Original.", \
+      "Doux et propre, le plus proche de l'original.", "Suave y limpio, el más cercano al original.", \
+      "Morbido e pulito, il più vicino all'originale.", "Zacht en schoon, het dichtst bij het origineel.") \
+    X(REMASTER_HOW, "Your graphics card draws every texture of your disc again, four times as large. The result is a " \
+      "texture pack and stays on this computer.", \
+      "Deine Grafikkarte zeichnet jede Textur deiner Disc neu, viermal so groß. Heraus kommt ein Texturpaket, das auf " \
+      "diesem Computer bleibt.", \
+      "Votre carte graphique redessine chaque texture de votre disque, quatre fois plus grande. Il en résulte un pack " \
+      "de textures qui reste sur cet ordinateur.", \
+      "Tu tarjeta gráfica vuelve a dibujar cada textura de tu disco, cuatro veces más grande. El resultado es un " \
+      "paquete de texturas que se queda en este ordenador.", \
+      "La tua scheda grafica ridisegna ogni texture del tuo disco, quattro volte più grande. Ne nasce un pacchetto di " \
+      "texture che resta su questo computer.", \
+      "Je grafische kaart tekent elke textuur van je disc opnieuw, vier keer zo groot. Het resultaat is een " \
+      "textuurpakket dat op deze computer blijft.") \
+    X(WILL_LOAD, "Downloads %d MB first: the model, and Real-ESRGAN, which runs it.", \
+      "Lädt zuerst %d MB herunter: das Modell und Real-ESRGAN, das es ausführt.", \
+      "Télécharge d'abord %d Mo : le modèle et Real-ESRGAN, qui l'exécute.", \
+      "Primero descarga %d MB: el modelo y Real-ESRGAN, que lo ejecuta.", \
+      "Prima scarica %d MB: il modello e Real-ESRGAN, che lo esegue.", \
+      "Downloadt eerst %d MB: het model en Real-ESRGAN, dat het uitvoert.") \
+    X(ALL_LOADED, "Everything for it is downloaded.", "Alles dafür ist schon heruntergeladen.", \
+      "Tout est déjà téléchargé.", "Todo está ya descargado.", "È già tutto scaricato.", "Alles ervoor is al gedownload.") \
+    X(LOAD_AND_TEST, "Download and test", "Herunterladen und testen", "Télécharger et tester", "Descargar y probar", \
+      "Scarica e prova", "Downloaden en testen") \
+    X(TEST, "Test the graphics card", "Grafikkarte testen", "Tester la carte graphique", "Probar la tarjeta gráfica", \
+      "Prova la scheda grafica", "Grafische kaart testen") \
+    X(CARD, "Your graphics card", "Deine Grafikkarte", "Votre carte graphique", "Tu tarjeta gráfica", \
+      "La tua scheda grafica", "Je grafische kaart") \
+    X(CARD_WORKS, "Your graphics card can do it", "Deine Grafikkarte kann es", "Votre carte graphique y arrive", \
+      "Tu tarjeta gráfica puede", "La tua scheda grafica ce la fa", "Je grafische kaart kan het") \
+    X(WORK_AHEAD, "%d textures are to be drawn, %s. The computer can be used meanwhile, but the graphics card is busy.", \
+      "%d Texturen sind zu zeichnen, %s. Der Computer bleibt dabei benutzbar, aber die Grafikkarte hat zu tun.", \
+      "%d textures à dessiner, %s. L'ordinateur reste utilisable, mais la carte graphique est occupée.", \
+      "Hay que dibujar %d texturas, %s. El ordenador se puede usar mientras tanto, pero la tarjeta gráfica está ocupada.", \
+      "Ci sono %d texture da disegnare, %s. Il computer resta utilizzabile, ma la scheda grafica è occupata.", \
+      "Er moeten %d texturen worden getekend, %s. De computer blijft bruikbaar, maar de grafische kaart is bezig.") \
+    X(ABOUT_MINUTES, "about %d min", "etwa %d min", "environ %d min", "unos %d min", "circa %d min", "ongeveer %d min") \
+    X(BEGIN, "Begin", "Anfangen", "Commencer", "Empezar", "Inizia", "Beginnen") \
+    X(LOADING, "Downloading", "Wird heruntergeladen", "Téléchargement", "Descargando", "Download in corso", \
+      "Wordt gedownload") \
+    X(UNPACKING, "Unpacking", "Wird entpackt", "Décompression", "Extrayendo", "Estrazione", "Wordt uitgepakt") \
+    X(TESTING, "Testing the graphics card", "Grafikkarte wird getestet", "Test de la carte graphique", \
+      "Probando la tarjeta gráfica", "Prova della scheda grafica", "Grafische kaart wordt getest") \
+    X(REMASTERING, "Drawing the textures again", "Texturen werden neu gezeichnet", "Les textures sont redessinées", \
+      "Dibujando de nuevo las texturas", "Le texture vengono ridisegnate", "Texturen worden opnieuw getekend") \
+    X(MEGABYTES, "%d of %d MB", "%d von %d MB", "%d sur %d Mo", "%d de %d MB", "%d di %d MB", "%d van %d MB") \
+    X(TEXTURES_DONE, "%d of %d textures", "%d von %d Texturen", "%d textures sur %d", "%d de %d texturas", \
+      "%d di %d texture", "%d van %d texturen") \
+    X(GOES_ON, "When you cancel, what is done stays, and the next time goes on from there.", \
+      "Wenn du abbrichst, bleibt das Fertige, und beim nächsten Mal geht es dort weiter.", \
+      "Si vous annulez, ce qui est fait reste, et la prochaine fois reprend de là.", \
+      "Si cancelas, lo hecho se queda y la próxima vez sigue desde ahí.", \
+      "Se annulli, ciò che è fatto resta, e la prossima volta si riparte da lì.", \
+      "Als je annuleert, blijft wat klaar is, en de volgende keer gaat het daar verder.") \
+    X(PACK_DONE, "The remaster is ready", "Der Remaster ist fertig", "Le remaster est prêt", "El remaster está listo", \
+      "Il remaster è pronto", "De remaster is klaar") \
+    X(PACK_IS_ON, "The pack is called %s and is switched on. The next time you play, you see it.", \
+      "Das Paket heißt %s und ist eingeschaltet. Beim nächsten Spielen siehst du es.", \
+      "Le pack s'appelle %s et il est activé. Vous le verrez à la prochaine partie.", \
+      "El paquete se llama %s y está activado. Lo verás la próxima vez que juegues.", \
+      "Il pacchetto si chiama %s ed è attivo. Lo vedrai la prossima volta che giochi.", \
+      "Het pakket heet %s en staat aan. De volgende keer dat je speelt, zie je het.") \
+    X(TRY_AGAIN, "Try again", "Nochmal versuchen", "Réessayer", "Reintentar", "Riprova", "Opnieuw proberen") \
+    X(FINISHED, "Done", "Fertig", "Terminé", "Hecho", "Fatto", "Klaar") \
+    X(NO_UPSCALER, "There is no Real-ESRGAN for this system.", "Für dieses System gibt es kein Real-ESRGAN.", \
+      "Il n'existe pas de Real-ESRGAN pour ce système.", "No hay Real-ESRGAN para este sistema.", \
+      "Non esiste Real-ESRGAN per questo sistema.", "Er is geen Real-ESRGAN voor dit systeem.") \
+    X(NO_NET, "The download did not work. Is the computer online?", \
+      "Das Herunterladen hat nicht geklappt. Ist der Computer online?", \
+      "Le téléchargement a échoué. L'ordinateur est-il en ligne ?", \
+      "La descarga ha fallado. ¿Está el ordenador conectado?", "Il download non è riuscito. Il computer è online?", \
+      "Het downloaden is niet gelukt. Is de computer online?") \
+    X(BAD_DOWNLOAD, "What arrived is not the expected file, so it was thrown away.", \
+      "Angekommen ist nicht die erwartete Datei, deshalb wurde sie verworfen.", \
+      "Le fichier reçu n'est pas celui attendu, il a donc été jeté.", \
+      "Lo recibido no es el archivo esperado, así que se ha descartado.", \
+      "Il file arrivato non è quello previsto, quindi è stato scartato.", \
+      "Wat aankwam is niet het verwachte bestand en is daarom weggegooid.") \
+    X(NOT_UNPACKED, "Real-ESRGAN could not be unpacked. On Linux, installing unzip helps.", \
+      "Real-ESRGAN ließ sich nicht entpacken. Unter Linux hilft es, unzip zu installieren.", \
+      "Real-ESRGAN n'a pas pu être décompressé. Sous Linux, installer unzip aide.", \
+      "No se ha podido extraer Real-ESRGAN. En Linux ayuda instalar unzip.", \
+      "Impossibile estrarre Real-ESRGAN. Su Linux aiuta installare unzip.", \
+      "Real-ESRGAN kon niet worden uitgepakt. Op Linux helpt het om unzip te installeren.") \
+    X(NO_CARD, "No graphics card with Vulkan was found. A new driver may help.", \
+      "Keine Grafikkarte mit Vulkan gefunden. Ein neuer Treiber kann helfen.", \
+      "Aucune carte graphique avec Vulkan. Un nouveau pilote peut aider.", \
+      "No se ha encontrado ninguna tarjeta gráfica con Vulkan. Un controlador nuevo puede ayudar.", \
+      "Nessuna scheda grafica con Vulkan trovata. Un driver nuovo può aiutare.", \
+      "Geen grafische kaart met Vulkan gevonden. Een nieuw stuurprogramma kan helpen.") \
+    X(SOFTWARE_CARD, "Only the processor could do it here, and that would take days. A driver for the graphics card may " \
+      "be missing.", \
+      "Hier könnte es nur der Prozessor, und das würde Tage dauern. Vielleicht fehlt der Treiber der Grafikkarte.", \
+      "Ici, seul le processeur pourrait le faire, et cela prendrait des jours. Il manque peut-être le pilote de la carte " \
+      "graphique.", \
+      "Aquí solo podría hacerlo el procesador, y tardaría días. Quizá falte el controlador de la tarjeta gráfica.", \
+      "Qui potrebbe farlo solo il processore, e ci vorrebbero giorni. Forse manca il driver della scheda grafica.", \
+      "Hier zou alleen de processor het kunnen, en dat zou dagen duren. Misschien ontbreekt het stuurprogramma van de " \
+      "grafische kaart.") \
+    X(TOO_SLOW, "The graphics card was not through with the test after three minutes. It is too slow for this.", \
+      "Die Grafikkarte war nach drei Minuten nicht mit dem Test fertig. Sie ist dafür zu langsam.", \
+      "Après trois minutes, la carte graphique n'avait pas fini le test. Elle est trop lente pour cela.", \
+      "Tras tres minutos, la tarjeta gráfica no había acabado la prueba. Es demasiado lenta para esto.", \
+      "Dopo tre minuti la scheda grafica non aveva finito la prova. È troppo lenta per questo.", \
+      "Na drie minuten was de grafische kaart niet klaar met de test. Ze is hier te traag voor.") \
+    X(WRONG_PICTURE, "The graphics card runs the model, but its pictures come out wrong. A new driver or another model " \
+      "may help.", \
+      "Die Grafikkarte führt das Modell aus, aber die Bilder kommen falsch heraus. Ein neuer Treiber oder ein anderes " \
+      "Modell kann helfen.", \
+      "La carte graphique exécute le modèle, mais les images sont fausses. Un nouveau pilote ou un autre modèle peut " \
+      "aider.", \
+      "La tarjeta gráfica ejecuta el modelo, pero las imágenes salen mal. Un controlador nuevo u otro modelo puede " \
+      "ayudar.", \
+      "La scheda grafica esegue il modello, ma le immagini sono sbagliate. Un driver nuovo o un altro modello può " \
+      "aiutare.", \
+      "De grafische kaart voert het model uit, maar de beelden kloppen niet. Een nieuw stuurprogramma of een ander model " \
+      "kan helpen.") \
+    X(UPSCALER_ENDED, "Real-ESRGAN ended before it was through.", "Real-ESRGAN hat aufgehört, bevor es fertig war.", \
+      "Real-ESRGAN s'est arrêté avant la fin.", "Real-ESRGAN terminó antes de acabar.", \
+      "Real-ESRGAN si è fermato prima della fine.", "Real-ESRGAN stopte voordat het klaar was.") \
+    X(DISC_UNREADABLE, "The textures of the disc cannot be read. Translating it again may help.", \
+      "Die Texturen der Disc lassen sich nicht lesen. Es kann helfen, sie neu zu übersetzen.", \
+      "Les textures du disque sont illisibles. Le traduire à nouveau peut aider.", \
+      "No se pueden leer las texturas del disco. Traducirlo de nuevo puede ayudar.", \
+      "Impossibile leggere le texture del disco. Tradurlo di nuovo può aiutare.", \
+      "De texturen van de disc zijn niet leesbaar. Opnieuw vertalen kan helpen.") \
+    X(WRITE_ALL, "Write out every texture", "Alle Texturen rausschreiben", "Extraire toutes les textures", \
+      "Extraer todas las texturas", "Estrai tutte le texture", "Alle texturen wegschrijven") \
+    X(ABOUT_WRITE_ALL, "As PNG files, to make a pack of your own from. Files that are there already stay.", \
+      "Als PNG-Dateien, um ein eigenes Paket daraus zu machen. Dateien, die es schon gibt, bleiben.", \
+      "En fichiers PNG, pour en faire votre propre pack. Les fichiers déjà présents restent.", \
+      "Como archivos PNG, para hacer tu propio paquete. Los archivos que ya existen se quedan.", \
+      "Come file PNG, per farne un pacchetto tuo. I file già presenti restano.", \
+      "Als PNG-bestanden, om er een eigen pakket van te maken. Bestanden die er al zijn, blijven.") \
+    X(ABOUT_ORIGINALS, "They are the game's own pictures: keep them on this computer.", \
+      "Es sind die eigenen Bilder des Spiels: Lass sie auf diesem Computer.", \
+      "Ce sont les images du jeu : gardez-les sur cet ordinateur.", \
+      "Son las imágenes del juego: déjalas en este ordenador.", \
+      "Sono le immagini del gioco: tienile su questo computer.", \
+      "Het zijn de beelden van het spel: hou ze op deze computer.") \
+    X(WRITE_PLAYING, "Write out while playing", "Beim Spielen rausschreiben", "Extraire en jouant", \
+      "Extraer al jugar", "Estrai giocando", "Tijdens het spelen wegschrijven") \
+    X(ABOUT_WRITE_PLAYING, "Only what the game shows, which is a way to find a certain texture.", \
+      "Nur was das Spiel zeigt. So findet man eine bestimmte Textur.", \
+      "Seulement ce que le jeu montre, pour trouver une texture précise.", \
+      "Solo lo que muestra el juego. Así se encuentra una textura concreta.", \
+      "Solo ciò che il gioco mostra, per trovare una texture precisa.", \
+      "Alleen wat het spel toont. Zo vind je een bepaalde textuur.") \
     X(DISC_IMAGES, "Disc images", "Disc-Images", "Images disque", "Imágenes de disco", "Immagini disco", \
       "Disc-images") \
     X(ALL_FILES, "All files", "Alle Dateien", "Tous les fichiers", "Todos los archivos", "Tutti i file", \

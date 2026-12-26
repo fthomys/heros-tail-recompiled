@@ -1,7 +1,8 @@
 # Texture packs
 
 A texture pack is a folder of pictures that the game draws in place of its own textures, at any size up to 4096
-pixels. None comes with the program. You make your own from the game's textures.
+pixels. None comes with the program. The launcher makes one from your disc on the page Textures, under
+[Remaster](../launcher/remaster.md), or you make your own from the game's textures.
 
 ## Where they go
 
@@ -28,15 +29,15 @@ to change, as long as something other than a letter or digit separates the two.
 
 ## Choosing one
 
-F9 switches while you play: each pack by itself, with several also all of them together, and off. The title bar of the
+The page Textures of the launcher lists the packs. F9 switches while you play: each pack by itself, with several also all of them together, and off. The title bar of the
 window says which one it is. The program remembers the choice.
 
 F9 reads the folder again, so a new pack or a changed picture needs no restart.
 
 ## Making a pack
 
-1. Write out every texture of your disc with `--save-textures`. They land in the folder `Textures of the game` in the
-   user folder, more than 2000 files. Or play with `--write-textures 1`: then only what the game shows lands there.
+1. Write out every texture of your disc, in the launcher under Textures or with `--save-textures`. They land in the folder `Textures of the game` in the
+   user folder, more than 2000 files. Or play with "Write out while playing" on (`--write-textures 1`): then only what the game shows lands there.
    Files that are there already stay.
 2. Change the pictures in any image editor, or make them larger with an upscaler. Keep the shape: a picture of 128 by
    64 can become 512 by 256, not 512 by 512.

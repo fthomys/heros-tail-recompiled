@@ -300,7 +300,7 @@ BoxChange box_switch(float y, const char *caption, const char *value, bool on, b
 
 UiTouch box_line(float y, KitPart icon, const char *caption, const char *value, UiInk ink, bool off)
 {
-    const bool with_icon = icon >= KIT_ICON_PLAY;
+    const bool dot = icon == KIT_DOT_ON || icon == KIT_DOT_OFF, with_icon = dot || icon >= KIT_ICON_PLAY;
     UiTouch touch;
 
     ui_push(with_icon ? 66 : 0, 0, 1, 0, 1);
@@ -310,7 +310,9 @@ UiTouch box_line(float y, KitPart icon, const char *caption, const char *value, 
         ui_glow(LINES_X + LINES_W / 2 - (with_icon ? 66 : 0), y, LINES_W + 60, 52, 1);
         box_gem(LINES_X - 28 - (with_icon ? 66 : 0), y, 0.62f);
     }
-    if (with_icon)
+    if (dot)
+        ui_part_as(KIT_GEM_0, LINES_X - 24, y, 0.56f, 0, icon == KIT_DOT_ON ? plain : (SDL_FColor){ 0.24f, 0.20f, 0.34f, 0.95f });
+    else if (with_icon)
         ui_part_as(icon, LINES_X - 24, y, touch.hot ? 0.66f : 0.60f, 0, off ? dim : plain);
     ui_text_in(FONT_ROW, LINES_X + 14, y, LINES_W * (value ? 0.56f : 0.90f), ALIGN_LEFT, off ? INK_FADED : INK_WHITE, caption);
     ui_pop();

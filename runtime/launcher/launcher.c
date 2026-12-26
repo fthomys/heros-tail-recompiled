@@ -13,6 +13,7 @@
 #include "../settings.h"
 #include "../version.h"
 #include "discs.h"
+#include "remaster.h"
 #include "screens.h"
 #include "work.h"
 
@@ -54,6 +55,8 @@ static void turn_page(void)
         settings_page_open();
     else if (screen == SCREEN_SAVES)
         saves_page_open();
+    else if (screen == SCREEN_TEXTURES)
+        textures_page_open();
 }
 
 /* ---- the dialog for files ---- */
@@ -216,6 +219,10 @@ static void draw_board(void)
 void play_disc(int disc_number)
 {
     work_choose(disc_number);
+#ifdef _WIN32
+    /* Only the program somebody uses may bring a window to the front, and the game is another one. */
+    AllowSetForegroundWindow(ASFW_ANY);
+#endif
     if (!work_play(NULL, 0)) {
         failed = true;
         return;
@@ -231,13 +238,30 @@ void prepare_disc(const char *image, int disc_number)
         failed = true;
 }
 
+/* The window is gone while the game runs. */
+static bool away;
+
 /* The game's window is there by the time the way into the gate is over. */
 static void hide_for_game(void)
 {
-    if (!work_is_playing() || (diving && SDL_GetTicks() - diving < DIVE) || (SDL_GetWindowFlags(ui_window()) & SDL_WINDOW_HIDDEN))
+    if (!work_is_playing() || away || (diving && SDL_GetTicks() - diving < DIVE))
         return;
+    away = true;
     SDL_HideWindow(ui_window());
     ui_rest();
+}
+
+static void come_back(void)
+{
+    diving = 0;
+    if (!away)
+        return;
+    away = false;
+    ui_wake();
+    if (SDL_getenv("HT_HIDE_WINDOW"))
+        return;
+    SDL_ShowWindow(ui_window());
+    SDL_RaiseWindow(ui_window());
 }
 
 static void follow_work(void)
@@ -246,15 +270,11 @@ static void follow_work(void)
 
     if (event == WORK_NOTHING)
         return;
+    if (event == WORK_MAKES_AGAIN || event == WORK_GAME_ENDED || event == WORK_FAILED)
+        come_back();
+    if (event == WORK_MAKES_AGAIN)
+        screen_open(SCREEN_DISCS);
     failed = event == WORK_FAILED;
-    if (event == WORK_GAME_ENDED || (event == WORK_FAILED && work_progress()->fault == FAULT_GAME)) {
-        diving = 0;
-        ui_wake();
-        if (!SDL_getenv("HT_HIDE_WINDOW")) {
-            SDL_ShowWindow(ui_window());
-            SDL_RaiseWindow(ui_window());
-        }
-    }
 }
 
 /* ---- the pages ---- */
@@ -345,7 +365,7 @@ static void draw_main(void)
     const int chosen = work_chosen();
     const struct { LauncherText text; Screen leads; } rows[] = {
         { chosen >= 0 ? L_PLAY : L_CHOOSE_IMAGE, SCREEN_MAIN }, { L_DISCS, SCREEN_DISCS }, { L_SAVES, SCREEN_SAVES },
-        { L_SETTINGS, SCREEN_SETTINGS }, { L_TOOLS, SCREEN_TOOLS }, { L_QUIT, SCREENS }
+        { L_SETTINGS, SCREEN_SETTINGS }, { L_TEXTURES, SCREEN_TEXTURES }, { L_TOOLS, SCREEN_TOOLS }, { L_QUIT, SCREENS }
     };
     const float h = 122 + ROW * SDL_arraysize(rows), top = END - h;
     const BoxHint hint = { DOES_SELECT, tr(L_SELECT) };
@@ -361,8 +381,12 @@ static void draw_main(void)
             box_gem(x - W / 2.0f + 44, y, 0.74f);
         }
         ui_push(x, y, touch.hot ? 1.06f : 1, 0, 1);
-        ui_text_in(FONT_ROW, 0, 0, W - 130, ALIGN_MIDDLE, i == 0 ? INK_GOLD : INK_WHITE, tr(rows[i].text));
+        ui_text_in(FONT_ROW, 0, 0, W - 180, ALIGN_MIDDLE, i == 0 ? INK_GOLD : INK_WHITE, tr(rows[i].text));
         ui_pop();
+        if (rows[i].leads == SCREEN_TEXTURES && textures_progress() >= 0) {
+            SDL_snprintf(line, sizeof line, "%d%%", textures_progress());
+            ui_text(FONT_SMALL, X + W - 44, y, ALIGN_RIGHT, INK_GREEN, line);
+        }
         if (!touch.chosen)
             continue;
         if (rows[i].leads == SCREENS)
@@ -480,6 +504,9 @@ static void draw(void)
     case SCREEN_SETTINGS:
         draw_settings();
         break;
+    case SCREEN_TEXTURES:
+        draw_textures();
+        break;
     case SCREEN_TOOLS:
         draw_tools();
         break;
@@ -560,6 +587,8 @@ static bool until(const char *what)
         return !work_is_preparing() && work_chosen() >= 0;
     if (!SDL_strcmp(what, "game"))
         return work_is_playing();
+    if (!SDL_strcmp(what, "rested"))
+        return !remaster_working();
     return screen < SCREENS && !failed && !SDL_strcmp(names[screen], what);
 }
 
@@ -612,7 +641,7 @@ static int pause_after(bool again, bool busy)
 {
     const SDL_WindowFlags flags = SDL_GetWindowFlags(ui_window());
 
-    if (work_is_playing() && !diving)
+    if (away)
         return 60;
     if (flags & SDL_WINDOW_HIDDEN)
         return again ? 5 : 15;
@@ -653,14 +682,13 @@ int launcher_run(const char *home, const char *user)
         follow_work();
         again = run_script();
         hide_for_game();
-        if (work_is_playing() && !diving)
-            continue;
-        if (diving && SDL_GetWindowFlags(ui_window()) & SDL_WINDOW_HIDDEN && !SDL_getenv("HT_HIDE_WINDOW"))
+        if (away)
             continue;
         draw();
         again |= ui_end();
     }
     work_close();
+    textures_page_close();
     ui_close();
     SDL_free(script.text);
     return 0;

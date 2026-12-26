@@ -290,68 +290,98 @@ static void load(int number)
     SDL_SetAtomicInt(&slot->state, pixels ? PICTURE_LOADED : PICTURE_FAILED);
 }
 
-/* Under another name first, so that a program that ends meanwhile leaves no half file
- * that would count as written. */
+/* Under another name first: half a file would count as written. */
+int texture_save_png(SDL_Surface *surface, const char *path)
+{
+    char draft[1700];
+
+    snprintf(draft, sizeof draft, "%s.new", path);
+    if (surface && SDL_SavePNG(surface, draft) && SDL_RenamePath(draft, path))
+        return 1;
+    fprintf(stderr, "[TEXTURES] cannot write %s: %s\n", path, SDL_GetError());
+    return 0;
+}
+
 static int save(const char *name, uint32_t width, uint32_t height, uint32_t *pixels)
 {
-    char folder[1200], path[1300], draft[1310];
+    char folder[1200], path[1300];
     SDL_Surface *surface;
     int saved;
 
     snprintf(folder, sizeof folder, "%s/" WRITTEN_FOLDER, user_folder);
     snprintf(path, sizeof path, "%s/%s.png", folder, name);
-    snprintf(draft, sizeof draft, "%s.new", path);
     if (SDL_GetPathInfo(path, NULL))
         return 0;
     SDL_CreateDirectory(folder);
     surface = SDL_CreateSurfaceFrom((int)width, (int)height, SDL_PIXELFORMAT_ARGB8888, pixels, (int)width * 4);
-    saved = surface && SDL_SavePNG(surface, draft) && SDL_RenamePath(draft, path);
-    if (!saved)
-        fprintf(stderr, "[TEXTURES] cannot write %s: %s\n", path, SDL_GetError());
+    saved = texture_save_png(surface, path);
     SDL_DestroySurface(surface);
     return saved;
 }
 
 typedef struct {
     uint64_t seen[SLOTS];
-    int written;
-} Writing;
+    TextureTake take;
+    void *data;
+    int count;
+} Walk;
 
-static int write_one(void *data, const DiscTexture *disc)
+/* The same picture is in many archives. */
+static int take_one(void *data, const DiscTexture *disc)
 {
-    Writing *writing = data;
+    Walk *walk = data;
     const uint64_t key = key_of(&disc->texture, disc->pixels, disc->bytes);
     uint32_t at = (uint32_t)key & (SLOTS - 1), *pixels;
     char name[NAME];
+    int more;
 
-    while (writing->seen[at] && writing->seen[at] != key)
+    while (walk->seen[at] && walk->seen[at] != key)
         at = (at + 1) & (SLOTS - 1);
-    if (writing->seen[at])
+    if (walk->seen[at])
         return 1;
-    writing->seen[at] = key;
+    walk->seen[at] = key;
     pixels = malloc(4ull * disc->texture.width * disc->texture.height);
     if (!pixels)
         return 0;
     texture_decode_first(&disc->texture, disc->pixels, NULL, pixels);
     name_of(name, disc->archive, id_of(&disc->texture, disc->pixels, disc->bytes));
-    writing->written += save(name, disc->texture.width, disc->texture.height, pixels);
+    walk->count++;
+    more = walk->take(walk->data, name, disc->texture.width, disc->texture.height, pixels);
     free(pixels);
+    return more;
+}
+
+int texture_packs_each(const char *game, TextureTake take, void *data, SDL_AtomicInt *done, SDL_AtomicInt *total)
+{
+    Walk *walk = calloc(1, sizeof *walk);
+    int count = -1;
+
+    if (walk) {
+        walk->take = take;
+        walk->data = data;
+        if (disc_textures_each(game, take_one, walk, done, total))
+            count = walk->count;
+    }
+    free(walk);
+    if (count < 0)
+        fprintf(stderr, "[TEXTURES] cannot read the archives of %s\n", game);
+    return count;
+}
+
+static int write_one(void *written, const char *name, uint32_t width, uint32_t height, uint32_t *pixels)
+{
+    *(int *)written += save(name, width, height, pixels);
     return 1;
 }
 
 int texture_packs_write_all(const char *game, const char *user, SDL_AtomicInt *done, SDL_AtomicInt *total)
 {
-    Writing *writing = calloc(1, sizeof *writing);
-    int written = -1;
+    int written = 0;
 
     SDL_strlcpy(user_folder, user, sizeof user_folder);
-    if (writing && disc_textures_each(game, write_one, writing, done, total))
-        written = writing->written;
-    free(writing);
-    if (written < 0)
-        fprintf(stderr, "[TEXTURES] cannot read the archives of %s\n", game);
-    else
-        fprintf(stderr, "[TEXTURES] %d textures written to %s/" WRITTEN_FOLDER "\n", written, user);
+    if (texture_packs_each(game, write_one, &written, done, total) < 0)
+        return -1;
+    fprintf(stderr, "[TEXTURES] %d textures written to %s/" WRITTEN_FOLDER "\n", written, user);
     return written;
 }
 

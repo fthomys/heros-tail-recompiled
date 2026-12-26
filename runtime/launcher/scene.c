@@ -144,6 +144,158 @@ static SDL_Texture *open_spot(void)
     return texture;
 }
 
+/* Without a graphics card for the shaders: the land awake and withered, each developed once, and what is seen through
+ * the gate, over a sky of plain colours. */
+static struct { SDL_Texture *awake, *withered, *hole; } still;
+
+/* What develop_source does to a colour. */
+static unsigned char developed(float c)
+{
+    c = SDL_clamp(c * (2.51f * c + 0.03f) / (c * (2.43f * c + 0.59f) + 0.14f), 0.0f, 1.0f);
+    c = c <= 0.0031308f ? c * 12.92f : 1.055f * powf(c, 1 / 2.4f) - 0.055f;
+    return (unsigned char)(255 * c + 0.5f);
+}
+
+/* The scale is that of scene_places.h, or less of the light. */
+typedef struct { ArtFile file; const char *scale; float share; } Light;
+
+/* What turns in the gate, standing still: white, for the colours of a disc. */
+static unsigned char swirl(float x, float y)
+{
+    const float px = (x - gate[0]) / (gate[2] * 1.15f), py = (y - gate[1]) / (gate[3] * 1.10f), r = hypotf(px, py);
+    const float arms = sinf(4 * atan2f(py, px) + 7 * logf(r + 0.16f)) + 0.4f * sinf(9 * atan2f(py, px) + 11 * logf(r + 0.16f));
+
+    return (unsigned char)(255 * SDL_clamp(0.46f + 0.24f * arms + 0.75f * expf(-r * r * 5), 0.10f, 1.0f));
+}
+
+/* These lights together; what is solid is in a channel of the masks. */
+static SDL_Texture *open_land(const Light *lights, int count, const Map *masks, int channel)
+{
+    SDL_Surface *land = SDL_CreateSurface(masks->w / 2, masks->h / 2, SDL_PIXELFORMAT_RGBA32);
+    float *sum = land ? SDL_calloc((size_t)land->w * land->h, 3 * sizeof *sum) : NULL;
+    SDL_Texture *texture = NULL;
+
+    for (int i = 0; sum && i < count; i++) {
+        int w, h;
+        unsigned char *pixels = art_read(lights[i].file, 3, &w, &h);
+        float linear[256];
+
+        for (int k = 0; k < 256; k++)
+            linear[k] = powf(k / 255.0f, 2.2f) * (float)SDL_atof(lights[i].scale) * lights[i].share;
+        for (int y = 0; pixels && y < land->h; y++)
+            for (int x = 0; x < land->w; x++)
+                for (int k = 0; k < 3; k++)
+                    sum[3 * (y * land->w + x) + k] += linear[pixels[3 * ((size_t)(y * h / land->h) * w + x * w / land->w) + k]];
+        art_free(pixels);
+    }
+    for (int y = 0; sum && y < land->h; y++)
+        for (int x = 0; x < land->w; x++) {
+            unsigned char *to = (unsigned char *)land->pixels + (size_t)land->pitch * y + 4 * x;
+
+            for (int k = 0; k < 3; k++)
+                to[k] = channel == 2 ? swirl((x + 0.5f) * STAGE_W / land->w, (y + 0.5f) * STAGE_H / land->h) : developed(sum[3 * (y * land->w + x) + k]);
+            to[3] = masks->pixels[4 * ((size_t)(2 * y) * masks->w + 2 * x) + channel];
+        }
+    if (sum)
+        texture = SDL_CreateTextureFromSurface(renderer, land);
+    SDL_free(sum);
+    SDL_DestroySurface(land);
+    return texture;
+}
+
+static bool open_still(void)
+{
+    static const Light awake[] = { { ART_SUN_JPG, SUN_SCALE, 1 }, { ART_GLOW_JPG, GLOW_SCALE, 1 }, { ART_GATE_JPG, GATE_SCALE, 0.7f } };
+    static const Light withered[] = { { ART_MOON_JPG, MOON_SCALE, 1 }, { ART_CRYSTAL_JPG, CRYSTAL_SCALE, 1 } };
+    Map masks;
+
+    masks.pixels = art_read(ART_MASKS_PNG, 4, &masks.w, &masks.h);
+    things.pixels = art_read(ART_THINGS_PNG, 4, &things.w, &things.h);
+    if (masks.pixels) {
+        still.awake = open_land(awake, SDL_arraysize(awake), &masks, 0);
+        still.withered = open_land(withered, SDL_arraysize(withered), &masks, 1);
+        still.hole = open_land(NULL, 0, &masks, 2);
+    }
+    art_free(masks.pixels);
+    return still.awake && still.withered && still.hole && things.pixels;
+}
+
+static void draw_sky(const SDL_FRect *stage, float awake)
+{
+    /* The colours in valley_source, as they come out. */
+    static const struct { float at; SDL_FColor night, day; } bands[] = {
+        { 0, { 0.10f, 0.08f, 0.20f, 1 }, { 0.28f, 0.26f, 0.70f, 1 } }, { 0.35f, { 0.19f, 0.13f, 0.33f, 1 }, { 0.54f, 0.43f, 0.85f, 1 } },
+        { 0.62f, { 0.35f, 0.18f, 0.45f, 1 }, { 0.87f, 0.60f, 0.86f, 1 } }, { 0.84f, { 0.49f, 0.22f, 0.54f, 1 }, { 0.96f, 0.81f, 0.76f, 1 } },
+        { 1, { 0.61f, 0.26f, 0.60f, 1 }, { 0.97f, 0.91f, 0.78f, 1 } }
+    };
+    SDL_Vertex vertices[2 * SDL_arraysize(bands)];
+    int indices[6 * SDL_arraysize(bands)], count = 0;
+
+    for (size_t i = 0; i < SDL_arraysize(bands); i++) {
+        const SDL_FColor *a = &bands[i].night, *b = &bands[i].day;
+        const SDL_FColor colour = { a->r + (b->r - a->r) * awake, a->g + (b->g - a->g) * awake, a->b + (b->b - a->b) * awake, 1 };
+
+        for (int side = 0; side < 2; side++)
+            vertices[2 * i + side] = (SDL_Vertex){ { stage->x + side * stage->w, stage->y + bands[i].at * stage->h * 560 / STAGE_H }, colour, { 0, 0 } };
+        for (int k = 0; i && k < 6; k++)
+            indices[count++] = (int)(2 * i) - 2 + (int[]){ 0, 1, 2, 1, 3, 2 }[k];
+    }
+    SDL_RenderGeometry(renderer, NULL, vertices, SDL_arraysize(vertices), indices, count);
+}
+
+static void draw_oval(float x, float y, float rx, float ry, SDL_FColor colour)
+{
+    enum { AROUND = 28 };
+    SDL_Vertex vertices[AROUND + 1] = { { { x, y }, colour, { 0, 0 } } };
+    int indices[3 * AROUND];
+
+    for (int i = 0; i < AROUND; i++) {
+        const float a = i * 2 * SDL_PI_F / AROUND;
+
+        vertices[i + 1] = (SDL_Vertex){ { x + rx * cosf(a), y + ry * sinf(a) }, colour, { 0, 0 } };
+        indices[3 * i] = 0;
+        indices[3 * i + 1] = i + 1;
+        indices[3 * i + 2] = (i + 1) % AROUND + 1;
+    }
+    SDL_RenderGeometry(renderer, NULL, vertices, AROUND + 1, indices, 3 * AROUND);
+}
+
+/* The hatchling's eyes are only white in the picture. */
+static void draw_eyes(const SceneState *state, const SDL_FRect *stage)
+{
+    const float scale = stage->w / STAGE_W;
+
+    for (int i = 0; i < 2; i++) {
+        const float rx = eyes[i][2] * 0.62f * scale, ry = eyes[i][3] * 0.62f * scale;
+        const float x = stage->x + (eyes[i][0] + state->gaze_x * eyes[i][2] * 0.3f) * scale, y = stage->y + (eyes[i][1] + state->gaze_y * eyes[i][3] * 0.24f) * scale;
+
+        draw_oval(x, y, rx, ry, (SDL_FColor){ 0.42f, 0.13f, 0.02f, 1 });
+        draw_oval(x, y, rx * 0.86f, ry * 0.86f, (SDL_FColor){ 0.96f, 0.56f, 0.10f, 1 });
+        draw_oval(x, y, rx * 0.38f, ry * 0.70f, (SDL_FColor){ 0.03f, 0.01f, 0.03f, 1 });
+        draw_oval(x - rx * 0.32f, y - ry * 0.42f, rx * 0.24f, ry * 0.24f, (SDL_FColor){ 1, 1, 1, 1 });
+    }
+}
+
+static void draw_still(const SceneState *state, const SDL_FRect *stage)
+{
+    const float awake = SDL_clamp(state->front / SCENE_AWAKE, 0.0f, 1.0f), *high = state->tint.high;
+
+    draw_sky(stage, awake);
+    SDL_SetTextureAlphaModFloat(still.withered, 1);
+    if (awake < 1)
+        SDL_RenderTexture(renderer, still.withered, NULL, stage);
+    SDL_SetTextureAlphaModFloat(still.awake, awake);
+    SDL_RenderTexture(renderer, still.awake, NULL, stage);
+    SDL_SetTextureColorModFloat(still.hole, SDL_min(high[0], 1.0f), SDL_min(high[1], 1.0f), SDL_min(high[2], 1.0f));
+    SDL_SetTextureAlphaModFloat(still.hole, state->light);
+    SDL_RenderTexture(renderer, still.hole, NULL, stage);
+    if (awake > 0.99f)
+        draw_eyes(state, stage);
+    SDL_SetRenderDrawBlendMode(renderer, SDL_BLENDMODE_BLEND);
+    SDL_SetRenderDrawColorFloat(renderer, 0.06f, 0.02f, 0.12f, 0.55f * state->away);
+    SDL_RenderFillRect(renderer, stage);
+}
+
 bool scene_open(SDL_Renderer *of, SDL_GPUDevice *with)
 {
     Reading readings[PLATES] = { 0 };
@@ -151,7 +303,9 @@ bool scene_open(SDL_Renderer *of, SDL_GPUDevice *with)
 
     renderer = of;
     device = with;
-    if (!device || !open_shaders()) {
+    if (!device)
+        return open_still();
+    if (!open_shaders()) {
         device = NULL;
         return true;
     }
@@ -192,6 +346,10 @@ void scene_close(void)
     drop_picture();
     SDL_DestroyTexture(spot);
     spot = NULL;
+    SDL_DestroyTexture(still.awake);
+    SDL_DestroyTexture(still.withered);
+    SDL_DestroyTexture(still.hole);
+    SDL_zero(still);
     for (int i = 0; i < PLATES && device; i++)
         SDL_ReleaseGPUTexture(device, textures[i]);
     for (int i = 0; i < 2 && device; i++) {
@@ -480,6 +638,8 @@ static void draw_butterflies(const SceneState *state, const SDL_FRect *stage)
 
 void scene_draw(const SceneState *state, const SDL_FRect *stage, float step)
 {
+    if (!device && still.awake)
+        draw_still(state, stage);
     if (!device || !fit_picture((int)stage->w, (int)stage->h))
         return;
     add_up_light(state);

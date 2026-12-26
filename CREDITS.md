@@ -21,6 +21,10 @@ their own disc.
 
 OpenSSL (Apache-2.0) is linked on Linux and macOS.
 
+For the [remaster](docs/launcher/remaster.md) the launcher downloads Real-ESRGAN by Xintao Wang and contributors, and a model
+by Kim2091, Venomalia, FoolhardyVEVO or Philip Hofmann, when the player asks for it. None of them comes with the program;
+their licenses are in the table there and on the page itself.
+
 ## Our own
 
 Everything outside `xboxrecomp/` and `third_party/` is licensed GPL-3.0-or-later ([LICENSE](LICENSE)). The launcher's

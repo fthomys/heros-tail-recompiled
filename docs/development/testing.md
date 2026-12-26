@@ -24,7 +24,7 @@ nothing then.
 | what the translated instructions do | `lift_test.py`: scalar SSE, comparisons and every condition after them, run by the real processor and by translated code. The code is assembled by the tool, so it needs no disc. It belongs to every change in `recomp/lift.c` |
 | the mixes of the sound stage | `build/release/bin/sound-check` (`tools/sound_check.c`), which every build runs |
 | what the buttons of a controller do | `build/release/bin/pads-check` (`tools/pads_check.c`), which every build runs: presses each button of a controller that only SDL knows |
-| the [launcher](../launcher/testing.md) | `launcher_test.py usa` without its window; the window by a script |
+| the [launcher](../launcher/testing.md) | `launcher_test.py usa` without its window; the window by a script; `remaster_test.py` its remaster |
 | the program and the translator without a disc | `translator.py FOLDER`, then `translator.py FOLDER --check PROGRAM`: compiles and loads a library of a few lines |
 
 | To find something in the game | Tool |

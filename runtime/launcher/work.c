@@ -447,7 +447,7 @@ WorkEvent work_follow(void)
             return WORK_GAME_ENDED;
         if (code == EXIT_LIBRARY && !again_already) {
             made_again = true;
-            return work_prepare(NULL, chosen) ? WORK_NOTHING : WORK_FAILED;
+            return work_prepare(NULL, chosen) ? WORK_MAKES_AGAIN : WORK_FAILED;
         }
         SDL_zero(progress);
         progress.fault = FAULT_GAME;

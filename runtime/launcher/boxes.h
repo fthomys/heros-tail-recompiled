@@ -47,7 +47,8 @@ typedef struct {
 BoxChange box_value(float y, const char *caption, const char *value, int at, int count, bool off);
 /* The same for on and off. */
 BoxChange box_switch(float y, const char *caption, const char *value, bool on, bool off);
-/* A line that can be chosen, with something at its end. */
+/* A line that can be chosen, with something at its end. KIT_DOT_ON and KIT_DOT_OFF as an icon show which one of several is
+ * the chosen one. */
 UiTouch box_line(float y, KitPart icon, const char *caption, const char *value, UiInk ink, bool off);
 /* A name over the lines that belong together. */
 void box_heading(float y, const char *text);

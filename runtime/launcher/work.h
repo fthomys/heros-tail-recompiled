@@ -43,7 +43,10 @@ typedef struct {
     char detail[400];
 } WorkProgress;
 
-typedef enum { WORK_NOTHING, WORK_PREPARED, WORK_CANCELLED, WORK_FAILED, WORK_GAME_ENDED } WorkEvent;
+typedef enum {
+    WORK_NOTHING, WORK_PREPARED, WORK_CANCELLED, WORK_FAILED, WORK_GAME_ENDED,
+    WORK_MAKES_AGAIN            /* the library did not fit the program any more. The game starts again after that */
+} WorkEvent;
 
 /* From a disc image or a folder with a disc, or `disc` once more when `image` is NULL. */
 bool work_prepare(const char *image, int disc);
@@ -58,8 +61,7 @@ LauncherText work_step_text(WorkStep step);
 /* That of FAULT_GAME takes the code. */
 LauncherText work_fault_text(WorkFault fault);
 
-/* To be called often. Each end is told once. A game whose library does not fit the program any more is
- * prepared again and then started, without an event. */
+/* To be called often. Each end is told once. */
 WorkEvent work_follow(void);
 /* Ends what runs, except the game. */
 void work_close(void);

@@ -16,6 +16,7 @@ names another place. The disc image is not needed any more afterwards.
 |---|---|
 | [window.md](window.md) | what the window shows, and which file draws it |
 | [valley.md](valley.md) | the valley behind the menus: its light, how it comes back to life, how its pictures are made |
+| [remaster.md](remaster.md) | the texture pack made from the player's disc |
 | [testing.md](testing.md) | driving the window from a script |
 
 Everything works without the window too:

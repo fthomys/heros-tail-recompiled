@@ -14,7 +14,7 @@ discs. The frames of a moving picture are pictures of their own.
 | In the user folder | What |
 |---|---|
 | `Texture packs/<pack>/<anything>-<number>.png` | drawn in place of that texture, with its mipmaps made on the card and always used, also where the game has one level only. Loose files in `Texture packs/` come first, then the packs by name, and folders in a pack are searched to four levels. The first picture of a number counts |
-| `Textures of the game/<name>.png` | with `write-textures` what the game draws, with `--save-textures` every texture of the disc; files there stay |
+| `Textures of the game/<name>.png` | with `write-textures` what the game draws, with `--save-textures` or from the launcher every texture of the disc; files there stay |
 
 The pictures are read and decoded on that thread; until one is ready, the game's own texture is drawn. One the game has
 not drawn for 1200 frames goes off the card. `texture-packs` 1 draws all packs, and any value above it one of them:

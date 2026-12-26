@@ -32,7 +32,8 @@ The sky, what turns in the gate, the haze and the hatchling's eyes are drawn by 
 result: the glow around what is bright, the tone, and the valley out of focus behind a page. SDL's renderer cannot take
 our shaders, so both draw into a texture of our own, which it then shows.
 
-Without a graphics card the valley stays dark, and the menus work as they do otherwise.
+Without a graphics card for the shaders the valley is a still picture, put together once from the same files. The land wakes
+up by showing through. `SDL_RENDER_DRIVER=software` shows that.
 
 ## Making the pictures
 

@@ -79,7 +79,7 @@ the order. A box counts for both discs unless it says otherwise.
 
 - [x] A launcher that takes the player's disc image, recognises the version and translates it
       on their machine, for any number of discs. Tried on a Mac only
-- [ ] A still picture of its valley for computers without a graphics card
+- [x] A still picture of its valley for computers without a graphics card
 - [ ] A compiler and the translator in the package, so players install nothing else.
       `tools/translator.py` puts them together and checks them without a game
 - [ ] Packages for Windows, Linux and macOS with every license text, a nightly, a release
@@ -123,7 +123,7 @@ decided.
 - [x] [Texture packs](user/texture-packs.md): every texture written out as PNG, packs drawn in their place, F9
       switches
 - [ ] The name of the chosen pack in the picture, in the game's font. So far the title bar of the window has it
-- [ ] A remaster of the textures from the player's own disc
+- [x] A [remaster of the textures](launcher/remaster.md) from the player's own disc. Tried on a Mac only
 - [ ] The seven textures the original draws scrambled, put right
       ([archives.md](game-notes/archives.md#pictures))
 - [x] Button pictures that match the controller in use: those of the PlayStation 2 and the GameCube are on

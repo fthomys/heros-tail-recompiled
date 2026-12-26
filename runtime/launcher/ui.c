@@ -1228,6 +1228,29 @@ void ui_spot(float x, float y, float w, float h, SDL_FColor colour, bool adds)
     quad(first, first + 1, first + 2, first + 3);
 }
 
+SDL_Texture *ui_picture(SDL_Surface *surface)
+{
+    SDL_Texture *texture;
+
+    SDL_PremultiplySurfaceAlpha(surface, false);
+    texture = SDL_CreateTextureFromSurface(renderer, surface);
+    SDL_DestroySurface(surface);
+    return texture;
+}
+
+void ui_picture_draw(SDL_Texture *picture, float x, float y, float w, float h, float u0, float u1)
+{
+    int first;
+
+    if (!picture || u1 <= u0)
+        return;
+    need(picture, false, 4, 6);
+    first = vertex_count;
+    for (int i = 0; i < 4; i++)
+        corner(x + w * (i & 1 ? u1 : u0), y + (i & 2 ? h : 0), seen(plain, 1), i & 1 ? u1 : u0, (float)(i >> 1));
+    quad(first, first + 1, first + 2, first + 3);
+}
+
 void ui_shadow(float x, float y, float w, float h, float strength, float soft)
 {
     const SDL_FColor solid = seen((SDL_FColor){ 0, 0, 0, strength }, 1), clear = { 0 };

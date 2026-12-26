@@ -32,5 +32,11 @@ void settings_page_open(void);
 void draw_settings(void);
 void saves_page_open(void);
 void draw_saves(void);
+void textures_page_open(void);
+void draw_textures(void);
+/* Percent of the remaster, -1 while there is none. */
+int textures_progress(void);
+/* Before the program ends. */
+void textures_page_close(void);
 
 #endif

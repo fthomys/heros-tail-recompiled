@@ -9,6 +9,7 @@ crooked boxes of dark leather with a ragged edge; what is chosen has a violet li
 | Discs | a tab for each disc somebody has: playing it, translating it again, how far it is while it is translated, cancelling. The last tab adds one |
 | Saved games | a tab for each of the three places: level, playing time and dates, importing a game, and what was saved over there, to be brought back. What it takes the place of goes to the backups ([saved-games.md](../architecture/saved-games.md)) |
 | Settings | the pages of the menu in the game with all their rows ([running.md](../development/running.md#settings)), both keys of each act, all buttons of the controller, and System with the language and what the log keeps |
+| Textures | the texture packs with their size, choosing and deleting one; the [remaster](remaster.md); writing out the game's own textures |
 | Tools | the log, the user folder, the project's page |
 | What went wrong | the reason in plain words, the exact one below it, and the log. For an unknown version of the game a report instead |
 
@@ -38,6 +39,10 @@ window starts in the language of the computer, the choice is kept as `language`.
 | `discs.c` | the discs somebody has, how each looks, their page |
 | `saves_page.c` | the saved games |
 | `settings_page.c` | the settings, and asking for a key or a button |
+| `textures_page.c` | the texture packs, the remaster, writing out |
+| `pack_list.c` | counts the texture packs, compares them with the disc, deletes them |
+| `remaster.c`, `upscale.c`, `checkpoint.c` | the remaster: the way through it, a texture before and after the upscaler, a model from PyTorch |
+| `system_tools.c` | programs every system has, such as `curl`, unpacking, deleting a folder |
 | `boxes.c` | what pages are made of: boxes, tabs, lines, lists, buttons, hints |
 | `ui.c` | the window, the text, input, and drawing the parts of the menus |
 | `scene.c`, `scene_shaders.h` | the valley |

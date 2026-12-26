@@ -97,6 +97,11 @@ void ui_ring(float x, float y, float size, float done);
 void ui_bar(float x, float y, float w, float done);
 void ui_line(float x0, float y0, float x1, float y1, float width, UiInk ink);
 
+/* A picture that is no part of the menus, such as a texture. The surface is gone afterwards. */
+SDL_Texture *ui_picture(SDL_Surface *surface);
+/* From u0 to u1 of its width, in that part of the area. */
+void ui_picture_draw(SDL_Texture *picture, float x, float y, float w, float h, float u0, float u1);
+
 typedef struct {
     bool hot;                   /* the one that is chosen, with whatever is in use */
     bool keyed;                 /* chosen with keys or a controller, not with the pointer */

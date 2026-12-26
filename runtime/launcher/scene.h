@@ -36,7 +36,8 @@ typedef struct {
     float lids;             /* 0 open, 1 closed */
 } SceneState;
 
-/* `device` is the renderer's, or NULL for a renderer without a graphics card. */
+/* `device` is the renderer's, or NULL for a renderer without a graphics card. When a card does not take the shaders,
+ * scene_moves() is false afterwards. */
 bool scene_open(SDL_Renderer *renderer, SDL_GPUDevice *device);
 void scene_close(void);
 /* Whether it moves by itself, so that every frame is another picture. */

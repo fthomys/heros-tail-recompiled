@@ -9,6 +9,7 @@
 
 #include <SDL3/SDL_atomic.h>
 #include <SDL3/SDL_gpu.h>
+#include <SDL3/SDL_surface.h>
 
 #include "textures.h"
 
@@ -33,8 +34,16 @@ void texture_write_out(int number, const Texture *texture, const uint8_t *data, 
 
 void texture_packs_next_frame(void);
 
-/* Writes every texture of the disc where texture_write_out() puts them; files that are there stay. `done` of `total`
- * for another thread, both may be NULL. Returns the number written, -1 without a readable disc. */
+/* Calls `take` once for each texture of the disc, with its file's name in a pack but for the ending. It may change the
+ * pixels, 0xAARRGGBB from the top row, and 0 ends the walk. `done` of `total` for another thread, both may be NULL.
+ * Returns the number of calls, -1 without a readable disc. */
+typedef int (*TextureTake)(void *data, const char *name, uint32_t width, uint32_t height, uint32_t *pixels);
+int texture_packs_each(const char *game_folder, TextureTake take, void *data, SDL_AtomicInt *done, SDL_AtomicInt *total);
+/* Whole or not at all, also when the program ends meanwhile. */
+int texture_save_png(SDL_Surface *surface, const char *path);
+
+/* Writes every texture of the disc where texture_write_out() puts them; files that are there stay. Returns the number
+ * written, -1 as above. */
 int texture_packs_write_all(const char *game_folder, const char *user_folder, SDL_AtomicInt *done,
                             SDL_AtomicInt *total);
 

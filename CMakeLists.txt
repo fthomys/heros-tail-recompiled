@@ -84,14 +84,20 @@ set(RUNTIME_SOURCES
     runtime/xbe_form.c
     runtime/launcher/art.c
     runtime/launcher/boxes.c
-    runtime/launcher/discs.c
+    runtime/launcher/checkpoint.c
     runtime/launcher/commands.c
+    runtime/launcher/discs.c
     runtime/launcher/launcher.c
+    runtime/launcher/pack_list.c
+    runtime/launcher/remaster.c
     runtime/launcher/saves_page.c
     runtime/launcher/scene.c
     runtime/launcher/settings_page.c
+    runtime/launcher/system_tools.c
     runtime/launcher/texts.c
+    runtime/launcher/textures_page.c
     runtime/launcher/ui.c
+    runtime/launcher/upscale.c
     runtime/launcher/work.c
     runtime/gpu/commands.c
     runtime/gpu/disc_textures.c
