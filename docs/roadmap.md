@@ -127,7 +127,7 @@ decided.
       Create for the PlayStation. Not seen yet with such controllers either
 - [ ] The developers' menu for cheats and debugging
       ([program.md](game-notes/program.md#traces-of-the-developers))
-- [ ] Saved games as on a PC: one file per place with level, playing time and date in its name, backups,
+- [x] Saved games as on a PC: one file per place with level, playing time and date in its name, backups,
       the same places for both discs
 - [ ] Importing saved games from an Xbox and from the PlayStation 2 version, whose file is nearly the
       same ([saved-games.md](game-notes/saved-games.md)). The chosen file is only read

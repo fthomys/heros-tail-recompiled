@@ -8,6 +8,7 @@
 #include "imports.h"
 #include "menu_pointer.h"
 #include "recomp_types.h"
+#include "saves.h"
 #include "start_map.h"
 #include "startup.h"
 
@@ -19,7 +20,9 @@ static void device_made(void)
 
 static void new_game(void)
 {
-    static const MapList list = { .maps = 0x00446FD8, .count = 0x00446FD0, .start = 0x00449A80 };
+    static const MapList list = { .maps = 0x00446FD8, .count = 0x00446FD0, .start = 0x00449A80,
+                                  .kinds = 0x004474A4, .kind_count = 0x004474A8 };
+    start_map_print_kinds(&list);
     start_map_choose(&list);
 }
 
@@ -36,8 +39,13 @@ static const ControlAddresses controls = {
     .pictures = { .table = 0x00348E78, .archives = 0x0034FC2C }
 };
 
+static const SaveAddresses saves = {
+    .maps = 0x00446FD8, .map_count = 0x00446FD0, .map_title = 0x00023010, .text = 0x00017860, .texts = 0x0042BDA0
+};
+
 static void read_pads(void)
 {
+    saves_from_console(&saves);
     controls_read(&controls);
 }
 
@@ -220,6 +228,7 @@ static const DiscHook hooks[] = {
 };
 
 const Disc disc_europe = {
-    "europe", EUROPE_TITLE, EUROPE_XBE_SHA256, EUROPE_ALSO_SHA256, EUROPE_REFRESH, EUROPE_SAVE_MAPS,
+    "europe", EUROPE_TITLE, EUROPE_XBE_SHA256, EUROPE_ALSO_SHA256, EUROPE_REFRESH,
+    EUROPE_BUILT_DAY, EUROPE_BUILT_TIME, EUROPE_SAVE_MAPS,
     0x0034FD60, hooks, sizeof hooks / sizeof *hooks
 };

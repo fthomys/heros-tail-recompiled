@@ -20,6 +20,8 @@ typedef struct Disc {
     /* The second hash is that of a copy somebody changed, empty where none is known. */
     const char *name, *title, *xbe_sha256, *also_sha256;
     int refresh;
+    /* When the game was built, as it writes it into its file of saved games. */
+    const char *built_day, *built_time;
     /* The checksum of its maps, by which the game knows its own saved games. */
     uint32_t save_maps;
     /* Rows of the console's language and the game's. 0 on a disc in English only. */

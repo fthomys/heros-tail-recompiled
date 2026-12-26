@@ -23,6 +23,7 @@ runtime/, toolkit's src/, SDL3 ------> CMake --------------> heros-tail-recompil
 | [runtime.md](runtime.md) | the files of `runtime/`, the hardware, the hooks |
 | [renderer.md](renderer.md) | drawing on the graphics card, shaders ahead of the game |
 | [texture-packs.md](texture-packs.md) | how a texture is recognised, written out and replaced |
+| [saved-games.md](saved-games.md) | a file for each place, shared by both discs |
 
 ## Repository
 

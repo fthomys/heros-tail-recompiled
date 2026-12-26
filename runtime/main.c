@@ -107,6 +107,7 @@ static int boot(void)
         fprintf(stderr, "[BOOT] no APU, the game will run without sound\n");
 
     xbox_kernel_init();
+    saves_to_console(options.user_dir, console_folder());
     xbox_path_init(options.game_dir, console_folder());
     xbox_kernel_bridge_init();
     xbox_OhciInit();
@@ -188,8 +189,6 @@ static int run(int argc, char **argv)
     setvbuf(stderr, NULL, _IONBF, 0);
     crash_handler_install(options.library);
     settings_load(options.user_dir);
-    if (!saves_keep_apart(console_folder()))
-        return 1;
     if (options.dump_threads > 0)
         threads_dump_every(options.dump_threads);
     if (start_gpu()) {

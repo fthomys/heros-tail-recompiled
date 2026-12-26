@@ -12,6 +12,7 @@
 #include "menu_pointer.h"
 #include "packs.h"
 #include "recomp_exit_hook.h"
+#include "saves.h"
 #include "settings.h"
 
 enum { GUEST_STACK = 64 << 20 };
@@ -231,6 +232,7 @@ static int SDLCALL game_thread(void *unused)
 
 void window_close_game(void)
 {
+    saves_from_console(NULL);
     recomp_exit_hook_run("window");
     fflush(stdout);
     fflush(stderr);

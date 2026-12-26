@@ -6,6 +6,7 @@
 #include "game_menu.h"
 #include "menu_pointer.h"
 #include "recomp_types.h"
+#include "saves.h"
 #include "start_map.h"
 #include "startup.h"
 
@@ -17,7 +18,9 @@ static void device_made(void)
 
 static void new_game(void)
 {
-    static const MapList list = { .maps = 0x00446008, .count = 0x00446000, .start = 0x00448AB0 };
+    static const MapList list = { .maps = 0x00446008, .count = 0x00446000, .start = 0x00448AB0,
+                                  .kinds = 0x004464D4, .kind_count = 0x004464D8 };
+    start_map_print_kinds(&list);
     start_map_choose(&list);
 }
 
@@ -29,8 +32,13 @@ static const ControlAddresses controls = {
     .pictures = { .table = 0x00347F10, .archives = 0x0034ECA4 }
 };
 
+static const SaveAddresses saves = {
+    .maps = 0x00446008, .map_count = 0x00446000, .map_title = 0x00022C90, .text = 0x00017610, .texts = 0x0042ADD0
+};
+
 static void read_pads(void)
 {
+    saves_from_console(&saves);
     controls_read(&controls);
 }
 
@@ -212,6 +220,7 @@ static const DiscHook hooks[] = {
 };
 
 const Disc disc_usa = {
-    "usa", USA_TITLE, USA_XBE_SHA256, USA_ALSO_SHA256, USA_REFRESH, USA_SAVE_MAPS,
+    "usa", USA_TITLE, USA_XBE_SHA256, USA_ALSO_SHA256, USA_REFRESH,
+    USA_BUILT_DAY, USA_BUILT_TIME, USA_SAVE_MAPS,
     0, hooks, sizeof hooks / sizeof *hooks
 };

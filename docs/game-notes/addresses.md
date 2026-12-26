@@ -161,6 +161,11 @@ Functions and variables of the program, for both versions.
 | 0x00021FE0 | 0x00021C60 | the checksum of all maps |
 | 0x000165D0 | 0x000163E0 | copies a game's state |
 | 0x00026BD0 | 0x000267A0 | draws what is known of a place |
+| 0x00023010 | 0x00022C90 | the number of a map's title |
+| 0x00029F10 | 0x00029B60 | gives a level its bits and makes its objects |
+| 0x00028750 | 0x000283A0 | finds a kind of object |
+| 0x004474A4, 0x004474A8 | 0x004464D4, 0x004464D8 | the table of the kinds, how many there are |
+| 0x0034EF68, 0x0034F578 | 0x0034DFE0, 0x0034E5F0 | the maps' edges and squares, how many rows |
 | 0x000162F0 | 0x00016110 | switches to the mode for playing |
 
 ## Values

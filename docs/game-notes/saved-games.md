@@ -1,6 +1,6 @@
 # Saved games
 
-On the Xbox everything is in one file, `UDATA/56550034/<folder>/Saved Games`, 138240 bytes. The PlayStation 2 version
+What we make of it is in [architecture](../architecture/saved-games.md). On the Xbox everything is in one file, `UDATA/56550034/<folder>/Saved Games`, 138240 bytes. The PlayStation 2 version
 (`BESLES-52569` on the memory card, Europe) has the same in `DATA0`, 137412 bytes. `tools/saves.py` shows what is in both.
 
 ## The file
@@ -15,7 +15,7 @@ On the Xbox everything is in one file, `UDATA/56550034/<folder>/Saved Games`, 13
 | 0x54 | 16 minigames of 12 bytes: the map's hash ([levels.md](levels.md#the-maps)) and two words | | |
 | 0x118 | the options. The first is the language ([discs.md](discs.md#language)); 0x00348524 in memory | 9 words | 10 words |
 | | the three places, one after the other | from 0x13C, 0xB250 bytes each | from 0x140, 0xB280 bytes each |
-| | the end | rests of memory up to 0x21A00, then 20 bytes that change with the contents, probably the signature of the console | 4 bytes |
+| | the end | rests of memory up to 0x21A00, then its signature: HMAC-SHA1 over everything before, with the key the kernel gives the game, zeros in ours | 4 bytes |
 
 | In a place | Xbox | PlayStation 2 |
 |---|---|---|
@@ -27,10 +27,41 @@ On the Xbox everything is in one file, `UDATA/56550034/<folder>/Saved Games`, 13
 |---|---|
 | 0x0000 | a checksum of the names and hashes of all maps (0x00021FE0): 0x427FB6DA, USA 0x427FB5C2, PlayStation 2 0x41B44FCE |
 | 0x0008 | the map, by its place in the list ([levels.md](levels.md#the-maps)). The PlayStation 2 counts in another order, which is not known |
+| 0x0010 | how many marks there are, then 256 of them of 32 bytes: an object of a level (the map in the lower half of the word, the object's number in the upper), its place and a text |
 | 0x2018 | when the game was begun: the year in 2 bytes, then month, day, hour and minute in one each |
 | 0x2020 | seconds played, a float |
+| 0x2028 | the figures: the breath, what was learned |
+| 0x21A0 | 0x4000 bytes of [bits](#objects), then how many of them are in use, then 0xFFFFFFFF |
+| 0x6428 | 200 records of 100 bytes, one for each map |
 
-The rest of the state has not been looked into. 0x000165D0 copies one and shows how it is divided.
+| In a map's record | What |
+|---|---|
+| +0x08, +0x0C, +0x10 | what there is to collect in it, three kinds. 0xFFFFFFFF in a level that does not count |
+| +0x5C, +0x60 | the first of its bits and how many. 0x7FFFFFFF before the first visit |
+
+0x000165D0 copies a state and shows how it is divided. On the PlayStation 2 everything from the bits on lies 28 bytes later, and
+12 bytes more follow at the end.
+
+## Objects
+
+The bits begin with the explored parts of 15 maps, one bit for a square, row by row along x. The table at 0x0034EF68 has 30 rows of
+52 bytes with the edges of a map and the size of a square; the size of a map is the length divided by the square, rounded down,
+and 1. Then come 2 bits for each of 40 places on the maps.
+
+Behind them each level gets its bits at the first visit (0x00029F10), so they lie in the order the levels were visited in, without
+gaps. Every object of a level has some, in the order of the level's list: as many as its kind says, and one more. A kind that
+needs none has none. In a new game each object has 1, whatever its kind.
+
+| In a level's archive | What |
+|---|---|
+| 0x84 | the maps in it: how many, then where they are. 16 bytes each, with the hash at 0x0 and the place of the map at 0x8 |
+| +0x58 of a map | its objects: how many, where their list is, and at 0xC where the kinds are |
+| an object | the number of its kind in 2 bytes, at 0xC its place |
+| a kind | two words, looked up by 0x00028750 in the table at `[0x004474A4]` |
+
+The discs have the same maps and kinds. They differ in 33 places of 11 levels, where the US disc has 34 objects the
+other one lacks and the European one 23, and in the squares of one map (row 8 of the table), 16 instead of 20 units wide on the European disc. That is 280 bits, and also
+the difference between their checksums. The PlayStation 2 version for Europe has the objects and squares of the European disc.
 
 ## Loading
 
@@ -43,8 +74,5 @@ saving and loading, and takes a file only if
 
 The day and time of the program are not compared. A game of the other disc fails at the checksum. Then the game says "Old
 save incompatible writing new save" and does so without asking, as soon as "Load Game" is chosen.
-
-A new checksum alone does not make a game fit the other disc: in the state, what follows from about 0x277C on lies at other
-distances there. That was read from a new game of each disc on the same map.
 
 0x00026BD0 draws what is known of a place: a picture and the name of the map, the start and the time played.

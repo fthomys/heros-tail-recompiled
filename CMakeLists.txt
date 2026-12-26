@@ -72,6 +72,7 @@ set(RUNTIME_SOURCES
     runtime/start_map.c
     runtime/startup.c
     runtime/saves.c
+    runtime/save_convert.c
     runtime/switch2.c
     runtime/threads.c
     runtime/version.c
@@ -107,7 +108,7 @@ foreach(version europe usa)
     set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/config/${version}.json")
     file(READ "config/${version}.json" config)
     string(TOUPPER ${version} upper)
-    foreach(key title xbe_sha256)
+    foreach(key title xbe_sha256 built_day built_time)
         string(JSON value GET "${config}" ${key})
         string(TOUPPER ${key} name)
         string(APPEND constants "#define ${upper}_${name} \"${value}\"\n")
