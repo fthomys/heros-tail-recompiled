@@ -14,6 +14,9 @@ The owner's standing decisions:
 - The Xbox version is the base because its x86 code and XDK libraries are
   what the toolkit translates.
 - The European and the US disc both have to run. Neither is the main one.
+- Never assume these two: many players have only one disc, and there may be
+  versions nobody has added yet. The launcher shows what somebody has and
+  nothing else.
 - First the whole game as it was, improvements after that, switchable.
 - Windows first, Linux built early, macOS after it, Android later.
 - "Spyro" appears only in the subtitle, since the name is a trademark.
