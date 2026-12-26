@@ -20,6 +20,7 @@ from program import VERSIONS
 from run import ROOT, read_bmp, start, write_png
 
 FOLDER = ROOT / "build" / "runs" / "controls"
+# When the title's menu is there, without the intro and with a second to spare
 MENU = {"europe": 5, "usa": 5}
 # From there into the level, with the page that explains a minigame
 TO_LEVEL = {"europe": 35, "usa": 27}
@@ -52,7 +53,7 @@ def play(version, who, by):
         env["HT_KEYS"] = script(version, who, KEYS)
     else:
         env["RECOMP_PAD_SCRIPT"] = script(version, who, PAD | OTHER.get(who, {}))
-    process = start(version, folder, env=env)
+    process = start(version, folder, ["--skip-intro", "1"], env)
     timer = threading.Timer(MENU[version] + TO_LEVEL[version] + SECONDS, process.kill)
     timer.start()
     log = process.stdout.read()

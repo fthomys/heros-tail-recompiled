@@ -25,7 +25,7 @@ from run import ROOT, convert_pictures, read_bmp, start, write_png
 
 NOTES = ROOT / "docs" / "game-notes" / "levels.md"
 FOLDER = ROOT / "build" / "runs" / "levels"
-# When the title's menu is there, with a second to spare: a fresh user folder skips the intro
+# When the title's menu is there, without the intro and with a second to spare
 MENU = {"europe": 5, "usa": 5}
 # From there to the level: the menu, two saves, loading
 TO_LEVEL = 22
@@ -57,7 +57,7 @@ def play(version, number, code, args, place):
     (folder / "user").mkdir(parents=True)
     seconds = MENU[version] + TO_LEVEL + args.seconds
     env = {"HT_START_MAP": code, "RECOMP_PAD_SCRIPT": presses(version, seconds)}
-    options = ["--mute"]
+    options = ["--mute", "--skip-intro", "1"]
     if args.window:
         x, y = (int(n) for n in args.at.split(","))
         env |= {"HT_WINDOW_AT": f"{x + place % 3 * 800},{y + place // 3 * 640}", "SDL_WINDOW_ACTIVATE_WHEN_SHOWN": "0"}

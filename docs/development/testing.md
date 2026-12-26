@@ -44,8 +44,8 @@ Seconds until the game is that far on an M4. A computer with 16 threads took as 
 
 | | Europe | USA |
 |---|---|---|
-| the title's menu is there, with START every second | 4 | 4 |
-| the same with `--skip-intro 0`; START does not skip the films | 33 | 23 |
+| the title's menu is there; START does not skip the films | 33 | 23 |
+| the same with `--skip-intro 1`, as `levels.py` and `compare_controls.py` do it | 4 | 4 |
 | from there to a level, with A every second or two | about 25 | about 21 |
 | from there to a minigame, after its page of explanations | about 35 | about 27 |
 
