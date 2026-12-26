@@ -66,9 +66,15 @@ static SHORT axis_of(SDL_Gamepad *gamepad, SDL_GamepadAxis axis)
     return switch2_axis(gamepad, axis, SDL_GetGamepadAxis(gamepad, axis));
 }
 
-static BYTE pressed(SDL_Gamepad *gamepad, SDL_GamepadButton button)
+/* How far a button is pressed, by its number in pads.h. */
+static BYTE pressed(SDL_Gamepad *gamepad, int code)
 {
-    return SDL_GetGamepadButton(gamepad, button) ? 255 : 0;
+    if (code == PAD_LEFT_TRIGGER || code == PAD_RIGHT_TRIGGER)
+        return (BYTE)(SDL_GetGamepadAxis(gamepad, code == PAD_LEFT_TRIGGER ? SDL_GAMEPAD_AXIS_LEFT_TRIGGER
+                                                                           : SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) >> 7);
+    if (code <= PAD_USUAL || code > SDL_GAMEPAD_BUTTON_COUNT)
+        return 0;
+    return SDL_GetGamepadButton(gamepad, (SDL_GamepadButton)(code - 1)) ? 255 : 0;
 }
 
 /* SDL's Y axes point down, the Xbox's up; -1 - v keeps -32768 in range. */
@@ -77,9 +83,9 @@ static SHORT upward(SDL_Gamepad *gamepad, SDL_GamepadAxis axis)
     return (SHORT)(-1 - axis_of(gamepad, axis));
 }
 
-static ButtonKind buttons_of(SDL_Gamepad *gamepad)
+ButtonKind gamepads_kind(SDL_GamepadType type)
 {
-    switch (SDL_GetGamepadType(gamepad)) {
+    switch (type) {
     case SDL_GAMEPAD_TYPE_PS3:
         return BUTTONS_PLAYSTATION;
     case SDL_GAMEPAD_TYPE_PS4:
@@ -98,47 +104,128 @@ static ButtonKind buttons_of(SDL_Gamepad *gamepad)
     }
 }
 
+static ButtonKind buttons_of(SDL_Gamepad *gamepad)
+{
+    return gamepads_kind(SDL_GetGamepadType(gamepad));
+}
+
 /* The GameCube's has only one on the right. */
 bool gamepads_shoulders(ButtonKind kind)
 {
     return setting(SETTING_SHOULDER_BUTTONS) && kind != BUTTONS_XBOX && kind != BUTTONS_GAMECUBE;
 }
 
-static void read_pad(SDL_Gamepad *gamepad, XBOX_GAMEPAD *out)
+static int usual_code(PadAct act, ButtonKind kind)
 {
-    static const struct { SDL_GamepadButton button; WORD bit; } digital[] = {
-        { SDL_GAMEPAD_BUTTON_DPAD_UP, XBOX_GAMEPAD_DPAD_UP },
-        { SDL_GAMEPAD_BUTTON_DPAD_DOWN, XBOX_GAMEPAD_DPAD_DOWN },
-        { SDL_GAMEPAD_BUTTON_DPAD_LEFT, XBOX_GAMEPAD_DPAD_LEFT },
-        { SDL_GAMEPAD_BUTTON_DPAD_RIGHT, XBOX_GAMEPAD_DPAD_RIGHT },
-        { SDL_GAMEPAD_BUTTON_START, XBOX_GAMEPAD_START },
-        { SDL_GAMEPAD_BUTTON_BACK, XBOX_GAMEPAD_BACK },
-        { SDL_GAMEPAD_BUTTON_LEFT_STICK, XBOX_GAMEPAD_LEFT_THUMB },
-        { SDL_GAMEPAD_BUTTON_RIGHT_STICK, XBOX_GAMEPAD_RIGHT_THUMB }
+    static const SDL_GamepadButton usual[PADS] = {
+        [PAD_JUMP] = SDL_GAMEPAD_BUTTON_SOUTH, [PAD_CHARGE] = SDL_GAMEPAD_BUTTON_EAST, [PAD_BREATH] = SDL_GAMEPAD_BUTTON_WEST,
+        [PAD_USE] = SDL_GAMEPAD_BUTTON_NORTH, [PAD_AIM] = SDL_GAMEPAD_BUTTON_LEFT_SHOULDER,
+        [PAD_SPECIAL] = SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, [PAD_COUNTS] = SDL_GAMEPAD_BUTTON_LEFT_SHOULDER,
+        [PAD_ATLAS] = SDL_GAMEPAD_BUTTON_BACK, [PAD_PAUSE] = SDL_GAMEPAD_BUTTON_START, [PAD_CAMERA] = SDL_GAMEPAD_BUTTON_RIGHT_STICK,
+        [PAD_FIRE] = SDL_GAMEPAD_BUTTON_DPAD_LEFT, [PAD_ELECTRIC] = SDL_GAMEPAD_BUTTON_DPAD_UP,
+        [PAD_WATER] = SDL_GAMEPAD_BUTTON_DPAD_RIGHT, [PAD_ICE] = SDL_GAMEPAD_BUTTON_DPAD_DOWN
     };
-    const ButtonKind kind = buttons_of(gamepad);
     const bool shoulders = gamepads_shoulders(kind);
 
-    for (size_t i = 0; i < SDL_arraysize(digital); i++)
-        if (SDL_GetGamepadButton(gamepad, digital[i].button))
-            out->wButtons |= digital[i].bit;
-    out->bAnalogButtons[XBOX_BUTTON_A] = pressed(gamepad, SDL_GAMEPAD_BUTTON_SOUTH);
-    out->bAnalogButtons[XBOX_BUTTON_B] = pressed(gamepad, SDL_GAMEPAD_BUTTON_EAST);
-    out->bAnalogButtons[XBOX_BUTTON_X] = pressed(gamepad, SDL_GAMEPAD_BUTTON_WEST);
-    out->bAnalogButtons[XBOX_BUTTON_Y] = pressed(gamepad, SDL_GAMEPAD_BUTTON_NORTH);
-    out->bAnalogButtons[shoulders ? XBOX_BUTTON_LTRIGGER : XBOX_BUTTON_BLACK] =
-        pressed(gamepad, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER);
-    out->bAnalogButtons[shoulders ? XBOX_BUTTON_RTRIGGER : XBOX_BUTTON_WHITE] =
-        pressed(gamepad, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER);
-    out->bAnalogButtons[shoulders ? XBOX_BUTTON_BLACK : XBOX_BUTTON_LTRIGGER] =
-        (BYTE)(SDL_GetGamepadAxis(gamepad, SDL_GAMEPAD_AXIS_LEFT_TRIGGER) >> 7);
-    out->bAnalogButtons[shoulders ? XBOX_BUTTON_WHITE : XBOX_BUTTON_RTRIGGER] =
-        (BYTE)(SDL_GetGamepadAxis(gamepad, SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) >> 7);
+    if (!shoulders && (act == PAD_AIM || act == PAD_SPECIAL))
+        return act == PAD_AIM ? PAD_LEFT_TRIGGER : PAD_RIGHT_TRIGGER;
+    if (shoulders && act == PAD_COUNTS)
+        return PAD_LEFT_TRIGGER;
     /* The GameCube's has no BACK, which opens the atlas. Its Z would be white, which does nothing. */
-    if (kind == BUTTONS_GAMECUBE && SDL_GetGamepadButton(gamepad, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER)) {
-        out->wButtons |= XBOX_GAMEPAD_BACK;
-        out->bAnalogButtons[XBOX_BUTTON_WHITE] = 0;
+    if (kind == BUTTONS_GAMECUBE && act == PAD_ATLAS)
+        return SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER + 1;
+    return usual[act] + 1;
+}
+
+int gamepads_code(PadAct act, ButtonKind kind)
+{
+    const int chosen = setting((SettingId)(SETTING_PADS + act));
+
+    return chosen != PAD_USUAL ? chosen : usual_code(act, kind);
+}
+
+void gamepads_give(PadAct act, int code, ButtonKind kind)
+{
+    const int before = gamepads_code(act, kind);
+
+    if (code <= PAD_USUAL || code >= PAD_CODES || code == before)
+        return;
+    for (int other = 0; other < PADS; other++)
+        if (other != (int)act && gamepads_code((PadAct)other, kind) == code)
+            setting_change((SettingId)(SETTING_PADS + other), before == usual_code((PadAct)other, kind) ? PAD_USUAL : before);
+    setting_change((SettingId)(SETTING_PADS + act), code == usual_code(act, kind) ? PAD_USUAL : code);
+}
+
+void gamepads_usual(void)
+{
+    for (int act = 0; act < PADS; act++)
+        if (setting((SettingId)(SETTING_PADS + act)) != PAD_USUAL)
+            setting_change((SettingId)(SETTING_PADS + act), PAD_USUAL);
+}
+
+/* Somebody is asked for a button. */
+static SDL_AtomicInt catching, caught;
+enum { CATCH_OFF, CATCH_AFTER_THIS, CATCH_NEXT, CATCH_NOTHING };
+
+void gamepads_catch(bool on)
+{
+    SDL_SetAtomicInt(&caught, 0);
+    /* The press that asked is no answer, and the answer is no press for the game. */
+    SDL_SetAtomicInt(&catching, on ? CATCH_AFTER_THIS : SDL_GetAtomicInt(&catching) ? CATCH_NOTHING : CATCH_OFF);
+}
+
+int gamepads_caught(void)
+{
+    return SDL_GetAtomicInt(&caught);
+}
+
+static void catch_button(SDL_Gamepad *gamepad)
+{
+    int found = 0;
+
+    for (int code = 1; code < PAD_CODES; code++)
+        if (code != SDL_GAMEPAD_BUTTON_GUIDE + 1 && pressed(gamepad, code) > 100)
+            found = code;
+    if (!found)
+        SDL_SetAtomicInt(&catching, SDL_GetAtomicInt(&catching) == CATCH_NOTHING ? CATCH_OFF : CATCH_NEXT);
+    else if (SDL_GetAtomicInt(&catching) == CATCH_NEXT && !SDL_GetAtomicInt(&caught))
+        SDL_SetAtomicInt(&caught, found);
+}
+
+static bool is_free(int code, ButtonKind kind)
+{
+    for (int act = 0; act < PADS; act++)
+        if (gamepads_code((PadAct)act, kind) == code)
+            return false;
+    return true;
+}
+
+static void read_pad(SDL_Gamepad *gamepad, XBOX_GAMEPAD *out)
+{
+    /* Where the game looks for each act: a bit, or a button that feels pressure. */
+    static const struct { WORD bit; int analog; } places[PADS] = {
+        [PAD_JUMP] = { 0, XBOX_BUTTON_A }, [PAD_CHARGE] = { 0, XBOX_BUTTON_B }, [PAD_BREATH] = { 0, XBOX_BUTTON_X },
+        [PAD_USE] = { 0, XBOX_BUTTON_Y }, [PAD_AIM] = { 0, XBOX_BUTTON_LTRIGGER }, [PAD_SPECIAL] = { 0, XBOX_BUTTON_RTRIGGER },
+        [PAD_COUNTS] = { 0, XBOX_BUTTON_BLACK }, [PAD_ATLAS] = { XBOX_GAMEPAD_BACK }, [PAD_PAUSE] = { XBOX_GAMEPAD_START },
+        [PAD_CAMERA] = { XBOX_GAMEPAD_RIGHT_THUMB }, [PAD_FIRE] = { XBOX_GAMEPAD_DPAD_LEFT },
+        [PAD_ELECTRIC] = { XBOX_GAMEPAD_DPAD_UP }, [PAD_WATER] = { XBOX_GAMEPAD_DPAD_RIGHT }, [PAD_ICE] = { XBOX_GAMEPAD_DPAD_DOWN }
+    };
+    const ButtonKind kind = buttons_of(gamepad);
+    const int white = gamepads_shoulders(kind) ? PAD_RIGHT_TRIGGER : SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER + 1;
+
+    for (int act = 0; act < PADS; act++) {
+        const BYTE force = pressed(gamepad, gamepads_code((PadAct)act, kind));
+
+        if (!places[act].bit)
+            out->bAnalogButtons[places[act].analog] = force;
+        else if (force > 100)
+            out->wButtons |= places[act].bit;
     }
+    /* Two the game has no use for stay where they were, unless they do something else now. */
+    if (is_free(SDL_GAMEPAD_BUTTON_LEFT_STICK + 1, kind) && pressed(gamepad, SDL_GAMEPAD_BUTTON_LEFT_STICK + 1))
+        out->wButtons |= XBOX_GAMEPAD_LEFT_THUMB;
+    if (is_free(white, kind))
+        out->bAnalogButtons[XBOX_BUTTON_WHITE] = pressed(gamepad, white);
     out->sThumbLX = axis_of(gamepad, SDL_GAMEPAD_AXIS_LEFTX);
     out->sThumbLY = upward(gamepad, SDL_GAMEPAD_AXIS_LEFTY);
     out->sThumbRX = axis_of(gamepad, SDL_GAMEPAD_AXIS_RIGHTX);
@@ -208,7 +295,10 @@ DWORD xbox_InputGetState(DWORD port, XBOX_INPUT_STATE *state)
     if (gamepad) {
         memset(state, 0, sizeof *state);
         state->dwPacketNumber = ++packets[port];
-        read_pad(gamepad, &state->Gamepad);
+        if (SDL_GetAtomicInt(&catching))
+            catch_button(gamepad);
+        else
+            read_pad(gamepad, &state->Gamepad);
     }
     SDL_UnlockJoysticks();
     return gamepad ? ERROR_SUCCESS : ERROR_DEVICE_NOT_CONNECTED;

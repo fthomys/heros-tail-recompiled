@@ -23,6 +23,7 @@ typedef struct {
 } Row;
 
 #define KEY(act) { ROW_KEY, T_ACTS + KEY_##act, KEY_##act }
+#define PAD(act, text) { ROW_PAD, text, PAD_##act }
 #define CHOICE(text, setting, values, ...) { ROW_CHOICE, text, setting, values, SDL_arraysize(values), __VA_ARGS__ }
 
 static const Value on_off[] = { { 0, T_OFF }, { 1, T_ON } };
@@ -78,7 +79,7 @@ static bool mouse_is_free(void)
 
 static const Row root[] = {
     { ROW_PAGE, T_DISPLAY, PAGE_DISPLAY }, { ROW_PAGE, T_GRAPHICS, PAGE_GRAPHICS }, { ROW_PAGE, T_SOUND, PAGE_SOUND },
-    { ROW_PAGE, T_CONTROLS, PAGE_CONTROLS }, { ROW_PAGE, T_KEYS, PAGE_KEYS },
+    { ROW_PAGE, T_CONTROLS, PAGE_CONTROLS }, { ROW_PAGE, T_KEYS, PAGE_KEYS }, { ROW_PAGE, T_PADS, PAGE_PADS },
     { ROW_PAGE, T_ENHANCEMENTS, PAGE_ENHANCEMENTS }
 }, display[] = {
     CHOICE(T_MODE, SETTING_FULLSCREEN, display_modes, NULL),
@@ -113,6 +114,10 @@ static const Row root[] = {
 }, all_keys[] = {
     { ROW_PAGE, T_MOVING, PAGE_MOVING }, { ROW_PAGE, T_ACTING, PAGE_ACTING }, { ROW_PAGE, T_LOOKING, PAGE_LOOKING },
     { ROW_DEFAULTS, T_DEFAULTS }
+}, pads[] = {
+    PAD(JUMP, T_ACTS + KEY_JUMP), PAD(CHARGE, T_ACTS + KEY_CHARGE), PAD(BREATH, T_ACTS + KEY_ATTACK), PAD(USE, T_ACTS + KEY_USE),
+    PAD(AIM, T_ACTS + KEY_AIM), PAD(SPECIAL, T_ACTS + KEY_SPECIAL), PAD(CAMERA, T_ACTS + KEY_CAMERA_BEHIND),
+    PAD(COUNTS, T_ACTS + KEY_COUNTS), PAD(ATLAS, T_ACTS + KEY_ATLAS), PAD(PAUSE, T_PAUSE), { ROW_DEFAULTS, T_DEFAULTS }
 }, moving[] = {
     KEY(FORWARD), KEY(BACK), KEY(LEFT), KEY(RIGHT), KEY(WALK), KEY(JUMP), KEY(CHARGE), KEY(BRAKE)
 }, acting[] = {
@@ -131,6 +136,7 @@ static const struct { int title; const Row *rows; int count; } pages[PAGES] = {
     [PAGE_SOUND] = { T_SOUND, sound, SDL_arraysize(sound) },
     [PAGE_CONTROLS] = { T_CONTROLS, controls, SDL_arraysize(controls) },
     [PAGE_KEYS] = { T_KEYS, all_keys, SDL_arraysize(all_keys) },
+    [PAGE_PADS] = { T_PADS, pads, SDL_arraysize(pads) },
     [PAGE_ENHANCEMENTS] = { T_ENHANCEMENTS, enhancements, SDL_arraysize(enhancements) },
     [PAGE_MOVING] = { T_MOVING, moving, SDL_arraysize(moving) },
     [PAGE_ACTING] = { T_ACTING, acting, SDL_arraysize(acting) },
@@ -138,8 +144,8 @@ static const struct { int title; const Row *rows; int count; } pages[PAGES] = {
     [PAGE_EXIT] = { T_EXIT_QUESTION, leaving, SDL_arraysize(leaving) }
 };
 
-/* The act whose key is being asked for, -1 for none. */
-static int waiting = -1;
+/* The act whose key is being asked for, and the one whose button is; -1 for none. */
+static int waiting = -1, waiting_pad = -1;
 
 static const Row *row_of(MenuPage page, int row)
 {
@@ -180,7 +186,7 @@ int row_values(MenuPage page, int row)
 {
     const Row *found = row_of(page, row);
 
-    if (found->kind == ROW_KEY)
+    if (found->kind == ROW_KEY || found->kind == ROW_PAD)
         return 1;
     return found->target == SETTING_TEXTURE_PACKS ? SDL_min(packs_choices(), ROW_VALUES) : found->count;
 }
@@ -191,6 +197,8 @@ int row_value_text(MenuPage page, int row, int value)
 
     if (found->kind == ROW_KEY)
         return found->target == waiting ? T_PRESS_A_KEY : TEXT_KEYS + found->target;
+    if (found->kind == ROW_PAD)
+        return found->target == waiting_pad ? T_PRESS_A_BUTTON : TEXT_PADS + found->target;
     if (found->target != SETTING_TEXTURE_PACKS)
         return found->values[value].text;
     return packs_name(value) ? TEXT_PACKS + value : value ? T_ALL : T_OFF;
@@ -202,7 +210,7 @@ int row_value(MenuPage page, int row)
     const Row *found = row_of(page, row);
     int now, nearest = 0;
 
-    if (found->kind == ROW_KEY)
+    if (found->kind == ROW_KEY || found->kind == ROW_PAD)
         return 0;
     now = setting((SettingId)found->target);
     if (found->target == SETTING_TEXTURE_PACKS)
@@ -217,8 +225,12 @@ void row_choose(MenuPage page, int row, int value)
 {
     const Row *found = row_of(page, row);
 
-    if (found->kind == ROW_KEY)
+    if (found->kind == ROW_KEY || found->kind == ROW_PAD)
         return;
+    /* This one is about the same buttons. */
+    if (found->target == SETTING_SHOULDER_BUTTONS && value != row_value(page, row))
+        for (int act = PAD_AIM; act <= PAD_COUNTS; act++)
+            setting_change((SettingId)(SETTING_PADS + act), PAD_USUAL);
     if (found->target == SETTING_TEXTURE_PACKS)
         packs_choose(value);
     else
@@ -234,6 +246,8 @@ void page_defaults(MenuPage page)
             page_defaults((MenuPage)row->target);
         else if (row->kind == ROW_CHOICE)
             setting_change((SettingId)row->target, setting_default((SettingId)row->target));
+        else if (row->kind == ROW_PAD)
+            gamepads_usual();
         for (int k = 0; row->kind == ROW_KEY && k < 2; k++)
             setting_change(key_setting(row->target, k), setting_default(key_setting(row->target, k)));
     }
@@ -241,7 +255,8 @@ void page_defaults(MenuPage page)
 
 void row_wait(MenuPage page, int row, bool waits)
 {
-    waiting = waits ? row_of(page, row)->target : -1;
+    waiting = waits && row_of(page, row)->kind == ROW_KEY ? row_of(page, row)->target : -1;
+    waiting_pad = waits && row_of(page, row)->kind == ROW_PAD ? row_of(page, row)->target : -1;
 }
 
 /* The program and the pause have these for themselves. */
@@ -251,11 +266,39 @@ static bool can_be_had(int code)
            && code != SDL_SCANCODE_PRINTSCREEN;
 }
 
+int row_act(MenuPage page, int row)
+{
+    return row_of(page, row)->target;
+}
+
+int pad_act_text(PadAct act)
+{
+    static const int breaths[] = { KEY_BREATH_FIRE, KEY_BREATH_ELECTRIC, KEY_BREATH_WATER, KEY_BREATH_ICE };
+
+    for (size_t i = 0; i < SDL_arraysize(pads); i++)
+        if (pads[i].kind == ROW_PAD && pads[i].target == (int)act)
+            return pads[i].text;
+    return T_ACTS + breaths[act - PAD_FIRE];
+}
+
 bool row_take_key(MenuPage page, int row, int code)
 {
-    const SettingId mine = key_setting(row_of(page, row)->target, 0);
+    if (row_of(page, row)->kind == ROW_PAD) {
+        gamepads_give((PadAct)row_of(page, row)->target, code, gamepads_buttons());
+        return true;
+    }
+    return act_take_key((KeyAct)row_of(page, row)->target, 0, code);
+}
+
+bool act_take_key(KeyAct taker, int which, int code)
+{
+    const SettingId mine = key_setting(taker, which);
     const int before = setting(mine);
 
+    if (!code) {
+        setting_change(mine, 0);
+        return true;
+    }
     if (!can_be_had(code))
         return false;
     for (int act = 0; act < KEYS; act++)
@@ -266,7 +309,8 @@ bool row_take_key(MenuPage page, int row, int code)
     return true;
 }
 
-static_assert((int)MENU_TEXTS <= (int)TEXT_PACKS && (int)KEYS <= TEXT_NUMBERS - TEXT_KEYS, "the numbers of texts overlap");
+static_assert((int)MENU_TEXTS <= (int)TEXT_PACKS && (int)KEYS <= TEXT_PADS - TEXT_KEYS && (int)PADS <= TEXT_NUMBERS - TEXT_PADS,
+              "the numbers of texts overlap");
 
 /* Both keys of an act. */
 static const char *keys_text(int act, Language language)
@@ -281,8 +325,20 @@ static const char *keys_text(int act, Language language)
     return *text ? text : "-";
 }
 
+/* Its name and not its picture: with the keyboard in use the game would show a key there. */
+static const char *pad_text(PadAct act, Language language)
+{
+    static char text[48];
+    const ButtonKind kind = gamepads_buttons();
+
+    menu_pad_text(gamepads_code(act, kind), kind, language, text, sizeof text);
+    return text;
+}
+
 const char *options_text(int number, Language language)
 {
+    if (number >= TEXT_PADS)
+        return number - TEXT_PADS < PADS ? pad_text((PadAct)(number - TEXT_PADS), language) : "";
     if (number >= TEXT_KEYS)
         return number - TEXT_KEYS < KEYS ? keys_text(number - TEXT_KEYS, language) : "";
     if (number >= TEXT_PACKS)

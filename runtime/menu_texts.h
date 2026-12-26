@@ -5,6 +5,7 @@
 
 #include <stddef.h>
 
+#include "gamepads.h"
 #include "settings.h"
 
 typedef enum {
@@ -23,6 +24,9 @@ typedef enum {
     T_MOUSE_RIGHT, T_MOUSE_BACK, T_MOUSE_FORWARD, T_WHEEL_UP, T_WHEEL_DOWN,
     T_MOUSE_CAMERA, T_MOUSE_SPEED, T_MOUSE_Y, T_CAMERA_RETURN, T_SHOULDERS, T_BUTTON_PICTURES, T_KEYBOARD,
     T_CHARGE_CAMERA, T_SKIP_INTRO, T_FRAME_RATE, T_ORIGINAL, T_UNLIMITED,
+    T_PADS, T_PRESS_A_BUTTON, T_PAUSE, T_PAD_UP, T_PAD_DOWN, T_PAD_LEFT, T_PAD_RIGHT, T_LEFT_STICK, T_RIGHT_STICK, T_BUTTON,
+    /* On a PlayStation's controller. */
+    T_CROSS, T_CIRCLE, T_SQUARE, T_TRIANGLE,
     /* The same in every language. */
     T_SAME, T_SIZE_1 = T_SAME, T_SIZE_2, T_SIZE_3, T_SIZE_4, T_SIZE_5, T_SIZE_6, T_SIZE_7, T_SIZE_8,
     T_TIMES_2, T_TIMES_4, T_TIMES_8, T_TIMES_16,
@@ -37,6 +41,8 @@ typedef enum {
 
 /* What a key is called, as it stands on it where that is a letter. */
 void menu_key_text(int code, Language language, char *text, size_t size);
+/* What a button of pads.h is called on such a controller. */
+void menu_pad_text(int code, ButtonKind kind, Language language, char *text, size_t size);
 /* UTF-8. */
 const char *menu_text(MenuText text, Language language);
 

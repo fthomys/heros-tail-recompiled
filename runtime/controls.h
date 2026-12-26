@@ -83,6 +83,8 @@ int controls_key_names(void);
 void controls_catch(void);
 /* That key, 0 while there is none yet, -1 when a controller was used instead. */
 int controls_caught(void);
+/* Nobody waits for a key any more. */
+void controls_let_go(void);
 
 /* The window's thread. Reads the names of the keys: once before the game starts, then with every new layout. */
 void controls_learn_keys(void);

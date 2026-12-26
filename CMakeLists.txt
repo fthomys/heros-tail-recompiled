@@ -161,9 +161,19 @@ if(NOT WIN32)
     target_link_libraries(sound-check PRIVATE m)
 endif()
 
+# Which button of a controller does what, with a controller that SDL plays (tools/pads_check.c).
+add_executable(pads-check tools/pads_check.c runtime/gamepads.c runtime/settings.c runtime/switch2.c)
+target_include_directories(pads-check PRIVATE runtime)
+target_include_directories(pads-check SYSTEM PRIVATE ${TOOLKIT_DIR}/src ${TOOLKIT_DIR}/src/input ${TOOLKIT_DIR}/include)
+target_link_libraries(pads-check PRIVATE SDL3::SDL3)
+if(WIN32)
+    target_link_libraries(pads-check PRIVATE winusb cfgmgr32 ole32)
+endif()
+
 # What needs no disc: ctest --preset release. The game itself is tested with tools/run.py.
 enable_testing()
 add_test(NAME sound COMMAND sound-check)
+add_test(NAME pads COMMAND pads-check)
 
 # The translator, which prepares a disc. Its key is the sha256 of its sources: a disc
 # translated by another one is translated again (cmake/RecompKey.cmake).
@@ -188,11 +198,11 @@ endif()
 
 if(MSVC)
     # A function without its header: other compilers refuse it, this one would guess what it takes.
-    foreach(ours ${target} recomp sound-check)
+    foreach(ours ${target} recomp sound-check pads-check)
         target_compile_options(${ours} PRIVATE $<$<COMPILE_LANGUAGE:C>:/we4013>)
     endforeach()
 endif()
 
-set_target_properties(${target} recomp sound-check PROPERTIES COMPILE_WARNING_AS_ERROR ${HT_WARNINGS_AS_ERRORS})
+set_target_properties(${target} recomp sound-check pads-check PROPERTIES COMPILE_WARNING_AS_ERROR ${HT_WARNINGS_AS_ERRORS})
 
 include(cmake/Summary.cmake)

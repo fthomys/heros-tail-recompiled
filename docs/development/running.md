@@ -86,6 +86,25 @@ In menus these do not change:
 | status, tasks, help from the map | E, F, Enter | their labels |
 | page before, next | Page Up, Page Down | their labels |
 
+### Controller
+
+What each button does can be changed too, on a page under More Options. The new button is asked for; if another act had
+it, the two change places. Any key leaves it as it was. `settings.ini` has a number for each act: 0 is the usual button,
+else SDL's number for it and 1, 101 for the left trigger and 102 for the right one.
+
+| Setting | Usual button | | Setting | Usual button |
+|---|---|---|---|---|
+| `pad-jump` | A | | `pad-counts` | LT |
+| `pad-charge` | B | | `pad-atlas` | View |
+| `pad-breath` | X | | `pad-pause` | Menu |
+| `pad-use` | Y | | `pad-camera` | the right stick pressed |
+| `pad-aim` | LB | | `pad-fire`, `pad-electric` | D-pad left, up |
+| `pad-special` | RB | | `pad-water`, `pad-ice` | D-pad right, down |
+
+These are the names on an Xbox controller of today. `shoulder-buttons` puts aiming, the strong attack and the counts back
+to their usual places when it is changed. The buttons in the game's texts follow. All of this counts in menus too: what
+jumps confirms, what charges goes back.
+
 ## Environment
 
 Any `RECOMP_*` variable of

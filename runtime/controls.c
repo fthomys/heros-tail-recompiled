@@ -630,6 +630,11 @@ int controls_caught(void)
     return caught;
 }
 
+void controls_let_go(void)
+{
+    catching = false;
+}
+
 /* Whether what is pressed belongs to controls_catch(). */
 static bool catches(uint32_t new_buttons)
 {

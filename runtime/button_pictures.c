@@ -181,30 +181,50 @@ static ButtonKind kind_now(void)
     return chosen ? (ButtonKind)(chosen - 1) : controls_by_keys() ? BUTTONS_KEYS : gamepads_buttons();
 }
 
-/* Which button of the controller is the game's, by the letter that button had on the Xbox. */
-static const Row *row_on(char letter, bool shoulders)
+static const Row *row_of(char letter)
 {
-    if (shoulders)
-        letter = letter == 'L' ? 'K' : letter == 'R' ? 'W' : letter == 'K' ? 'L' : letter == 'W' ? 'R' : letter;
     for (size_t i = 0; i < SDL_arraysize(rows); i++)
         if (rows[i].letter == letter)
             return &rows[i];
     return NULL;
 }
 
+/* The button that does on the controller in use what the button with this letter does in the game, as the row of the
+ * letter that place had on the Xbox. One without a picture leaves the letter as it is. */
+static const Row *row_on(char letter, ButtonKind kind)
+{
+    static const char letters[PADS] = {
+#define LETTER(name, text, letter) [PAD_##name] = letter,
+        PAD_ACTS(LETTER)
+#undef LETTER
+    };
+    static const struct { int code; char letter; } at[] = {
+        { SDL_GAMEPAD_BUTTON_SOUTH + 1, 'A' }, { SDL_GAMEPAD_BUTTON_EAST + 1, 'B' }, { SDL_GAMEPAD_BUTTON_WEST + 1, 'X' },
+        { SDL_GAMEPAD_BUTTON_NORTH + 1, 'Y' }, { PAD_LEFT_TRIGGER, 'L' }, { PAD_RIGHT_TRIGGER, 'R' },
+        { SDL_GAMEPAD_BUTTON_LEFT_SHOULDER + 1, 'K' }, { SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER + 1, 'W' }, { SDL_GAMEPAD_BUTTON_BACK + 1, 'S' }
+    };
+    /* B has two letters. */
+    const char wanted = letter == 'E' ? 'B' : letter;
+
+    for (int act = 0; act < PADS && kind != BUTTONS_KEYS; act++)
+        for (size_t i = 0; letters[act] == wanted && i < SDL_arraysize(at); i++)
+            if (at[i].code == gamepads_code((PadAct)act, kind) && at[i].letter != wanted)
+                return row_of(at[i].letter);
+    return row_of(letter);
+}
+
 void button_pictures_choose(const ButtonPictureAddresses *game)
 {
     static ButtonKind shown = BUTTONS_XBOX;
-    static bool shown_shoulders;
-    static int shown_names;
+    static int shown_settings, shown_names;
     const uint32_t found = panel_file(game->archives);
     const int wanted = gpu_picture_scale();
     const ButtonKind kind = kind_now();
     const int names = controls_key_names();
-    const bool shoulders = kind != BUTTONS_KEYS && gamepads_shoulders(kind);
+    const int changes = settings_revision();
 
     now++;
-    if (found != file || wanted != times || kind != shown || shoulders != shown_shoulders || names != shown_names) {
+    if (found != file || wanted != times || kind != shown || changes != shown_settings || names != shown_names) {
         file = found;
         times = wanted;
         font = file ? file + MEM32(file + FILE_FONTS + MEM32(file + FILE_FONTS) + FONT_ROW_PLACE) : 0;
@@ -213,10 +233,10 @@ void button_pictures_choose(const ButtonPictureAddresses *game)
         return;
     }
     shown = kind;
-    shown_shoulders = shoulders;
+    shown_settings = changes;
     shown_names = names;
     for (uint32_t at = game->table; at < game->table + ROWS * ROW; at += ROW) {
-        const Row *row = row_on((char)MEM32(at + ROW_LETTER), shoulders);
+        const Row *row = row_on((char)MEM32(at + ROW_LETTER), kind);
         int code;
         Look look;
 

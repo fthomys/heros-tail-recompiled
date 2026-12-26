@@ -13,6 +13,7 @@
 #include "engine.h"
 #include "imports.h"
 #include "library_host.h"
+#include "gamepads.h"
 #include "menu_texts.h"
 #include "more_options.h"
 #include "window.h"
@@ -283,9 +284,15 @@ static int row_of(uint32_t item, MenuPage *page)
     return (int)(number % ROWS_OF_A_PAGE);
 }
 
+/* A row that waits for a key or a button once it is chosen. */
+static bool asks(RowKind kind)
+{
+    return kind == ROW_KEY || kind == ROW_PAD;
+}
+
 static bool has_value(MenuPage page, int row)
 {
-    return row_kind(page, row) == ROW_CHOICE || row_kind(page, row) == ROW_KEY;
+    return row_kind(page, row) == ROW_CHOICE || asks(row_kind(page, row));
 }
 
 /* Measures the rows again and puts all of them in their places, as the game does once a menu has its rows. */
@@ -314,7 +321,7 @@ static void refresh(uint32_t menu)
         if (!has_value(page, row))
             continue;
         MEM32(item + ITEM_VALUE) = (uint32_t)row_value(page, row);
-        if (row_kind(page, row) == ROW_KEY) {
+        if (asks(row_kind(page, row))) {
             MEM32(values_at(page, row)) = TEXTS + (uint32_t)row_value_text(page, row, 0);
             /* It keeps its text until the language changes. */
             MEM32(item + ITEM_LANGUAGE) = 0xFFFFFFFFu;
@@ -383,7 +390,7 @@ static void make_rows(void)
         const uint32_t text = (uint32_t)row_text(page, row);
 
         describe(row_at(page, row), ROWS + (uint32_t)page * ROWS_OF_A_PAGE + (uint32_t)row,
-                 !choice ? game->row_class : row_kind(page, row) == ROW_KEY ? ours.key_class : ours.choice_class,
+                 !choice ? game->row_class : asks(row_kind(page, row)) ? ours.key_class : ours.choice_class,
                  choice ? LABELS + text : TEXTS + text, row_off(page, row));
         for (int value = 0; choice && value < row_values(page, row); value++)
             MEM32(values_at(page, row) + 4 * (uint32_t)value) = TEXTS + (uint32_t)row_value_text(page, row, value);
@@ -408,10 +415,12 @@ static void confirm(void)
 
     if (kind == ROW_PAGE) {
         open_over(menu, row_page(page, row));
-    } else if (kind == ROW_KEY) {
+    } else if (asks(kind)) {
         waits_for_key = ARGUMENT(0);
         row_wait(page, row, true);
         controls_catch();
+        if (kind == ROW_PAD)
+            gamepads_catch(true);
         refresh(menu);
     } else if (kind == ROW_DEFAULTS) {
         page_defaults(page);
@@ -426,17 +435,26 @@ static void confirm(void)
     g_esp += 4 + 4;
 }
 
-/* Any menu's frame, and what came in for a row that waits for a key. Escape or a controller leaves it as it was. */
+/* Any menu's frame, and what came in for a row that waits for a key or a button. Escape, and for a button any key, leaves it
+ * as it was, and so does a controller for a key. */
 static void menu_frame(void)
 {
     const uint32_t menu = g_ecx;
-    const int code = waits_for_key && MEM32(waits_for_key + ITEM_MENU) == menu ? controls_caught() : 0;
+    const bool waits = waits_for_key && MEM32(waits_for_key + ITEM_MENU) == menu;
+    const int code = waits ? controls_caught() : 0, button = waits ? gamepads_caught() : 0;
 
-    if (code) {
+    if (code || button) {
         MenuPage page;
         const int row = row_of(waits_for_key, &page);
 
-        if (code < 0 || code == SDL_SCANCODE_ESCAPE || row_take_key(page, row, code)) {
+        if (row_kind(page, row) == ROW_PAD) {
+            if (button)
+                row_take_key(page, row, button);
+            gamepads_catch(false);
+            controls_let_go();
+            row_wait(page, row, false);
+            waits_for_key = 0;
+        } else if (code < 0 || code == SDL_SCANCODE_ESCAPE || row_take_key(page, row, code)) {
             row_wait(page, row, false);
             waits_for_key = 0;
         } else {

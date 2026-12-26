@@ -119,6 +119,22 @@ static const char *const texts[T_SAME][LANGUAGES - 1] = {
                        "Beeldsnelheid" },
     [T_ORIGINAL] = { "Original", "Original", "D'origine", "Original", "Originale", "Origineel" },
     [T_UNLIMITED] = { "Unlimited", "Unbegrenzt", "Illimité", "Sin límite", "Senza limite", "Onbeperkt" },
+    [T_PADS] = { "Controller", "Controller", "Manette", "Mando", "Controller", "Controller" },
+    [T_PRESS_A_BUTTON] = { "press a button", "Knopf drücken", "appuyez", "pulsa un botón", "premi un pulsante", "druk op een knop" },
+    [T_PAUSE] = { "Pause", "Pause", "Pause", "Pausa", "Pausa", "Pauze" },
+    [T_PAD_UP] = { "D-pad up", "Steuerkreuz hoch", "Croix haut", "Cruceta arriba", "Croce su", "D-pad omhoog" },
+    [T_PAD_DOWN] = { "D-pad down", "Steuerkreuz runter", "Croix bas", "Cruceta abajo", "Croce giù", "D-pad omlaag" },
+    [T_PAD_LEFT] = { "D-pad left", "Steuerkreuz links", "Croix gauche", "Cruceta izquierda", "Croce sinistra", "D-pad links" },
+    [T_PAD_RIGHT] = { "D-pad right", "Steuerkreuz rechts", "Croix droite", "Cruceta derecha", "Croce destra", "D-pad rechts" },
+    [T_LEFT_STICK] = { "Press left stick", "Linker Stick gedrückt", "Stick gauche enfoncé", "Pulsar stick izquierdo",
+                       "Levetta sinistra premuta", "Linkerstick ingedrukt" },
+    [T_RIGHT_STICK] = { "Press right stick", "Rechter Stick gedrückt", "Stick droit enfoncé", "Pulsar stick derecho",
+                        "Levetta destra premuta", "Rechterstick ingedrukt" },
+    [T_BUTTON] = { "Button %d", "Knopf %d", "Bouton %d", "Botón %d", "Pulsante %d", "Knop %d" },
+    [T_CROSS] = { "Cross", "Kreuz", "Croix", "Equis", "Croce", "Kruisje" },
+    [T_CIRCLE] = { "Circle", "Kreis", "Rond", "Círculo", "Cerchio", "Rondje" },
+    [T_SQUARE] = { "Square", "Quadrat", "Carré", "Cuadrado", "Quadrato", "Vierkant" },
+    [T_TRIANGLE] = { "Triangle", "Dreieck", "Triangle", "Triángulo", "Triangolo", "Driehoek" },
 };
 
 static const char *const same[MENU_TEXTS - T_SAME] = {
@@ -160,6 +176,45 @@ void menu_key_text(int code, Language language, char *text, size_t size)
             return;
         }
     controls_key_name(code, text, size);
+}
+
+void menu_pad_text(int code, ButtonKind kind, Language language, char *text, size_t size)
+{
+    /* South, east, west, north, back, start, both shoulder buttons, both triggers. NULL is one with a translated name. */
+    enum { NAMES = 10 };
+    static const int codes[NAMES] = {
+        SDL_GAMEPAD_BUTTON_SOUTH + 1, SDL_GAMEPAD_BUTTON_EAST + 1, SDL_GAMEPAD_BUTTON_WEST + 1, SDL_GAMEPAD_BUTTON_NORTH + 1,
+        SDL_GAMEPAD_BUTTON_BACK + 1, SDL_GAMEPAD_BUTTON_START + 1, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER + 1,
+        SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER + 1, PAD_LEFT_TRIGGER, PAD_RIGHT_TRIGGER
+    };
+    static const char *const names[BUTTON_KINDS][NAMES] = {
+        [BUTTONS_XBOX] = { "A", "B", "X", "Y", "Back", "Start", "Black", "White", "L", "R" },
+        [BUTTONS_PLAYSTATION] = { NULL, NULL, NULL, NULL, "Select", "Start", "L1", "R1", "L2", "R2" },
+        [BUTTONS_GAMECUBE] = { "A", "B", "X", "Y", "Back", "Start", "L", "Z", "L", "R" },
+        [BUTTONS_KEYS] = { "A", "B", "X", "Y", "Back", "Start", "LB", "RB", "LT", "RT" },
+        [BUTTONS_XBOX_TODAY] = { "A", "B", "X", "Y", "View", "Menu", "LB", "RB", "LT", "RT" },
+        [BUTTONS_XBOX_360] = { "A", "B", "X", "Y", "Back", "Start", "LB", "RB", "LT", "RT" },
+        [BUTTONS_SWITCH] = { "B", "A", "Y", "X", "Minus", "Plus", "L", "R", "ZL", "ZR" },
+        [BUTTONS_PLAYSTATION_4] = { NULL, NULL, NULL, NULL, "Share", "Options", "L1", "R1", "L2", "R2" },
+        [BUTTONS_PLAYSTATION_5] = { NULL, NULL, NULL, NULL, "Create", "Options", "L1", "R1", "L2", "R2" }
+    };
+    static const struct { int code; MenuText text; } others[] = {
+        { SDL_GAMEPAD_BUTTON_DPAD_UP + 1, T_PAD_UP }, { SDL_GAMEPAD_BUTTON_DPAD_DOWN + 1, T_PAD_DOWN },
+        { SDL_GAMEPAD_BUTTON_DPAD_LEFT + 1, T_PAD_LEFT }, { SDL_GAMEPAD_BUTTON_DPAD_RIGHT + 1, T_PAD_RIGHT },
+        { SDL_GAMEPAD_BUTTON_LEFT_STICK + 1, T_LEFT_STICK }, { SDL_GAMEPAD_BUTTON_RIGHT_STICK + 1, T_RIGHT_STICK }
+    };
+
+    for (int i = 0; i < NAMES; i++)
+        if (codes[i] == code) {
+            SDL_strlcpy(text, names[kind][i] ? names[kind][i] : menu_text((MenuText)(T_CROSS + i), language), size);
+            return;
+        }
+    for (size_t i = 0; i < SDL_arraysize(others); i++)
+        if (others[i].code == code) {
+            SDL_strlcpy(text, menu_text(others[i].text, language), size);
+            return;
+        }
+    SDL_snprintf(text, size, menu_text(T_BUTTON, language), code);
 }
 
 const char *menu_text(MenuText text, Language language)

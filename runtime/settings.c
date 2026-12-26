@@ -26,6 +26,7 @@ typedef struct {
 #define KEY_ROWS(name, text, first, second) \
     [SETTING_KEYS + 2 * KEY_##name] = { "key-" text, 0, KEY_CODES - 1, first, { first } }, \
     [SETTING_KEYS + 2 * KEY_##name + 1] = { "key-" text "-2", 0, KEY_CODES - 1, second, { second } },
+#define PAD_ROW(name, text, letter) [SETTING_PADS + PAD_##name] = { "pad-" text, 0, PAD_CODES - 1, PAD_USUAL, { PAD_USUAL } },
 
 /* As on the Xbox: whatever changes the picture is for the player to turn on. */
 static Setting settings[SETTINGS] = {
@@ -52,6 +53,7 @@ static Setting settings[SETTINGS] = {
     [SETTING_SKIP_INTRO] = { "skip-intro", 0, 1, 0, { 0 } },
     [SETTING_FRAME_RATE] = { "frame-rate", 0, FRAME_RATE_UNLIMITED, 0, { 0 } },
     KEY_ACTS(KEY_ROWS)
+    PAD_ACTS(PAD_ROW)
 };
 
 static char path[1200];

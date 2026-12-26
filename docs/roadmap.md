@@ -68,7 +68,7 @@ the order. A box counts for both discs unless it says otherwise.
 - [x] The CI builds the program and the translator on Linux (no game there)
 - [x] The same on Windows
 - [x] The same on macOS, with an Apple chip
-- [ ] The CI runs the tests that need no disc. `sound-check` and `check.py` do, `lift_test.py` is missing
+- [ ] The CI runs the tests that need no disc. `sound-check`, `pads-check` and `check.py` do, `lift_test.py` is missing
 - [ ] The game runs on Linux
 - [x] The game runs on a Mac with Apple silicon, tried on an M4 with keyboard and mouse, and by script on every level
 - [ ] On a Mac: the sound by ear, a controller, and F11, which macOS keeps for the desktop. Alt+Enter does the same
@@ -110,9 +110,10 @@ decided.
         while it runs
   - [x] on and off, choices, greyed-out lines, back to the defaults
   - [x] changing keys; the pressed key does nothing else
-  - [ ] sliders, headings, long lists that scroll, changing the buttons of a controller
+  - [x] changing the buttons of a controller, but for the four breaths, which the launcher has as well
+  - [ ] sliders, headings, long lists that scroll
   - [x] with the keyboard and the mouse: left click chooses, right click goes back, and the hints show what is in use
-  - [ ] the same with a controller, not tried yet
+  - [ ] the same with a controller, and changing its buttons, tried only with one that SDL plays
   - [x] a change counts at once where possible and is kept; what needs a new start says so on the screen
   - [x] nothing of ours gets into the game's saved games, and the game's font has every character in all six languages
   - [x] every page tried from the title and from the pause

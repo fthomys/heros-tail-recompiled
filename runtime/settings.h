@@ -2,6 +2,7 @@
 #define HEROS_TAIL_SETTINGS_H
 
 #include "keys.h"
+#include "pads.h"
 
 /* What the player can change, kept in settings.ini in the user folder. Each can
  * be read and changed at any time on any thread. */
@@ -30,7 +31,8 @@ typedef enum {
     SETTING_SKIP_INTRO,         /* straight to the title, without logos and legal text */
     SETTING_FRAME_RATE,         /* frames a second, 0 for the disc's 50 or 60, FRAME_RATE_UNLIMITED for as many as there can be */
     SETTING_KEYS,               /* two for each KeyAct */
-    SETTINGS = SETTING_KEYS + 2 * KEYS
+    SETTING_PADS = SETTING_KEYS + 2 * KEYS,     /* one for each PadAct */
+    SETTINGS = SETTING_PADS + PADS
 } SettingId;
 
 /* -1 when there is none with this name. */

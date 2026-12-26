@@ -76,3 +76,4 @@ jobs:
         run: |
           build/release/bin/heros-tail-recompiled --help
           build/release/bin/sound-check
+          build/release/bin/pads-check
