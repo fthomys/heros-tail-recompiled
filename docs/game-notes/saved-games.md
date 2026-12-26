@@ -41,6 +41,10 @@ saving and loading, and takes a file only if
 - the checksum of the maps is the program's in every place, the empty ones too,
 - the number of each place is the one at the beginning of the file.
 
-The day and time of the program are not compared. A game of the other disc fails at the checksum.
+The day and time of the program are not compared. A game of the other disc fails at the checksum. Then the game says "Old
+save incompatible writing new save" and does so without asking, as soon as "Load Game" is chosen.
+
+A new checksum alone does not make a game fit the other disc: in the state, what follows from about 0x277C on lies at other
+distances there. That was read from a new game of each disc on the same map.
 
 0x00026BD0 draws what is known of a place: a picture and the name of the map, the start and the time played.

@@ -39,8 +39,8 @@ the order. A box counts for both discs unless it says otherwise.
 - [x] A new game: its place is saved, the level loads, the first scene plays
 - [x] Dragon Village, with Spyro in the player's hands
 - [x] Full speed, at 50 Hz on the European disc and 60 Hz on the US one, measured in the Dragon Swamp
-- [x] Saving, saving by itself and loading, on the US disc
-- [ ] Loading on the European disc. A new game is saved there
+- [x] Saving, saving by itself and loading
+- [x] The discs do not overwrite each other's saved games
 - [x] All six languages of the European disc, menus and subtitles. The first start is in the computer's,
       the choice in the game's options is kept ([discs.md](game-notes/discs.md#language))
 - [x] The keyboard and the mouse: every figure's own acts, the camera, aiming
@@ -70,7 +70,7 @@ the order. A box counts for both discs unless it says otherwise.
 - [x] The same on macOS, with an Apple chip
 - [ ] The CI runs the tests that need no disc. `sound-check` and `check.py` do, `lift_test.py` is missing
 - [ ] The game runs on Linux
-- [x] The game runs on a Mac with Apple silicon, tried on an M4 with keyboard and mouse
+- [x] The game runs on a Mac with Apple silicon, tried on an M4 with keyboard and mouse, and by script on every level
 - [ ] On a Mac: the sound by ear, a controller, and F11, which macOS keeps for the desktop. Alt+Enter does the same
 - [ ] `--software` there: the toolkit's window for it is SDL2 and left out
 - [ ] Macs with an Intel processor, later. Patch 0009 does not compile there

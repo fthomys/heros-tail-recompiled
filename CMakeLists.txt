@@ -71,6 +71,7 @@ set(RUNTIME_SOURCES
     runtime/sound_spatial.c
     runtime/start_map.c
     runtime/startup.c
+    runtime/saves.c
     runtime/switch2.c
     runtime/threads.c
     runtime/version.c
@@ -118,6 +119,8 @@ foreach(version europe usa)
     string(APPEND constants "#define ${upper}_ALSO_SHA256 \"${value}\"\n")
     string(JSON value GET "${config}" refresh)
     string(APPEND constants "#define ${upper}_REFRESH ${value}\n")
+    string(JSON value GET "${config}" save_maps)
+    string(APPEND constants "#define ${upper}_SAVE_MAPS ${value}\n")
 endforeach()
 file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/generated/disc_constants.h" CONTENT "${constants}" @ONLY)
 

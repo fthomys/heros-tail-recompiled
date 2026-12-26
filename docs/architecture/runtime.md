@@ -29,6 +29,7 @@ The renderer in `runtime/gpu/` is in [renderer.md](renderer.md).
 | `game_menu.c` | puts those pages into the game |
 | `engine.c` | names of the game's classes, and calls of its functions |
 | `startup.c` | the way past the logos and the legal text |
+| `saves.c` | keeps the saved games of the two discs apart, as each [overwrites the other's](../game-notes/saved-games.md#loading): before the start, those of the other disc are moved to `Console/Saved Games of <version>`, and this disc's own are moved back |
 | `button_pictures.c` | the buttons in the game's texts as they look on the controller in use, by changing the [table](../game-notes/archives.md#button-pictures) of the letters. What the disc has no picture for is drawn by `key_art.c` and shown by the renderer in the place of a button of a console nobody uses |
 | `key_art.c` | draws keys, the mouse and today's buttons, as large as the picture is drawn, from the stone and the font on the player's disc. The names of the keys come from the window's thread, which alone may ask SDL for them |
 | `console.c` | the console's language, its TV standard and picture setting, which have to [fit together](../game-notes/discs.md#tv-standard-and-picture), and its sound setting, which follows the sound mode |

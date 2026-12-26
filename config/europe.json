@@ -6,7 +6,5 @@
   "region": "Rest of World",
   "entry_point": "0x0026E189",
   "refresh": 50,
-  "save_folder": "",
-  "save_name": "",
-  "save_version": ""
+  "save_maps": "0x427FB6DA"
 }

@@ -36,9 +36,8 @@
 > affiliated with or endorsed by Activision, Eurocom or Microsoft
 > ([more](LEGAL.md#not-the-original-game-not-affiliated)).
 
-Early, and nobody has played it through yet. On Windows every level, boss and minigame of both discs loads
-and runs, but each was only tried for a moment. It also runs on a Mac with an Apple
-chip, tried on an M4, and the program builds on Linux.
+Early, and nobody has played it through yet. On Windows and on a Mac with an Apple chip every level, boss
+and minigame of both discs loads and runs, but each was only tried for a moment. The program also builds on Linux.
 
 ## Features
 

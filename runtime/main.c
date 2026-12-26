@@ -16,6 +16,7 @@
 #include "library_host.h"
 #include "ohci.h"
 #include "options.h"
+#include "saves.h"
 #include "screenshots.h"
 #include "settings.h"
 #include "sha256.h"
@@ -187,6 +188,8 @@ static int run(int argc, char **argv)
     setvbuf(stderr, NULL, _IONBF, 0);
     crash_handler_install(options.library);
     settings_load(options.user_dir);
+    if (!saves_keep_apart(console_folder()))
+        return 1;
     if (options.dump_threads > 0)
         threads_dump_every(options.dump_threads);
     if (start_gpu()) {
