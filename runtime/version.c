@@ -17,5 +17,11 @@ const char version_project[] = "Hero's Tail Recompiled";
 
 void version_build_line(char *out, size_t size)
 {
-    SDL_snprintf(out, size, "%s %s - %s - Build: %s - %s UTC", SDL_GetPlatform(), ARCH, disc->title, HT_SHOWN, HT_BUILT);
+    SDL_snprintf(out, size, "%s %s - %s%sBuild: %s - %s UTC", SDL_GetPlatform(), ARCH, disc ? disc->title : "",
+                 disc ? " - " : "", HT_SHOWN, HT_BUILT);
+}
+
+const char *version_revision(void)
+{
+    return HT_SHOWN;
 }

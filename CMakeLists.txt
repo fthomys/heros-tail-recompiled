@@ -58,6 +58,7 @@ set(RUNTIME_SOURCES
     runtime/imports.c
     runtime/key_art.c
     runtime/library_host.c
+    runtime/log.c
     runtime/manual.c
     runtime/manual_europe.c
     runtime/manual_usa.c
@@ -80,6 +81,8 @@ set(RUNTIME_SOURCES
     runtime/version.c
     runtime/window.c
     runtime/xbe_form.c
+    runtime/launcher/launcher.c
+    runtime/launcher/work.c
     runtime/gpu/commands.c
     runtime/gpu/disc_textures.c
     runtime/gpu/known_shaders.c

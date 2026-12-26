@@ -82,7 +82,8 @@ the order. A box counts for both discs unless it says otherwise.
 - [ ] A compiler and the translator in the package, so players install nothing else.
       `tools/translator.py` puts them together and checks them without a game
 - [ ] Packages for Windows, Linux and macOS with every license text, a nightly, a release
-- [ ] One log for the launcher, the preparing and the game
+- [x] Setting a disc up and playing it without a window (`--prepare`, `--play`)
+- [x] One log for the launcher, the preparing and the game
 - [ ] Saved games in the launcher
 - [ ] Icons of our own
 

@@ -10,6 +10,7 @@
 #include <SDL3/SDL_mutex.h>
 #include <SDL3/SDL_stdinc.h>
 
+#include "disc.h"
 #include "frame_rate.h"
 #include "gamepads.h"
 
@@ -39,6 +40,8 @@ static Setting settings[SETTINGS] = {
     [SETTING_VSYNC] = { "vsync", 0, 1, 1, { 1 } },
     [SETTING_SOUND_MODE] = { "sound-mode", 0, 4, 0, { 0 } },
     [SETTING_LANGUAGE] = { "language", 0, LANGUAGES - 1, 0, { 0 } },
+    [SETTING_DISC] = { "disc", 0, DISCS, 0, { 0 } },
+    [SETTING_LOG_LEVEL] = { "log-level", 1, 5, 3, { 3 } },
     [SETTING_BUTTON_PICTURES] = { "button-pictures", 0, BUTTON_KINDS, 0, { 0 } },
     [SETTING_SHOULDER_BUTTONS] = { "shoulder-buttons", 0, 1, 1, { 1 } },
     [SETTING_MOUSE_CAMERA] = { "mouse-camera", 0, 1, 1, { 1 } },
@@ -150,6 +153,9 @@ void setting_change(SettingId id, int value)
     if (path[0])
         save();
     SDL_UnlockMutex(lock);
+    /* The launcher keeps the log and learns of a change in the game from this line. */
+    if (id == SETTING_LOG_LEVEL)
+        fprintf(stderr, "[SETTINGS] %s = %d\n", settings[id].name, value);
 }
 
 void settings_load(const char *folder)
@@ -158,10 +164,13 @@ void settings_load(const char *folder)
     int value;
     FILE *file;
 
-    lock = SDL_CreateMutex();
+    /* The launcher reads the file again after each game. */
+    if (!lock) {
+        lock = SDL_CreateMutex();
+        for (int i = 0; i < SETTINGS; i++)
+            settings[i].standard = settings[i].saved;
+    }
     SDL_CreateDirectory(folder);
-    for (int i = 0; i < SETTINGS; i++)
-        settings[i].standard = settings[i].saved;
     snprintf(path, sizeof path, "%s/settings.ini", folder);
     file = fopen(path, "r");
     if (!file)

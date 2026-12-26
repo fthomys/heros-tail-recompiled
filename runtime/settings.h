@@ -17,7 +17,9 @@ typedef enum {
     SETTING_GRAPHICS,           /* 0: what suits the system, 1: Vulkan, 2: Direct3D 12 */
     SETTING_VSYNC,              /* 1 a picture waits for the screen, 0 it is shown at once and may tear */
     SETTING_SOUND_MODE,         /* SoundMode */
-    SETTING_LANGUAGE,           /* Language */
+    SETTING_LANGUAGE,           /* Language, of the launcher and the game */
+    SETTING_DISC,               /* played last. 0: none yet, then as in discs[] */
+    SETTING_LOG_LEVEL,          /* LogLevel in log.h: what the launcher's log keeps */
     SETTING_BUTTON_PICTURES,    /* 0: those of the controller in use, else a ButtonKind and 1 */
     SETTING_SHOULDER_BUTTONS,   /* the game's L and R are LB and RB, and not the triggers as on the Xbox */
     SETTING_MOUSE_CAMERA,       /* the mouse turns the camera */

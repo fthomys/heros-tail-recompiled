@@ -32,6 +32,7 @@ runtime/, toolkit's src/, SDL3 ------> CMake --------------> heros-tail-recompil
 | `config/` | one file per disc: sha256 of its `default.xbe` and what else identifies it, addresses the analysis needs to be told (`*.seeds.json`), and the instructions that go [by the length of a frame](runtime.md#frame-rates) (`*.frames.json`) |
 | `recomp/` | the translator in C ([translating.md](translating.md)) |
 | `runtime/` | the program around the game ([runtime.md](runtime.md)) |
+| `runtime/launcher/` | setting a disc up and playing it ([launcher](../launcher/README.md)) |
 | `runtime/gpu/` | the renderer ([renderer.md](renderer.md)) |
 | `runtime/library/` | what a game library has instead of a C library |
 | `patches/xboxrecomp/` | fixes to the toolkit, applied to a copy of it in `build/toolkit` (`tools/toolkit.py`) |

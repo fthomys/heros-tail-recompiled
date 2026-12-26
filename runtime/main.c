@@ -13,6 +13,7 @@
 #include "disc.h"
 #include "gpu/gpu.h"
 #include "gpu/texture_packs.h"
+#include "launcher/launcher.h"
 #include "library_host.h"
 #include "ohci.h"
 #include "options.h"
@@ -177,6 +178,10 @@ static int run(int argc, char **argv)
         return library_test(options.test_library);
     /* Linux finds a desktop entry under this name. */
     SDL_SetAppMetadata(version_project, NULL, "io.github.fthomys.heros_tail_recompiled");
+    if (options.prepare)
+        return launcher_prepare(options.home_dir, options.user_dir, options.game_dir);
+    if (options.play)
+        return launcher_play(options.home_dir, options.user_dir, options.passed_on, options.passed_on_count);
     switch2_teach();
     if (!open_disc(options.game_dir))
         return 1;

@@ -42,6 +42,10 @@ static void use_default_user_dir(Options *o)
 static void usage(const char *program)
 {
     printf("Usage: %s --game DIR [options]\n\n"
+           "  --prepare        prepare the disc image or unpacked disc of --game without a\n"
+           "                   window, or the last one again without --game\n"
+           "  --play           play the prepared disc, with the launcher's log\n"
+           "  --home DIR       the launcher's discs and translated code (the folder of --user-dir)\n"
            "  --game DIR       unpacked disc, the folder with default.xbe\n"
            "  --library FILE   the translated code of that disc (gen/<version>/game" LIBRARY_SUFFIX ")\n"
            "  --user-dir DIR   saved games, settings and cache\n"
@@ -85,7 +89,9 @@ static void usage(const char *program)
            "  --frame-rate N   60 to 1000 frames a second, 1000 is without a limit; 0 is the\n"
            "                   disc's 50 or 60\n"
            "  --language N     1 English, 2 German, 3 French, 4 Spanish, 5 Italian, 6 Dutch, for\n"
-           "                   the European disc; 0 is the computer's\n",
+           "                   the European disc; 0 is the computer's\n"
+           "  --log-level N    what the launcher's log keeps: 1 trace, 2 debug, 3 info, 4 warn,\n"
+           "                   5 error\n",
            program);
 }
 
@@ -170,6 +176,18 @@ static int split_arguments(int argc, char **argv, char **out, int room)
     return count;
 }
 
+/* The folders are the launcher's to name; everything else is for the game. */
+static void pass_on(Options *o, char **from, int count)
+{
+    static const char *const ours[] = { "--play", "--prepare", "--game", "--library", "--home", "--user-dir" };
+
+    for (size_t i = 0; i < sizeof ours / sizeof *ours; i++)
+        if (!strcmp(from[0], ours[i]))
+            return;
+    for (int i = 0; i < count && o->passed_on_count < PASSED_ON; i++)
+        o->passed_on[o->passed_on_count++] = from[i];
+}
+
 int options_parse(Options *o, int argc, char **argv)
 {
     static char *split[256];
@@ -181,8 +199,13 @@ int options_parse(Options *o, int argc, char **argv)
     for (int i = 1; i < argc; i++) {
         const char *arg = argv[i];
         const char *value = i + 1 < argc ? argv[i + 1] : NULL;
+        const int first = i;
 
-        if (!strcmp(arg, "--headless")) {
+        if (!strcmp(arg, "--prepare")) {
+            o->prepare = 1;
+        } else if (!strcmp(arg, "--play")) {
+            o->play = 1;
+        } else if (!strcmp(arg, "--headless")) {
             o->headless = 1;
         } else if (!strcmp(arg, "--mute")) {
             o->mute = 1;
@@ -202,6 +225,9 @@ int options_parse(Options *o, int argc, char **argv)
             return -1;
         } else if (value && !strcmp(arg, "--user-dir")) {
             snprintf(o->user_dir, sizeof o->user_dir, "%s", value);
+            i++;
+        } else if (value && !strcmp(arg, "--home")) {
+            snprintf(o->home_dir, sizeof o->home_dir, "%s", value);
             i++;
         } else if (value && !strcmp(arg, "--dump-threads")) {
             o->dump_threads = atoi(value);
@@ -224,13 +250,19 @@ int options_parse(Options *o, int argc, char **argv)
             usage(argv[0]);
             return 2;
         }
+        pass_on(o, argv + first, i - first + 1);
     }
-    if (!o->game_dir[0]) {
+    if (!o->game_dir[0] && !o->prepare && !o->play) {
         fprintf(stderr, "No disc named: --game work/<version>\n");
         return 2;
     }
     if (!o->user_dir[0])
         use_default_user_dir(o);
-    apply_runtime_defaults(o);
+    if (!o->home_dir[0])
+        snprintf(o->home_dir, sizeof o->home_dir, "%s", o->user_dir);
+    /* The game gets these from the launcher's environment otherwise, where they would look like the
+     * player's own. */
+    if (!o->prepare && !o->play)
+        apply_runtime_defaults(o);
     return -1;
 }
