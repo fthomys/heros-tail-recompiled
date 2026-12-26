@@ -44,5 +44,17 @@ every address of the US version is 0xEA0 lower; in `.text` and `.data` the dista
 |---|---|
 | `d:\Spyro\Albert\Spyro.ini`, not on the disc | the developers' settings, perhaps a level to start in |
 | `MenuItem_CheatNoDeath`, `MenuItem_CheatScanMode`, `Kill Player Cheat`, `DebugWnd` | a menu for cheats and debugging |
-| the float 4/3, once: 0x0031FC88 | probably the shape of the camera's picture |
+| the float 4/3, once: 0x0031FC88 | probably the shape of the camera's picture ([below](#from-the-gamecube-version)) |
 | the float 1/50 stands there 19 times, 1/60 twice, in both versions | perhaps a fixed time step |
+
+The length of a frame is at 0x0034FBE4, 1 at full speed, and many things are multiplied by it. Whether others count
+frames has not been looked into.
+
+## From the GameCube version
+
+Seen there, not checked in this one:
+
+| | |
+|---|---|
+| Widescreen | the shape of the picture, 4/3, and its reciprocal, 0.75, both had to change. With only the finished matrix stretched, grass and objects at the sides vanish, because the game goes on sorting out for 4:3. A 16:9 switch in it works only by half; the display and full-screen menus need care of their own. The reciprocal has not been looked for here |
+| Quick start | its disc has a `Cheats.txt` with `StartLevel=`, `StartMap=` and `StartPoint=`. Neither Xbox disc has it, and whether the program would read one was not tried |

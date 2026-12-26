@@ -19,7 +19,7 @@ make deps
 | Read-only Linux: Aurora, Bazzite, Silverblue, SteamOS and others | Distrobox | only `capstone` in `.venv` if every package is there already; otherwise a container `heros-tail-recompiled` with the packages of Fedora, and `make` and `make run` then work in it by themselves |
 | macOS with an Apple chip | Xcode's command line tools, Python 3.10 or newer, Homebrew | CMake, Ninja and OpenSSL; `capstone` in `.venv` |
 
-So far only Windows has been tried. Without GNU Make on the system,
+Tried on Windows and on a Mac with an M4; on Linux only the CI builds so far. Without GNU Make on the system,
 `python3 tools/deps.py` does the same as `make deps`.
 
 The graphics card needs a driver for Vulkan, Direct3D 12 or Metal.

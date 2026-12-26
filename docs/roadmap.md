@@ -40,6 +40,7 @@ the order. A box counts for both discs unless it says otherwise.
 - [x] Dragon Village, with Spyro in the player's hands
 - [x] Full speed, at 50 Hz on the European disc and 60 Hz on the US one, measured in the Dragon Swamp
 - [x] Saving, saving by itself and loading, on the US disc
+- [ ] Loading on the European disc. A new game is saved there
 - [x] All six languages of the European disc, menus and subtitles. The first start is in the computer's,
       the choice in the game's options is kept ([discs.md](game-notes/discs.md#language))
 - [x] The keyboard and the mouse: every figure's own acts, the camera, aiming
@@ -53,8 +54,11 @@ the order. A box counts for both discs unless it says otherwise.
   - [x] confirming, going back and changing values in menus
   - [ ] seen at work: Hunter, swimming, the shop, the cannons, the wheel through the breaths
 - [x] The mouse aims the guns and steers Sparx. The cannons on their pedestals work the same way and were not tried
-- [ ] The mouse turns the camera while charging too. It does nothing then, seen by the owner
-- [ ] Keyboard and mouse played by hand: the feel of the mouse, its capture and return
+- [ ] The mouse turns the camera while charging too. It does nothing then, seen by the owner. First to find out: whether
+      0x001444E0 runs during a charge and whether the right stick turns the camera then. If not, the original holds it still
+- [ ] Keyboard and mouse played by hand: the feel of the mouse, its capture and return, and whether a key's picture in a
+      hint is ever empty again
+- [ ] "START to Continue" in the pause menu names the key. It is plain text and no button picture
 - [x] Every level, boss and minigame loads and runs, each for 20 seconds steered by a script
       (`tools/levels.py`)
 - [x] Even frames: none left out in 23 and 33 seconds of the Dragon Swamp, with a window
@@ -64,10 +68,11 @@ the order. A box counts for both discs unless it says otherwise.
 
 - [x] The CI builds the program and the translator on Linux (no game there)
 - [x] The same on Windows
-- [ ] The same on macOS
-- [ ] The CI runs the tests that need no disc
+- [x] The same on macOS, with an Apple chip
+- [ ] The CI runs the tests that need no disc. `sound-check` and `check.py` do, `lift_test.py` is missing
 - [ ] The game runs on Linux
-- [ ] The game runs on a Mac with Apple silicon
+- [x] The game runs on a Mac with Apple silicon, tried on an M4 with keyboard and mouse
+- [ ] On a Mac: the sound by ear, a controller, and F11, which macOS keeps for the desktop. Alt+Enter does the same
 - [ ] `--software` there: the toolkit's window for it is SDL2 and left out
 - [ ] Macs with an Intel processor, later. Patch 0009 does not compile there
 

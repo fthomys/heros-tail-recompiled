@@ -38,11 +38,34 @@ nothing then.
 | find flicker | `run.py usa --env HT_GPU_FRAMES=25:120`, then `flicker.py build/runs/usa` |
 | compare the draws of two frames | `frame_diff.py`, and `vertex_program.py` for a vertex program one of them names |
 
+## Runs with a script
+
+Seconds until the game is that far, measured on a computer with 16 threads. An M4 was no slower:
+
+| | Europe | USA |
+|---|---|---|
+| the title's menu is there | 33 | 23 |
+| a level is there, with START at the title and A every second or two from then on | about 58 | about 44 |
+| a minigame, after its page of explanations | about 68 | about 50 |
+
+- START does not skip the films before the title.
+- `HT_START_MAP` saves the way: 0x0100003A begins in a quiet cave with one enemy, 0x01000039 near an abyss, 0x01000037
+  with two minutes of film.
+- `HT_KEYS` counts from the start of the program, `RECOMP_PAD_SCRIPT` from the first time the game asks a controller,
+  about a second later.
+- Count two cores for each game and leave a quarter of the cores free: three at once on an M4, five or six with 16
+  threads. With more the title comes late, and the script presses into the void.
+- `compare_controls.py` belongs to every change of the controls, `levels.py` to changes of the renderer or the
+  translation.
+
 ## Continuous integration
 
-`.github/workflows/build.yml` builds the program and `recomp` on Windows and Linux when code changes. A warning
-in our own code is an error there (`HT_WARNINGS_AS_ERRORS`). It never sees the game, tests nothing yet, and
-nothing it makes is kept or published.
+| Workflow | When | What |
+|---|---|---|
+| `build.yml` | code changes, pull requests | builds the program and `recomp` on Windows, Linux and macOS, starts the program with `--help` and runs `sound-check`. A warning in our own code is an error there (`HT_WARNINGS_AS_ERRORS`); the toolkit's headers do not count |
+| `check.yml` | every push, pull requests | `check.py` |
+
+Neither sees the game, and nothing they make is kept or published.
 
 ## Environment
 

@@ -10,7 +10,7 @@
   <br>
   <img alt="Platform: Windows 10 and 11" src="https://img.shields.io/badge/platform-Windows%2010%2F11-6b3fa0?labelColor=241535">
   <img alt="Platform: Linux on x86-64, builds" src="https://img.shields.io/badge/platform-Linux%20x86--64%20%28builds%29-6b3fa0?labelColor=241535&logo=linux&logoColor=white">
-  <img alt="Platform: macOS on Apple Silicon, planned" src="https://img.shields.io/badge/platform-macOS%20arm64%20%28planned%29-6b3fa0?labelColor=241535&logo=apple&logoColor=white">
+  <img alt="Platform: macOS on Apple silicon" src="https://img.shields.io/badge/platform-macOS%20arm64-6b3fa0?labelColor=241535&logo=apple&logoColor=white">
   <br>
   <a href="https://github.com/fthomys/heros-tail-recompiled/actions/workflows/build.yml"><img alt="State of the last build" src="https://github.com/fthomys/heros-tail-recompiled/actions/workflows/build.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0--or--later-6b3fa0?labelColor=241535"></a>
@@ -37,7 +37,8 @@
 > ([more](LEGAL.md#not-the-original-game-not-affiliated)).
 
 Early, and nobody has played it through yet. On Windows every level, boss and minigame of both discs loads
-and runs, but each was only tried for a moment. The program also builds on Linux.
+and runs, but each was only tried for a moment. It also runs on a Mac with an Apple
+chip, tried on an M4, and the program builds on Linux.
 
 ## Features
 

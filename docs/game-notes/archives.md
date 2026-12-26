@@ -13,6 +13,8 @@ words, the seventh of which is the hash. The number of names is at 0x0A. The US 
 `Filelist.txt`. The hashes are the same on both discs. European files that are not on the US disc are German and French
 voices.
 
+[eurochef](https://github.com/cohaereo/eurochef) reads the files of this engine on other consoles.
+
 ## Pictures
 
 A file `.edb` begins with `GEOM` (as `MOEG`), version 240. Its table of pictures is at 0xC4: number as 16 bits, 16 bits

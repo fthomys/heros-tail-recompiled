@@ -89,6 +89,13 @@ the archives say where text goes, and each class counts its own lines.
 Whether something was pressed is asked by nearly all of them, and by the menus, through 0x00158060(buttons, 1). It keeps
 what was down when it was asked last, so that a press counts once, for the first one that asks.
 
+| Class | Function | What it asks for |
+|---|---|---|
+| `GUI_StatusItem`, the lines of the atlas | 0x001B5490 | 0x11, 0x22, 0x44 and 0x88: up, down, left, right |
+| `GUI_ShopList`, the shop | 0x001A7AB0 | A, and B or BACK |
+| `GUI_ModelList`, `GUI_ArtList`, `GUI_MGList`, what was unlocked | 0x001B7A40, 0x001B7E00, 0x001B80B0 | not looked at closely |
+| `GUI_ModelViewer` | 0x001B8780 | the right stick, which turns what it shows |
+
 ### The atlas
 
 `GUI_Status` shows one page at a time, made of parts with a box each. 0x001B6060 is its frame, 0x001B5ED0 asks for the
@@ -123,5 +130,6 @@ buttons that lead to another page.
 | +0xB4 | bit 1 it can be moved, 2 and 0x10 L and R change the level, 4 left and right go through places and the map follows |
 | +0x2D8 | the zoom: pixels of the 640 by 480 for one unit of the level |
 | +0x2DC, +0x2E4 | what is in the middle, x and z of the level. Up on the map is a growing z |
+| +0x2FC | with bit 4 at +0xB4 the chosen place. 0x001B0050 and 0x001B0100 go to the next and the one before, 0x001AFE70 finds what it is |
 
 0x001B0CC0 moves it by up to 10 pixels a frame with the left stick, then keeps it inside the picture.

@@ -34,7 +34,8 @@ include(cmake/PatchedToolkit.cmake)
 if(NOT WIN32)
     include(cmake/OpenSSL.cmake)
 endif()
-add_subdirectory(${TOOLKIT_DIR} ${CMAKE_BINARY_DIR}/xboxrecomp)
+# SYSTEM: a warning in the toolkit's headers is not one in our code.
+add_subdirectory(${TOOLKIT_DIR} ${CMAKE_BINARY_DIR}/xboxrecomp SYSTEM)
 include(cmake/Dependencies.cmake)
 
 set(RUNTIME_SOURCES
@@ -123,8 +124,8 @@ file(CONFIGURE OUTPUT "${CMAKE_BINARY_DIR}/generated/disc_constants.h" CONTENT "
 # of the player's disc (recomp compile).
 set(target heros-tail-recompiled)
 add_executable(${target} ${RUNTIME_SOURCES})
-target_include_directories(${target} PRIVATE runtime "${TOOLKIT_DIR}/templates/runtime" ${TOOLKIT_DIR}/include
-    "${CMAKE_BINARY_DIR}/generated")
+target_include_directories(${target} PRIVATE runtime "${CMAKE_BINARY_DIR}/generated")
+target_include_directories(${target} SYSTEM PRIVATE "${TOOLKIT_DIR}/templates/runtime" ${TOOLKIT_DIR}/include)
 add_dependencies(${target} version_info)
 target_link_libraries(${target} PRIVATE xboxrecomp SDL3::SDL3 glslang SPIRV
     glslang-default-resource-limits spirv-cross-c)

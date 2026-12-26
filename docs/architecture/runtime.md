@@ -141,3 +141,24 @@ disc with their addresses, one a line, which `recomp arrange` reads too:
 | `turret_angle`, `cannon_angle`, `sparx_flight` | in place of the game's, which run inside | the mouse aims |
 | `controls_figure`, `controls_cannon`, `controls_eyes`, `controls_ease`, `controls_title` | before the game's | who is played, the camera in his eyes, how fast the camera may tilt, that START is awaited |
 | `device_made` | before Direct3D makes its pushbuffer | the GPU's semaphore exists, and no command has been sent yet: the toolkit has to know where to report progress |
+
+### A new one
+
+1. Read the code with `show_code.py europe ADDRESS`, `--refs` for who uses it, and `classes.py europe CLASS --functions`.
+   Several addresses in one call are much faster than several calls.
+2. `find_same.py europe ADDRESS` gives the US address. If it finds none, compare the tables of the class on both discs, or
+   look among the functions that use the same variable there.
+3. One `HOOK_ENTER` or `HOOK_REPLACE` a line in both `manual_<version>.c`. The logic goes into a file without addresses,
+   and a new file into `CMakeLists.txt`.
+4. `recompile.py europe usa`, then `build.py`. For changes in `runtime/` alone, `build.py --program` is enough.
+5. The finding goes into the [game notes](../game-notes/README.md), with both addresses.
+
+| In a hook | |
+|---|---|
+| `g_ecx`, `ARGUMENT(n)`, `g_eax` | the object, the arguments, the answer |
+| `library_original(address)` | runs what was replaced, and takes the arguments off the stack as the game does |
+| `engine_is(object, "Class")`, `engine_call()`, `engine_call_own()` | `engine.h`: whose object it is, a function by address, a function from an object's own table |
+| `controls_reads(address)` | for a function that looks at the controller itself. A key that does nothing somewhere means that such a function is missing in the list; those that use the player's number at 0x0044DC60 complete it |
+
+An object of the game may be gone a frame later: its class is only asked while the game uses it. SDL's names of keys may
+only be asked on the window's thread.

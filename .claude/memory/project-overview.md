@@ -17,6 +17,16 @@ The owner's standing decisions:
 - First the whole game as it was, improvements after that, switchable.
 - Windows first, Linux built early, macOS after it, Android later.
 - "Spyro" appears only in the subtitle, since the name is a trademark.
+- A key stands for what a figure can do and answers when the game asks for
+  that; it is no button of a controller. A click does what it points at and
+  never stands in for Enter.
+- The game's L and R are on LB and RB of today's controllers, not on the
+  triggers.
+- Saved games of our own and importing come after the game is playable. A
+  chosen file is only read.
+- Sound: Dolby Digital 5.1 is the goal. Pro Logic II was never in this version.
+- The CI builds and checks. No packages, nightlies or releases until the owner
+  asks for them.
 
 **How to apply:** product questions (names, defaults, what becomes a
 setting) are the owner's: ask with a recommendation. Technical choices:

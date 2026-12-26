@@ -101,6 +101,12 @@ Functions and variables of the program, for both versions.
 | 0x00158060 | 0x00157550 | whether something was pressed, asked by menus and pages |
 | 0x001B6060 | 0x001B5200 | a frame of the atlas |
 | 0x001B0CC0 | 0x001B0010 | moves the map in it |
+| 0x001B0050, 0x001B0100 | 0x001AF370, 0x001AF420 | the next place on the map, the one before |
+| 0x001AFE70 | 0x001AF190 | finds what a place is |
+| 0x001B5490 | 0x001B4640 | a frame of a line of the atlas |
+| 0x001A7AB0 | 0x001A6D50 | the shop |
+| 0x001B7A40, 0x001B7E00, 0x001B80B0 | 0x001B6BF0, 0x001B6FB0, 0x001B7260 | `GUI_ModelList`, `GUI_ArtList`, `GUI_MGList`: what was unlocked |
+| 0x001B8780 | 0x001B79A0 | `GUI_ModelViewer`, turns what it shows |
 | 0x00154C40 | 0x001542E0 | plays a sound: 0x1AF00010 for another row, 0x1AF00017 for a change |
 | 0x00014D60 | 0x00014C60 | a frame of a row with one of several values |
 | 0x00015980 | 0x000157A0 | a frame of a row with a bar |

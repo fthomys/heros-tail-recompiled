@@ -1,4 +1,4 @@
-# Builds the program and the translator on Windows and Linux. No game is needed for that, and nothing
+# Builds the program and the translator on Windows, Linux and macOS. No game is needed for that, and nothing
 # that was built is kept or published.
 name: Build
 
@@ -17,6 +17,7 @@ on:
       - 'CMakePresets.json'
       - 'xboxrecomp'
       - '.github/workflows/build.yml'
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -37,11 +38,16 @@ jobs:
             runner: windows-latest
           - system: linux
             runner: ubuntu-24.04
+          - system: macos
+            runner: macos-15
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
     defaults:
       run:
         shell: bash
+    env:
+      # the oldest macOS the game libraries are made for (recomp/compile.c)
+      MACOSX_DEPLOYMENT_TARGET: '11.0'
     steps:
       - uses: actions/checkout@v7
         with:
@@ -66,3 +72,7 @@ jobs:
           CMAKE_C_COMPILER_LAUNCHER: ccache
           CMAKE_CXX_COMPILER_LAUNCHER: ccache
         run: $PY tools/build.py --program --no-test -j 4 -D HT_WARNINGS_AS_ERRORS=ON -D CMAKE_DISABLE_PRECOMPILE_HEADERS=ON
+      - name: Test
+        run: |
+          build/release/bin/heros-tail-recompiled --help
+          build/release/bin/sound-check
