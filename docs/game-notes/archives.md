@@ -72,7 +72,7 @@ as 16 bits each.
 
 ## Buttons in texts
 
-The texts only name a button by a letter. The table at 0x00348E78 turns it into a picture, ten rows of 20 bytes: letter,
+The texts only name a button by a letter behind `~`, such as `~A Select ~E Exit`. The table at 0x00348E78 turns it into a picture, ten rows of 20 bytes: letter,
 picture, archive, width, height. Only the middle of the picture is shown, as much as that.
 
 | Letter | Picture |

@@ -20,13 +20,14 @@ typedef struct {
     uint32_t lay_out;           /* measures a menu and gives its rows their places */
     uint32_t title_make;        /* a description of a title or a last line */
     uint32_t hold, attach;      /* lets a menu wait, lays another one over it */
-    uint32_t answer;            /* what the options do with the row that was confirmed */
+    uint32_t answer, title_confirm;     /* what the options and the title's menu do with a row that was confirmed */
 } GameMenuAddresses;
 
-/* On entry of the function that makes the rows of the options. */
-void game_menu_options(const GameMenuAddresses *game);
-/* In place of `answer` and `text`. */
+/* On entry of `menu_rows`: "More Options" in the options, "Exit Game" in the title's menu. */
+void game_menu_rows(const GameMenuAddresses *game);
+/* In place of `answer`, `title_confirm` and `text`. */
 void game_menu_answer(void);
+void game_menu_title_confirm(void);
 void game_menu_text(const GameMenuAddresses *game);
 
 /* The functions the game finds in the tables of our menus and rows, by their address there. NULL for any other. */

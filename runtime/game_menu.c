@@ -1,6 +1,7 @@
 #include "game_menu.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 #include <SDL3/SDL_scancode.h>
@@ -12,7 +13,9 @@
 #include "engine.h"
 #include "imports.h"
 #include "library_host.h"
+#include "menu_texts.h"
 #include "more_options.h"
+#include "window.h"
 
 /* docs/game-notes/menus.md */
 enum {
@@ -29,14 +32,14 @@ enum {
     ITEM_MENU = 0x2E8, ITEM_FLAGS = 0x2EC, ITEM_LANGUAGE = 0x314,
 
     MENU_WORDS = 44, CHOICE_WORDS = 50,
-    IN_MENU_ROWS = 0x30, IN_MENU_FRAME = 0x40, IN_MENU_DELETE = 0x70, IN_MENU_CONFIRM = 0xA0,
+    IN_MENU_CLOSE = 0x10, IN_MENU_ROWS = 0x30, IN_MENU_FRAME = 0x40, IN_MENU_DELETE = 0x70, IN_MENU_CONFIRM = 0xA0,
     IN_ROW_FRAME = 0xA4, IN_CHOICE_SET = 0xB8, IN_CHOICE_GET = 0xBC,
     CLASS_MAKES = 0xC,
 
     /* Numbers the game does not use: of our texts, those with a colon behind them, and of our rows. */
-    TEXTS = 0x2800F000, LABELS = 0x2800F800, ROWS = 0x5000, ROWS_OF_A_PAGE = 0x40, ROW_MORE = 0x5FFF,
+    TEXTS = 0x2800F000, LABELS = 0x2800F800, ROWS = 0x5000, ROWS_OF_A_PAGE = 0x40, ROW_MORE = 0x5FFF, ROW_LEAVE = 0x5FFE,
 
-    OPTIONS_MOST = 16, TEXT_LENGTH = 64
+    LIST_MOST = 16, TEXT_LENGTH = 64
 };
 
 /* Where the game finds our functions. */
@@ -46,7 +49,7 @@ enum { MAKE_CHOICE = 0x0, GET_CHOICE = 0x4, SET_CHOICE = 0x8, MAKE_ROWS = 0xC, C
 /* Everything of ours the game reads, for good and in memory of our own: its heap is emptied with every level. */
 static struct {
     uint32_t menus, menu_table, choice_table, choice_class, key_table, key_class;
-    uint32_t rows, titles, last_line, values, options, label;
+    uint32_t rows, titles, last_line, values, options, title_rows, label;
     uint32_t texts[2];          /* a place for each text without and with a colon */
 } ours;
 static const GameMenuAddresses *game;
@@ -99,10 +102,11 @@ static bool prepare(const GameMenuAddresses *addresses)
     static bool tried;
     const uint32_t texts = TEXT_NUMBERS * TEXT_LENGTH * 2;
     const uint32_t sizes[] = { PAGES * MENU_SIZE, MENU_WORDS * 4, CHOICE_WORDS * 4, 4 * 4, CHOICE_WORDS * 4, 4 * 4, PAGES * PAGE_ROWS * ROW_SIZE,
-                               PAGES * ROW_SIZE, ROW_SIZE, PAGES * PAGE_ROWS * ROW_VALUES * 4, OPTIONS_MOST * ROW_SIZE, 4,
+                               PAGES * ROW_SIZE, 2 * ROW_SIZE, PAGES * PAGE_ROWS * ROW_VALUES * 4, LIST_MOST * ROW_SIZE,
+                               LIST_MOST * ROW_SIZE, 4,
                                texts, texts };
     uint32_t *const places[] = { &ours.menus, &ours.menu_table, &ours.choice_table, &ours.choice_class, &ours.key_table,
-                                 &ours.key_class, &ours.rows, &ours.titles, &ours.last_line, &ours.values, &ours.options, &ours.label,
+                                 &ours.key_class, &ours.rows, &ours.titles, &ours.last_line, &ours.values, &ours.options, &ours.title_rows, &ours.label,
                                  &ours.texts[0], &ours.texts[1] };
     uint32_t size = 0, at;
 
@@ -141,6 +145,9 @@ static bool prepare(const GameMenuAddresses *addresses)
     MEM32(ours.key_class + CLASS_MAKES) = OURS + MAKE_KEY;
 
     engine_call(game->title_make, ours.last_line, 4, (const uint32_t[4]){ ours.label, TEXT_SELECT_EXIT, 0x28, 0x3C });
+    /* Under a question to exit, "Exit" would sound like its answer. */
+    engine_call(game->title_make, ours.last_line + ROW_SIZE, 4,
+                (const uint32_t[4]){ ours.label, TEXTS + T_SELECT_CANCEL, 0x28, 0x3C });
     for (int page = 0; page < PAGES; page++) {
         const uint32_t menu = menu_of((MenuPage)page), title = ours.titles + (uint32_t)page * ROW_SIZE;
 
@@ -155,17 +162,30 @@ static bool prepare(const GameMenuAddresses *addresses)
     return true;
 }
 
-/* The game's list with one more row at its end. */
-void game_menu_options(const GameMenuAddresses *addresses)
+/* The game's list in a copy with one more row at its end. */
+static void add_row(uint32_t menu, uint32_t copy, uint32_t number, MenuText text)
 {
-    const uint32_t menu = g_ecx, rows = MEM32(menu + MENU_ROWS), count = MEM32(menu + MENU_COUNT);
+    const uint32_t rows = MEM32(menu + MENU_ROWS), count = MEM32(menu + MENU_COUNT);
 
-    if (!prepare(addresses) || rows == ours.options || count + 1 > OPTIONS_MOST)
+    if (rows == copy || count + 1 > LIST_MOST)
         return;
-    copy_words(ours.options, rows, (int)(count * ROW_SIZE / 4));
-    describe(ours.options + count * ROW_SIZE, ROW_MORE, game->row_class, TEXTS + (uint32_t)page_title(PAGE_ROOT), false);
-    MEM32(menu + MENU_ROWS) = ours.options;
+    copy_words(copy, rows, (int)(count * ROW_SIZE / 4));
+    describe(copy + count * ROW_SIZE, number, game->row_class, TEXTS + (uint32_t)text, false);
+    MEM32(menu + MENU_ROWS) = copy;
     MEM32(menu + MENU_COUNT) = count + 1;
+}
+
+void game_menu_rows(const GameMenuAddresses *addresses)
+{
+    const uint32_t menu = g_ecx;
+    const bool options = engine_is(menu, "OptionsMenu"), title = engine_is(menu, "TitleMenu");
+
+    if ((!options && !title) || !prepare(addresses))
+        return;
+    if (options)
+        add_row(menu, ours.options, ROW_MORE, T_MORE_OPTIONS);
+    else
+        add_row(menu, ours.title_rows, ROW_LEAVE, T_EXIT_GAME);
 }
 
 /* A menu that closes wakes the one below it. */
@@ -188,6 +208,39 @@ void game_menu_answer(void)
     g_esp += 4 + 4;
 }
 
+void game_menu_title_confirm(void)
+{
+    if (!ours.menus || MEM32(ARGUMENT(0) + ITEM_NUMBER) != ROW_LEAVE) {
+        library_original(game->title_confirm);
+        return;
+    }
+    open_over(g_ecx, PAGE_EXIT);
+    g_eax = 1;
+    g_esp += 4 + 4;
+}
+
+/* HT_TEXTS=1 writes down every text the game asks for, once. */
+static void list_text(uint32_t number, uint32_t text)
+{
+    static int listing = -1;
+    static uint32_t seen[4096];
+    static int count;
+
+    if (listing < 0)
+        listing = getenv("HT_TEXTS") != NULL;
+    if (!listing || !text)
+        return;
+    for (int i = 0; i < count; i++)
+        if (seen[i] == number)
+            return;
+    if (count < (int)SDL_arraysize(seen))
+        seen[count++] = number;
+    fprintf(stderr, "[TEXT] %08X ", number);
+    for (uint32_t character; (character = MEM16(text)); text += 2)
+        fprintf(stderr, character >= 32 && character < 127 ? "%c" : "<%X>", character);
+    fprintf(stderr, "\n");
+}
+
 void game_menu_text(const GameMenuAddresses *addresses)
 {
     const uint32_t wanted = ARGUMENT(0);
@@ -200,6 +253,7 @@ void game_menu_text(const GameMenuAddresses *addresses)
 
     if (!ours.menus || wanted < TEXTS || number >= TEXT_NUMBERS) {
         library_original(addresses->text);
+        list_text(wanted, g_eax);
         return;
     }
     place = ours.texts[label] + number * TEXT_LENGTH * 2;
@@ -337,7 +391,7 @@ static void make_rows(void)
     MEM32(menu + MENU_ROWS) = row_at(page, 0);
     MEM32(menu + MENU_COUNT) = (uint32_t)page_rows(page);
     MEM32(menu + MENU_TITLE) = ours.titles + (uint32_t)page * ROW_SIZE;
-    MEM32(menu + MENU_LAST_LINE) = ours.last_line;
+    MEM32(menu + MENU_LAST_LINE) = ours.last_line + (page == PAGE_EXIT ? ROW_SIZE : 0);
     MEM32(menu + MENU_FLAGS) |= MENU_GOES_BACK;
     making = page;
     making_row = 0;
@@ -347,7 +401,7 @@ static void make_rows(void)
 
 static void confirm(void)
 {
-    const uint32_t menu = g_ecx;
+    const uint32_t menu = g_ecx, now = 0;
     MenuPage page;
     const int row = row_of(ARGUMENT(0), &page);
     const RowKind kind = row_kind(page, row);
@@ -362,6 +416,10 @@ static void confirm(void)
     } else if (kind == ROW_DEFAULTS) {
         page_defaults(page);
         refresh(menu);
+    } else if (kind == ROW_BACK) {
+        engine_call_own(IN_MENU_CLOSE, menu, 1, &now);
+    } else if (kind == ROW_EXIT) {
+        window_close_game();
     }
     /* The game makes a sound for whatever is not 0. */
     g_eax = kind != ROW_CHOICE;

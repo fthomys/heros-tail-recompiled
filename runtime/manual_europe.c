@@ -79,12 +79,12 @@ static const GameMenuAddresses more_options = {
     .row_frame = 0x001AEF30, .lay_out = 0x001ABFD0,
     .choice_table = 0x002F0448, .choice_make = 0x00015330, .menu_table = 0x002F0398,
     .menu_init = 0x00012680, .menu_setup = 0x00014280, .menu_frame = 0x001AF330, .menu_rows = 0x001AF9B0,
-    .title_make = 0x000148D0, .hold = 0x00022BC0, .attach = 0x00014DD0, .answer = 0x00015280
+    .title_make = 0x000148D0, .hold = 0x00022BC0, .attach = 0x00014DD0, .answer = 0x00015280, .title_confirm = 0x000333C0
 };
 
-static void options_rows(void)
+static void menu_rows(void)
 {
-    game_menu_options(&more_options);
+    game_menu_rows(&more_options);
 }
 
 static void text(void)
@@ -109,7 +109,8 @@ static const DiscHook hooks[] = {
     HOOK_REPLACE(0x00115160, sparx_flight),
     HOOK_ENTER(0x000179C0, language_chosen),
     HOOK_ENTER(0x001AF330, menu_frame),
-    HOOK_ENTER(0x000149C0, options_rows),
+    HOOK_ENTER(0x001AF9B0, menu_rows),
+    HOOK_REPLACE(0x000333C0, game_menu_title_confirm),
     HOOK_REPLACE(0x00015280, game_menu_answer),
     HOOK_REPLACE(0x00017860, text),
 };

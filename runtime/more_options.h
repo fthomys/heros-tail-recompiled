@@ -1,17 +1,18 @@
 #ifndef HEROS_TAIL_MORE_OPTIONS_H
 #define HEROS_TAIL_MORE_OPTIONS_H
 
-/* The pages behind "More Options": which rows they have and what those change. game_menu.c lets the game draw them. */
+/* The pages behind "More Options" and the question behind "Exit Game": which rows they have and what those change.
+ * game_menu.c lets the game draw them. */
 
 #include <stdbool.h>
 
 #include "settings.h"
 
 typedef enum { PAGE_ROOT, PAGE_DISPLAY, PAGE_GRAPHICS, PAGE_SOUND, PAGE_CONTROLS, PAGE_KEYS, PAGE_MOVING, PAGE_ACTING, PAGE_LOOKING,
-               PAGES } MenuPage;
+               PAGE_EXIT, PAGES } MenuPage;
 enum { PAGE_ROWS = 12, ROW_VALUES = 16 };
 
-typedef enum { ROW_PAGE, ROW_CHOICE, ROW_KEY, ROW_DEFAULTS } RowKind;
+typedef enum { ROW_PAGE, ROW_CHOICE, ROW_KEY, ROW_DEFAULTS, ROW_BACK, ROW_EXIT } RowKind;
 
 /* A text by its number: a MenuText, a texture pack's name, or the keys of an act. */
 enum { TEXT_PACKS = 0x100, TEXT_KEYS = 0x140, TEXT_NUMBERS = 0x160 };

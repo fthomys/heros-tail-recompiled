@@ -111,6 +111,8 @@ static const Row root[] = {
     KEY(BREATH_ICE), KEY(BREATH_NEXT), KEY(BREATH_BEFORE)
 }, looking[] = {
     KEY(CAMERA_LEFT), KEY(CAMERA_RIGHT), KEY(CAMERA_UP), KEY(CAMERA_DOWN), KEY(CAMERA_BEHIND), KEY(COUNTS), KEY(ATLAS)
+}, leaving[] = {
+    { ROW_BACK, T_NO }, { ROW_EXIT, T_YES }
 };
 
 static const struct { int title; const Row *rows; int count; } pages[PAGES] = {
@@ -122,7 +124,8 @@ static const struct { int title; const Row *rows; int count; } pages[PAGES] = {
     [PAGE_KEYS] = { T_KEYS, all_keys, SDL_arraysize(all_keys) },
     [PAGE_MOVING] = { T_MOVING, moving, SDL_arraysize(moving) },
     [PAGE_ACTING] = { T_ACTING, acting, SDL_arraysize(acting) },
-    [PAGE_LOOKING] = { T_LOOKING, looking, SDL_arraysize(looking) }
+    [PAGE_LOOKING] = { T_LOOKING, looking, SDL_arraysize(looking) },
+    [PAGE_EXIT] = { T_EXIT_QUESTION, leaving, SDL_arraysize(leaving) }
 };
 
 /* The act whose key is being asked for, -1 for none. */

@@ -58,6 +58,7 @@ nothing it makes is kept or published.
 | `HT_GPU_FULL_SHOTS=1` | pictures as large as they were drawn, not in the game's size |
 | `HT_START_MAP=0x01000039` | a new game begins on that map ([levels.md](../game-notes/levels.md#the-maps)); one the game does not have prints the list |
 | `HT_KEYS=60000:W+Space:1500,62000:mouse:200:-50` | holds keys for so many milliseconds, by SDL's names with `_` for a space or as `mouse-left` and `wheel-up`, and moves the mouse; `62000:point:320:240` puts it on that place of the game's 640 by 480 |
+| `HT_TEXTS=1` | writes each text the game asks for into the log, with its number |
 | `HT_MENUS=1` | writes every menu of the game into the log, with the class, the number and the place of each row |
 | `HT_WINDOW_AT=2560,0` | where the window appears, for several games side by side |
 | `HT_SLOW_FRAMES=25` | lists the frames above 25 ms and what they did |

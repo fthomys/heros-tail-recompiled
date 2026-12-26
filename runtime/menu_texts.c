@@ -6,6 +6,15 @@
 
 /* English, German, French, Spanish, Italian, Dutch, as in Language. */
 static const char *const texts[T_SAME][LANGUAGES - 1] = {
+    [T_EXIT_GAME] = { "Exit Game", "Spiel beenden", "Quitter le jeu", "Salir del juego", "Esci dal gioco",
+                      "Spel afsluiten" },
+    [T_EXIT_QUESTION] = { "Exit the game?", "Spiel beenden?", "Quitter le jeu ?", "¿Salir del juego?",
+                          "Uscire dal gioco?", "Spel afsluiten?" },
+    /* ~ and a letter are a button (docs/game-notes/archives.md#buttons-in-texts). */
+    [T_SELECT_CANCEL] = { "~A Select ~E Cancel", "~A Wählen ~E Abbrechen", "~A Sélectionner ~E Annuler",
+                          "~A Seleccionar ~E Cancelar", "~A Seleziona ~E Annulla", "~A Selecteren ~E Annuleren" },
+    [T_YES] = { "Yes", "Ja", "Oui", "Sí", "Sì", "Ja" },
+    [T_NO] = { "No", "Nein", "Non", "No", "No", "Nee" },
     [T_MORE_OPTIONS] = { "More Options", "Weitere Optionen", "Plus d'options", "Más opciones", "Altre opzioni", "Meer opties" },
     [T_DISPLAY] = { "Display", "Anzeige", "Affichage", "Pantalla", "Schermo", "Weergave" },
     [T_GRAPHICS] = { "Graphics", "Grafik", "Graphismes", "Gráficos", "Grafica", "Beeld" },

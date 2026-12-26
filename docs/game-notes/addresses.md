@@ -97,6 +97,7 @@ Functions and variables of the program, for both versions.
 | 0x00014D60 | 0x00014C60 | a frame of a row with one of several values |
 | 0x00015980 | 0x000157A0 | a frame of a row with a bar |
 | 0x000149C0, 0x00015280 | 0x000148E0, 0x00013E90 | makes the rows of the options, answers the one that was confirmed |
+| 0x00032100, 0x000333C0 | 0x00031D80, 0x00033000 | the same in the title's menu |
 | 0x001AF9B0 | 0x001AECC0 | makes the rows of any menu |
 | 0x001ABFD0 | 0x001AB240 | measures a menu and gives its rows their places |
 | 0x001AEF30 | 0x001AE260 | a frame of a row that is only confirmed |

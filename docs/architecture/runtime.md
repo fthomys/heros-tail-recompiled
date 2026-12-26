@@ -108,6 +108,9 @@ closes them, and `menu_pointer.c` finds their rows like any others.
 The game reaches our functions by addresses from 0xFE200000 on, as it does the kernel's. What it reads of ours lies in
 memory of its own, because the game empties its heap with every level.
 
+"Exit Game" is one more line in the title's menu, added the same way. It leads to a page with a question, whose "Yes" ends
+the program.
+
 A new setting needs a line in `more_options.c` and its texts in `menu_texts.c`. A row is grey while its `off` function says
 so, and a page's "Defaults" sets every setting on it back.
 
@@ -128,7 +131,7 @@ disc with their addresses, one a line, which `recomp arrange` reads too:
 | `new_game` | before the game lays out a new game | `HT_START_MAP` puts another map in as the first one, to look at a level without playing up to it |
 | `language_chosen` | before the game changes its language, on the European disc | the choice in its menu goes into `settings.ini`, or the next start would be in the console's language again |
 | `read_pads`, `follow`, `follow_ball` | in place of the game's, which run inside | the keys and the mouse |
-| `options_rows`, `game_menu_answer`, `text` | before the options make their rows; in place of the game's, which run inside | [More Options](#more-options) |
+| `menu_rows`, `game_menu_answer`, `game_menu_title_confirm`, `text` | before a menu makes its rows; in place of the game's, which run inside | [More Options](#more-options) |
 | `menu_frame` | before the frame of a menu | the mouse points at its rows |
 | `turret_angle`, `cannon_angle`, `sparx_flight` | in place of the game's, which run inside | the mouse aims |
 | `controls_figure`, `controls_cannon`, `controls_eyes`, `controls_ease`, `controls_title` | before the game's | who is played, the camera in his eyes, how fast the camera may tilt, that START is awaited |
