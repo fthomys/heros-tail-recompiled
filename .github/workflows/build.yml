@@ -220,7 +220,7 @@ jobs:
         env:
           WEBHOOK: ${{ secrets.DISCORD_RELEASES }}
           VERSION: ${{ needs.version.outputs.version }}
-          ROLE: '1587079004245074056'
+          ROLE: '1587589007053824083'
         run: |
           url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/releases/tag/$VERSION"
           printf '{"content": "<@&%s> Hero'"'"'s Tail Recompiled %s is out.\\n%s", "allowed_mentions": {"roles": ["%s"]}}' \
