@@ -27,7 +27,7 @@ Only a tag `v*` makes one, and only the owner sets it. Its notes are the version
 no section stops the CI before it builds; only a pre-release, with a hyphen such as `v0.1.0-rc1`, needs none.
 `python tools/release_notes.py v0.1.0` prints them before the tag.
 
-The CI then posts the release in `#releases` on the project's Discord server, through the webhook in the secret `DISCORD_RELEASES`. A
+The CI then posts the release with its section of the changelog in `#releases` on the project's Discord server, through the webhook in the secret `DISCORD_RELEASES`. A
 pre-release is not posted.
 
 The style [Awakened](../architecture/runtime.md#the-style) is not finished and stays out of releases: a tag builds with `-D HT_AWAKENED=OFF`. Then nothing leads to it,

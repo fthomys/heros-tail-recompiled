@@ -5,11 +5,13 @@
     python tools/release_notes.py --previous v1.0.1    the version before it, if there is one
     python tools/release_notes.py --check              whether CHANGELOG.md can be read
     python tools/release_notes.py --nightly NAME       what stands under a nightly
+    python tools/release_notes.py --discord v1.0.1 ID  the post on Discord as JSON, which pings the role with this ID
 
 A version without a section is an error, so that the CI stops before it builds. Only a
 pre-release, with a hyphen in its name such as v1.1.0-rc1, needs none.
 """
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -57,6 +59,18 @@ def without_pull_requests(text):
     return re.sub(r"^## What's Changed\n.*?(?=^## |^\*\*Full Changelog|\Z)", "", text, flags=re.MULTILINE | re.DOTALL)
 
 
+def discord(version, role, text):
+    """The changes on a card below a line that pings. What does not fit is left to the page of the release."""
+    page, most, gold = f"{REPOSITORY}/releases/tag/{version}", 4096, 0xF2C14E
+    lines, more = absolute(unwrap(text), version).splitlines(), f"\n[And more]({page})"
+    if len("\n".join(lines)) > most:
+        while len("\n".join(lines) + more) > most:
+            lines.pop()
+        lines.append(more)
+    return {"content": f"<@&{role}> Hero's Tail Recompiled {version} is out: <{page}>", "allowed_mentions": {"roles": [role]},
+            "embeds": [{"title": f"What changed in {version}", "url": page, "description": "\n".join(lines), "color": gold}]}
+
+
 def main():
     arguments = sys.argv[1:]
     known = sections()
@@ -66,6 +80,9 @@ def main():
     if len(arguments) == 2 and arguments[0] == "--nightly":
         print(f"The newest build of main, {arguments[1]}, made by the CI for every push. It may break things that worked.\n")
         print(absolute(unwrap((ROOT / "packaging" / "release-notes.md").read_text(encoding="utf-8")), "main").strip())
+        return
+    if len(arguments) == 3 and arguments[0] == "--discord" and arguments[1] in known:
+        print(json.dumps(discord(arguments[1], arguments[2], known[arguments[1]])))
         return
     if len(arguments) == 2 and arguments[0] == "--previous":
         names = list(known)
