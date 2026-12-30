@@ -2,6 +2,15 @@
 
 What changed for players in each release.
 
+## v0.1.4 (2026-12-30)
+
+After the update the launcher translates your disc again by itself, which takes a moment.
+
+### Playing
+
+- Above 60 frames a second Sparx often stopped in front of a butterfly and gave up, although health was missing. Now he catches
+  it at every frame rate.
+
 ## v0.1.3 (2026-12-29)
 
 ### Playing
