@@ -64,6 +64,7 @@ Functions and variables of the program, for both versions.
 | 0x00060980, 0x000EAD20 | 0x00060350, 0x000EA470 | bring a place and a value closer to another one |
 | 0x000DFC80 | 0x000DF420 | tilts a figure with the ground |
 | 0x000A2190, 0x000A4010 | 0x000A1A60, 0x000A38E0 | Sparx round Spyro, and what he usually does |
+| 0x0009FAC0 | 0x0009F390 | Sparx after a butterfly |
 | 0x0010FE40, 0x00113FC0 | 0x0010F7C0, 0x00113910 | the game of Sparx: his way back, his camera |
 | 0x000A85B0, 0x000ED520 | 0x000A7E70, 0x000ECC50 | rising air carries a figure, a frame of Spyro in it |
 | 0x000EF2C0, 0x000DF510 | 0x000EE9D0, 0x000DECB0 | a frame of Spyro in state 0xA, his turning while he glides |

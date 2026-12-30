@@ -188,6 +188,8 @@ READ = {
     # The way of one frame as a speed: whether a figure is slow enough to stand, how sharply it turns while it glides, and from how far
     # it takes gems
     **dict.fromkeys((0x000EF56A, 0x000EF56D, 0x000EF570, 0x000DF5BA, 0x0017834C, 0x0017834F, 0x00178351), "speed"),
+    # Sparx after a butterfly: as fast as in the frame before, and a little more
+    **dict.fromkeys((0x0009FDBB, 0x000A00D6), "speed"),
     # Where a shark swims
     0x00194E9D: "share",
     # The game of Sparx: how he goes back to the middle, his camera and what it looks at
