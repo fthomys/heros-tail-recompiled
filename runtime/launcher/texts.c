@@ -53,6 +53,7 @@ LauncherText text_about(int setting_id)
     case SETTING_FIRST_PERSON_INVERT: return L_ABOUT_FIRST_PERSON_Y;
     case SETTING_BYRD_INVERT:      return L_ABOUT_BYRD_Y;
     case SETTING_SPARX_INVERT:     return L_ABOUT_SPARX_Y;
+    case SETTING_RESUME_WITH_B:    return L_ABOUT_RESUME;
     case SETTING_SKIP_SCENES:      return L_ABOUT_SCENES;
 #define PART(name, text) case SETTING_STYLE_##name: return L_ABOUT_STYLE_##name;
     STYLE_PARTS(PART)

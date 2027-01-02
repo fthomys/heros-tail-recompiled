@@ -794,6 +794,17 @@ void controls_let_go(void)
     catching = false;
 }
 
+/* B alone does nothing there in the game. It is taken away until it is let go, or Spyro would charge at once. */
+static bool b_resumes(uint32_t words)
+{
+    if (!(new_buttons & B) || !menu_pointer_on_pause() || !setting(SETTING_RESUME_WITH_B))
+        return false;
+    mute |= B;
+    MEM32(words + PAD_HELD) &= ~B;
+    MEM32(words + PAD_PRESSED) &= ~B;
+    return true;
+}
+
 /* Whether what is pressed belongs to controls_catch(). */
 static bool catches(void)
 {
@@ -874,7 +885,7 @@ void controls_read(const ControlAddresses *game)
     in_menu = menu_pointer_next_frame(keys[MOUSE_LEFT] && !playing, again[MOUSE_LEFT] && !playing);
     actions.held = actions.begun = 0;
     walk_x = walk_y = 0;
-    bits = playing ? playing_bits(&pressed) | walk() : menu_bits(&pressed);
+    bits = playing ? playing_bits(&pressed) | walk() : menu_bits(&pressed) | (b_resumes(words) ? START : 0);
     if (walk_x != 0 || walk_y != 0)
         walks_by_keys = true;
     else if (fabsf(MEMF(axes + LEFT_X)) + fabsf(MEMF(axes + LEFT_Y)) > 0.1f)

@@ -78,6 +78,7 @@ static Setting settings[SETTINGS] = {
     [SETTING_VOLUME_PERCENT] = { "volume-percent", 0, 1, 1, { 1 } },
     [SETTING_SKIP_SCENES] = { "skip-scenes", 0, 1, 1, { 1 } },
     [SETTING_CONTINUOUS_BREATH] = { "continuous-breath", 0, 1, 1, { 1 } },
+    [SETTING_RESUME_WITH_B] = { "resume-with-b", 0, 1, 0, { 0 } },
     [SETTING_WIDE_MENUS] = { "wide-menus", 0, 1, 0, { 0 } },
     [SETTING_COLLECT_GEMS] = { "collect-gems", 0, 1, 0, { 0 } },
     [SETTING_SKIP_INTRO] = { "skip-intro", 0, 1, 0, { 0 } },

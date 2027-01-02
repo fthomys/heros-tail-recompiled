@@ -573,6 +573,12 @@
       "Spyro sigue lanzando su aliento mientras se mantiene el botón. En el original para a tomar aire.", \
       "Spyro continua a soffiare finché si tiene premuto il pulsante. Nell'originale si ferma a inspirare.", \
       "Spyro blijft spuwen zolang de knop wordt vastgehouden. In het origineel stopt hij om adem te halen.") \
+    X(ABOUT_RESUME, "B on the controller closes the pause menu and the game goes on. In the original it does nothing there.", \
+      "B am Controller schließt das Pausenmenü, und das Spiel geht weiter. Im Original tut es dort nichts.", \
+      "B sur la manette ferme le menu de pause et le jeu continue. Dans l'original, il n'y fait rien.", \
+      "B en el mando cierra el menú de pausa y el juego sigue. En el original no hace nada ahí.", \
+      "B sul controller chiude il menu di pausa e il gioco continua. Nell'originale lì non fa nulla.", \
+      "B op de controller sluit het pauzemenu en het spel gaat verder. In het origineel doet hij daar niets.") \
     X(ABOUT_WIDE_MENUS, "With widescreen: the atlas and the shop get wider, and the display goes closer to the edges. Still being tried out.", \
       "Mit Breitbild: Atlas und Shop werden breiter, und die Anzeigen rücken näher an den Rand. Noch in der Erprobung.", \
       "En écran large : l'atlas et la boutique s'élargissent, l'affichage se rapproche des bords. Encore à l'essai.", \

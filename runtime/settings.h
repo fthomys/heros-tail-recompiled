@@ -55,6 +55,7 @@ typedef enum {
     SETTING_VOLUME_PERCENT,     /* a number beside the bars of the volumes in the game's options */
     SETTING_SKIP_SCENES,        /* holding B skips films and scenes */
     SETTING_CONTINUOUS_BREATH,  /* Spyro breathes on while the button is held */
+    SETTING_RESUME_WITH_B,      /* B on the first page of the pause goes on with the game, as START does */
     SETTING_WIDE_MENUS,         /* the game's pages use a wide picture, and its display goes to the edges */
     SETTING_COLLECT_GEMS,       /* a cheat: every gem there is flies to the figure */
     SETTING_SKIP_INTRO,         /* straight to the title, without logos and legal text */

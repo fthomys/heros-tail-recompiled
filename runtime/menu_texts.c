@@ -147,6 +147,8 @@ static const char *const texts[T_SAME][LANGUAGES - 1] = {
     [T_SPARX_Y] = { "Sparx, up and down", "Sparx, hoch und runter", "Sparx, haut et bas", "Sparx, arriba y abajo",
                     "Sparx, su e giù", "Sparx, omhoog en omlaag" },
     [T_VIBRATION] = { "Vibration", "Vibration", "Vibration", "Vibración", "Vibrazione", "Trilling" },
+    [T_RESUME_WITH_B] = { "Close pause menu with B", "Pausenmenü mit B schließen", "Fermer le menu pause avec B",
+                          "Cerrar la pausa con B", "Chiudi la pausa con B", "Pauzemenu sluiten met B" },
     [T_SKIP_SCENES] = { "Skip scenes", "Szenen überspringen", "Passer les scènes", "Omitir escenas", "Salta scene",
                         "Scènes overslaan" },
     [T_HOLD_TO_SKIP] = { "Hold ~B to skip", "~B halten zum Überspringen", "Maintenir ~B pour passer", "Mantén ~B para omitir",

@@ -31,6 +31,8 @@ bool menu_pointer_is_over(void);
 bool menu_pointer_next_frame(bool down, bool pressed);
 /* Whether a page that is no menu is there: the atlas, the shop, the extras. */
 bool menu_pointer_on_page(void);
+/* Whether the first page of the pause is there, and nothing in front of it. */
+bool menu_pointer_on_pause(void);
 /* On entry of the frame of a menu. */
 void menu_pointer_menu(const MenuAddresses *game);
 

@@ -157,6 +157,7 @@ decided.
   - [x] nothing of ours gets into the game's saved games, and the game's font has every character in all six languages
   - [x] every page tried from the title and from the pause
 - [x] The game on the player's [Discord profile](development/discord.md)
+- [x] B ends the pause, for who wants that. `resume-with-b` switches it
 - [x] The source code and the Discord server at the lower corners of the title's menu
 - [x] "Exit Game" in the title's menu and "Exit to Desktop" in the pause, which end the program after a question
 - [x] A quick start, straight to the title screen (`skip-intro`)

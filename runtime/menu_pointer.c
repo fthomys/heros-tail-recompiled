@@ -32,7 +32,7 @@ static SDL_AtomicInt moves;
 static SDL_AtomicInt over_frame, now_frame;
 
 /* The game's thread. */
-static uint32_t frame, menu_frame, page_frame, dragged;
+static uint32_t frame, menu_frame, page_frame, pause_frame, other_frame, dragged;
 /* The bar that was dragged until this frame. */
 static uint32_t let_go;
 /* The menu with a row under the pointer, which stays there until it moves. */
@@ -71,6 +71,11 @@ void menu_pointer_claim(void)
 bool menu_pointer_on_page(void)
 {
     return page_frame && frame - page_frame <= 2;
+}
+
+bool menu_pointer_on_pause(void)
+{
+    return pause_frame && frame - pause_frame <= 2 && frame - other_frame > 2;
 }
 
 bool menu_pointer_is_over(void)
@@ -264,6 +269,7 @@ void menu_pointer_menu(const MenuAddresses *game)
         return;
     if (listing)
         list(game, menu);
+    *(engine_is(menu, "GUI_PauseMenu") ? &pause_frame : &other_frame) = frame;
     /* A message has one row without a size: a click anywhere confirms it. */
     if (!has_places(game, menu))
         return;

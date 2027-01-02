@@ -483,6 +483,14 @@
       "defaults": {"continuous-breath": "1"}
     },
     {
+      "id": "resume_with_b",
+      "label": "Close Pause Menu With B",
+      "help": "B on the controller closes the pause menu and the game goes on. In the original it does nothing there.",
+      "group": "Comfort",
+      "choices": [{"label": "Off", "set": {"resume-with-b": "0"}}, {"label": "On", "set": {"resume-with-b": "1"}}],
+      "defaults": {"resume-with-b": "0"}
+    },
+    {
       "id": "wide_menus",
       "label": "Wide Menus (experimental)",
       "help": "With widescreen the atlas and the shop get wider, and the display goes closer to the edges.",

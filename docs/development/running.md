@@ -78,6 +78,7 @@ give the picture of the Xbox until the launcher has [measured](../launcher/windo
 | `--volume-percent N` | 1 | the two volumes in the game's options have a number beside their bars; 0 leaves the bars alone, as in the original. No menu has this one and the next two |
 | `--smooth-menus N` | 1 | small pictures and letters get [smooth edges](../architecture/renderer.md#small-pictures-and-letters) when the picture is larger than on the Xbox; 0 leaves them as blocks |
 | `--repair-textures N` | 1 | the [six textures](../game-notes/archives.md#pictures) that the original draws scrambled and the paler rectangle inside its boxes are put right; 0 leaves them |
+| `--resume-with-b N` | 0 | 1 lets B on the first page of the pause go on with the game, as START does; in the original it does nothing there. On the pages behind it B goes back |
 | `--wide-menus N` | 0 | 1 lets the atlas and the shop use a [wide picture](../architecture/runtime.md#wide-menus) and brings the display closer to its edges. An experiment |
 | `--skip-scenes N` | 1 | holding B, Space or E [skips](../architecture/runtime.md#skipping) films and scenes, a press goes on to the next line; 0 plays them to the end, as in the original |
 | `--collect-gems N` | 0 | a cheat: 1 lets every [gem](../game-notes/program.md#gems) around fly to the figure by itself. Only in the launcher |
