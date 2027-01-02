@@ -95,6 +95,7 @@ static void usage(const char *program)
            "  --repair-textures N  0 draws the textures scrambled that the original does, and the\n"
            "                   rectangle inside its boxes\n"
            "  --skip-scenes N  0 takes away that holding B skips films and scenes\n"
+           "  --hold-in-menus N  0 lets up and down move one row in the game's menus while they are held\n"
            "  --collect-gems N a cheat: 1 lets every gem around fly to the figure by itself\n"
            "  --skip-intro N   1 goes straight to the title, without logos and legal text\n"
            "  --continuous-breath N  0 lets Spyro inhale while the button is held, as in the original\n"

@@ -158,6 +158,7 @@ decided.
   - [x] every page tried from the title and from the pause
 - [x] The game on the player's [Discord profile](development/discord.md)
 - [x] The source code and the Discord server at the lower corners of the title's menu
+- [x] Up and down go on through a menu while they are held. `hold-in-menus` switches it
 - [x] "Exit Game" in the title's menu and "Exit to Desktop" in the pause, which end the program after a question
 - [x] A quick start, straight to the title screen (`skip-intro`)
 - [x] Films and scenes [skipped](architecture/runtime.md#skipping) by holding a button, with a line that says so, and what is said line by line

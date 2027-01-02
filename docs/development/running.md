@@ -80,6 +80,7 @@ give the picture of the Xbox until the launcher has [measured](../launcher/windo
 | `--repair-textures N` | 1 | the [six textures](../game-notes/archives.md#pictures) that the original draws scrambled and the paler rectangle inside its boxes are put right; 0 leaves them |
 | `--wide-menus N` | 0 | 1 lets the atlas and the shop use a [wide picture](../architecture/runtime.md#wide-menus) and brings the display closer to its edges. An experiment |
 | `--skip-scenes N` | 1 | holding B, Space or E [skips](../architecture/runtime.md#skipping) films and scenes, a press goes on to the next line; 0 plays them to the end, as in the original |
+| `--hold-in-menus N` | 1 | up or down that is held goes on through a menu of the game to its last row; with 0 it moves one row, as in the original. No menu has this one |
 | `--collect-gems N` | 0 | a cheat: 1 lets every [gem](../game-notes/program.md#gems) around fly to the figure by itself. Only in the launcher |
 | `--skip-intro N` | 0 | 1 goes straight to the title, without the logos and the legal text |
 | `--continuous-breath N` | 1 | Spyro breathes for as long as the button is held; with 0 he stops to inhale, as in the original |

@@ -56,6 +56,7 @@ typedef enum {
     SETTING_SKIP_SCENES,        /* holding B skips films and scenes */
     SETTING_CONTINUOUS_BREATH,  /* Spyro breathes on while the button is held */
     SETTING_WIDE_MENUS,         /* the game's pages use a wide picture, and its display goes to the edges */
+    SETTING_HOLD_IN_MENUS,      /* up or down that is held goes on to the end of a menu of the game */
     SETTING_COLLECT_GEMS,       /* a cheat: every gem there is flies to the figure */
     SETTING_SKIP_INTRO,         /* straight to the title, without logos and legal text */
     SETTING_PROFILE,            /* Profile in profiles.h */

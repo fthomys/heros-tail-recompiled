@@ -361,6 +361,8 @@ static uint32_t buttons_of(uint32_t actions)
 /* What the keys ask for in this frame, by the numbers of the actions and in the words of the controller. */
 static struct { uint32_t held, begun; } actions;
 static struct { uint32_t held, pressed, released; } wish;
+/* What is down and looks let go in this frame. */
+static uint32_t hidden;
 static float walk_x, walk_y;
 /* Whether the figure went where the keys said last, and not the controller's stick. */
 static bool walks_by_keys;
@@ -579,6 +581,28 @@ void controls_direction(float *right, float *forward)
     *forward = (float)(act(KEY_FORWARD) || keys[SDL_SCANCODE_UP]) - (float)(act(KEY_BACK) || keys[SDL_SCANCODE_DOWN]);
 }
 
+/* Up or down that is held, by any key, cross or stick. The game only counts what was not down when it asked last, so for the next row
+ * it is let go for one frame: these are the bits. */
+static uint32_t held_goes_on(uint32_t held)
+{
+    enum { MOVES_ON = 380, MOVES_AGAIN = 130 };
+    static uint32_t last;
+    static Uint64 next;
+    const Uint64 now = SDL_GetTicks();
+    const bool up = held & (UP | STICK_UP), down = held & (DOWN | STICK_DOWN);
+    const uint32_t way = up == down ? 0 : up ? UP : DOWN;
+
+    if (!way || way != last) {
+        last = way;
+        next = now + MOVES_ON;
+        return 0;
+    }
+    if (now < next || !menu_pointer_has_more(up) || !setting(SETTING_HOLD_IN_MENUS))
+        return 0;
+    next = now + MOVES_AGAIN;
+    return up ? UP | STICK_UP : DOWN | STICK_DOWN;
+}
+
 /* A click on a row of a menu is for menu_pointer.c, everywhere else it goes on like Return. */
 static uint32_t menu_bits(uint32_t *pressed)
 {
@@ -597,6 +621,8 @@ static uint32_t menu_bits(uint32_t *pressed)
         bits |= act(KEY_USE) ? A : 0;
         *pressed |= act_again(KEY_USE) ? A : 0;
     }
+    hidden = held_goes_on(controller | bits);
+    bits &= ~hidden;
     /* The title asks for START and nothing else, and the first page of the pause goes away with it. */
     if (lately(title_frame) ? bits & A : escape_is_start())
         bits |= START;
@@ -645,7 +671,7 @@ static void look(uint32_t original, uint32_t mask, bool walks)
 {
     const uint32_t words = known ? MEM32(known->pads) + 4 * MEM8(known->port) : 0;
     const uint32_t axes = known ? MEM32(known->pads) + PAD_AXES + PAD_AXES_SIZE * MEM8(known->port) : 0;
-    uint32_t held, pressed, released, before, gone;
+    uint32_t held, pressed, released, before, gone, hides;
     float x, y;
 
     if (!known) {
@@ -658,7 +684,8 @@ static void look(uint32_t original, uint32_t mask, bool walks)
     released = wish.released & mask & ~MEM32(words + PAD_RELEASED);
     x = MEMF(axes + LEFT_X);
     y = MEMF(axes + LEFT_Y);
-    MEM32(words + PAD_HELD) |= held;
+    hides = MEM32(words + PAD_HELD) & hidden;
+    MEM32(words + PAD_HELD) = (MEM32(words + PAD_HELD) | held) & ~hides;
     MEM32(words + PAD_PRESSED) |= pressed;
     MEM32(words + PAD_RELEASED) |= released;
     if (walks) {
@@ -673,7 +700,7 @@ static void look(uint32_t original, uint32_t mask, bool walks)
     for (int i = 0; gone && i < ACTIONS; i++)
         if (button_of[i] & gone)
             actions.begun &= ~(1u << i);
-    MEM32(words + PAD_HELD) &= ~held;
+    MEM32(words + PAD_HELD) = (MEM32(words + PAD_HELD) & ~held) | hides;
     MEM32(words + PAD_PRESSED) &= ~pressed;
     MEM32(words + PAD_RELEASED) &= ~released;
     if (walks) {
@@ -872,6 +899,7 @@ void controls_read(const ControlAddresses *game)
 
     keep_apart(playing);
     in_menu = menu_pointer_next_frame(keys[MOUSE_LEFT] && !playing, again[MOUSE_LEFT] && !playing);
+    hidden = 0;
     actions.held = actions.begun = 0;
     walk_x = walk_y = 0;
     bits = playing ? playing_bits(&pressed) | walk() : menu_bits(&pressed);

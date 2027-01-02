@@ -33,6 +33,8 @@ bool menu_pointer_next_frame(bool down, bool pressed);
 bool menu_pointer_on_page(void);
 /* On entry of the frame of a menu. */
 void menu_pointer_menu(const MenuAddresses *game);
+/* Whether a menu is there with another row to choose, upwards or downwards. */
+bool menu_pointer_has_more(bool up);
 
 /* For pages of the game that are no menus, on its thread. */
 typedef struct { int32_t x, y, w, h; } MenuBox;
