@@ -11,6 +11,7 @@
 #include <windows.h>
 #endif
 
+#include "../gamepads.h"
 #include "../gpu/shader_compiler.h"
 #include "../icon.h"
 #include "../keys.h"
@@ -656,10 +657,54 @@ static void use_stick(void)
         move_focus(input.stick_x, input.stick_x ? 0 : input.stick_y);
 }
 
+static void pad_button(int button)
+{
+    input.with_pad = true;
+    if (input.catching) {
+        if (!input.catching_pad)
+            input.back = true;
+        else if (input.caught < 0)
+            input.caught = button + 1;
+        return;
+    }
+    switch (button) {
+    case SDL_GAMEPAD_BUTTON_SOUTH:
+    case SDL_GAMEPAD_BUTTON_START:
+        entries.activated = entries.focus;
+        break;
+    case SDL_GAMEPAD_BUTTON_EAST:
+    case SDL_GAMEPAD_BUTTON_BACK:
+        input.back = true;
+        break;
+    case SDL_GAMEPAD_BUTTON_WEST:
+        press(SDLK_DELETE, false);
+        break;
+    case SDL_GAMEPAD_BUTTON_DPAD_UP:
+        move_focus(0, -1);
+        break;
+    case SDL_GAMEPAD_BUTTON_DPAD_DOWN:
+        move_focus(0, 1);
+        break;
+    case SDL_GAMEPAD_BUTTON_DPAD_LEFT:
+        move_focus(-1, 0);
+        break;
+    case SDL_GAMEPAD_BUTTON_DPAD_RIGHT:
+        move_focus(1, 0);
+        break;
+    default:
+        break;
+    }
+}
+
 static bool pad_event(const SDL_Event *event)
 {
     enum { PUSHED = 18000, REST = 9000 };
+    const int button = gamepads_pressed(event);
 
+    if (button >= 0) {
+        pad_button(button);
+        return true;
+    }
     switch (event->type) {
     case SDL_EVENT_GAMEPAD_ADDED:
         SDL_OpenGamepad(event->gdevice.which);
@@ -667,43 +712,6 @@ static bool pad_event(const SDL_Event *event)
         return true;
     case SDL_EVENT_GAMEPAD_REMOVED:
         SDL_CloseGamepad(SDL_GetGamepadFromID(event->gdevice.which));
-        return true;
-    case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
-        input.with_pad = true;
-        if (input.catching) {
-            if (!input.catching_pad)
-                input.back = true;
-            else if (input.caught < 0)
-                input.caught = event->gbutton.button + 1;
-            return true;
-        }
-        switch (event->gbutton.button) {
-        case SDL_GAMEPAD_BUTTON_SOUTH:
-        case SDL_GAMEPAD_BUTTON_START:
-            entries.activated = entries.focus;
-            break;
-        case SDL_GAMEPAD_BUTTON_EAST:
-        case SDL_GAMEPAD_BUTTON_BACK:
-            input.back = true;
-            break;
-        case SDL_GAMEPAD_BUTTON_WEST:
-            press(SDLK_DELETE, false);
-            break;
-        case SDL_GAMEPAD_BUTTON_DPAD_UP:
-            move_focus(0, -1);
-            break;
-        case SDL_GAMEPAD_BUTTON_DPAD_DOWN:
-            move_focus(0, 1);
-            break;
-        case SDL_GAMEPAD_BUTTON_DPAD_LEFT:
-            move_focus(-1, 0);
-            break;
-        case SDL_GAMEPAD_BUTTON_DPAD_RIGHT:
-            move_focus(1, 0);
-            break;
-        default:
-            break;
-        }
         return true;
     case SDL_EVENT_GAMEPAD_AXIS_MOTION:
         if (event->gaxis.axis == SDL_GAMEPAD_AXIS_LEFT_TRIGGER || event->gaxis.axis == SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) {
@@ -771,6 +779,9 @@ static bool catch_event(const SDL_Event *event)
 
 void ui_event(const SDL_Event *event)
 {
+    /* Steam's mouse may point here, as there is no camera to turn. */
+    if (gamepads_made(event, true))
+        return;
     if (pad_event(event) || catch_event(event))
         return;
     switch (event->type) {

@@ -68,6 +68,10 @@ give the picture of the Xbox until the launcher has [measured](../launcher/windo
 | `--mouse-speed N` | 100 | percent, 10 to 400 |
 | `--mouse-invert N` | 0 | 1 looks down when the mouse moves away |
 | `--stick-invert N` | 0 | with the right stick to the right one looks to the left, as in the original; with 1 to the right |
+| `--touchpad-left N`, `--touchpad-right N` | 2, 1 | what the [touchpads](#controller) of a Steam Controller or a Steam Deck do: 1 turns the camera, 2 is a D-pad, 0 nothing |
+| `--touchpad-speed N`, `--touchpad-aim-speed N` | 100 | of the camera and of aiming, percent, 10 to 400 |
+| `--touchpad-invert-x N` | 0 | the thumb turns the camera as the right stick does, also with `stick-invert`; with 1 the other way |
+| `--touchpad-invert-y N` | 0 | 1 looks down when the thumb goes up |
 | `--vibration N` | 1 | 0 keeps the controller still |
 | `--active-camera N` | 0 | the game's option "Camera": 1 is [active](../game-notes/controls.md#cameras) and goes behind the figure while it walks too |
 | `--first-person-invert N`, `--byrd-invert N`, `--sparx-invert N` | 0 | 1 changes over [up and down](../game-notes/controls.md#up-and-down) through a figure's eyes, as Sgt. Byrd and as Sparx |
@@ -141,6 +145,27 @@ else SDL's number for it and 1, 101 for the left trigger and 102 for the right o
 These are the names on an Xbox controller of today. `shoulder-buttons` puts aiming, the strong attack and the counts back
 to their usual places when it is changed. The buttons in the game's texts follow. All of this counts in menus too: what
 jumps confirms, what charges goes back.
+
+The Steam Controller and the Steam Deck have a touchpad for each thumb. `touchpad-left` and `touchpad-right` say what it is. Their
+page in the options is only there together with such a controller. A single touchpad, as on a PlayStation's controller, is a button like
+any other.
+
+| Number | What a touchpad does |
+|---|---|
+| 0 | nothing. Pressing it is a button that can be given to an act, as with 1 |
+| 1, the right one at first | what the mouse does for the camera behind a figure, with its own speed and directions, also with `mouse-camera` at 0. `camera-return` and `charge-camera` count for it too. At 100 percent the whole touchpad is 143 degrees. In menus pressing it is A, unless it was given to an act |
+| 2, the left one at first | a second D-pad where it is pressed: up, down, left or right of the middle. Less is enough than it takes to click, and touching it does nothing. It works in the launcher too |
+
+Where the left stick aims, through a figure's eyes, at guns, in cannons and as Sparx, the way of a thumb on the left touchpad aims as
+well, unless it is at 0. At 100 percent the whole touchpad is 72 degrees then. The right one aims as little as the right stick.
+
+Steam, when it runs beside the game, makes keys and a mouse of all this controller does, such as Enter of A, and everything
+would count twice. A game that is started through Steam gets what the layout chosen there makes of it. Beside it this is left out:
+
+| What | As long as |
+|---|---|
+| keys and mouse buttons that go down | a button, a trigger or a stick of the controller is used, and for 0.3 seconds after that. Hands that only hold it do not count |
+| the mouse and its wheel | a thumb is on a touchpad that does something or on the right stick, and for a second after that. In the launcher, where the right thumb may point, only while one is on a touchpad that is a D-pad, and for 0.3 seconds. While the controller is in use the pointer also stays in the game's window |
 
 ## Environment
 

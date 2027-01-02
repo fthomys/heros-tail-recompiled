@@ -10,7 +10,7 @@
 
 /* The first ones are those the options themselves lead to. */
 typedef enum { PAGE_DISPLAY, PAGE_GRAPHICS, PAGE_AWAKENED, PAGE_SOUND, PAGE_CONTROLS, PAGE_COMFORT, FIRST_PAGES,
-               PAGE_MOUSE = FIRST_PAGES, PAGE_CAMERA, PAGE_KEYS, PAGE_MOVING, PAGE_ACTING, PAGE_LOOKING, PAGE_PADS, PAGE_BUTTONS,
+               PAGE_MOUSE = FIRST_PAGES, PAGE_CAMERA, PAGE_KEYS, PAGE_MOVING, PAGE_ACTING, PAGE_LOOKING, PAGE_PADS, PAGE_TOUCHPADS, PAGE_BUTTONS,
                PAGE_PAD_ACTING, PAGE_PAD_LOOKING, PAGE_EXIT, PAGE_EXIT_PLAYING, PAGES } MenuPage;
 /* With more rows the box of a page goes beyond the picture. */
 enum { PAGE_ROWS = 12, ROW_VALUES = 16 };
@@ -27,6 +27,8 @@ RowKind row_kind(MenuPage page, int row);
 int row_text(MenuPage page, int row);
 /* It can only be looked at. */
 bool row_off(MenuPage page, int row);
+/* It is about something that is not there, and not shown. */
+bool row_hidden(MenuPage page, int row);
 /* Where a ROW_PAGE leads. */
 MenuPage row_page(MenuPage page, int row);
 
