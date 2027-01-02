@@ -13,8 +13,9 @@ typedef enum {
 
 /* Whether the shoulder buttons are the game's L and R, with black and white on the triggers. */
 bool gamepads_shoulders(ButtonKind kind);
-/* How the buttons of the controller on port 1 look. On any thread. */
+/* How the buttons of the controller on port 1 look, and whether there is one. On any thread. */
 ButtonKind gamepads_buttons(void);
+bool gamepads_there(void);
 ButtonKind gamepads_kind(SDL_GamepadType type);
 
 /* The button that does something: the player's choice, or the usual one on such a controller. */

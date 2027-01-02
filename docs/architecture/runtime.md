@@ -190,7 +190,7 @@ so, and a page's "Defaults" sets every setting on it back.
 ## Keys and buttons
 
 A letter in the game's texts becomes the button or key that does it now. `button-pictures` says of which controller, or else it is what
-was used last. `button-style` says how they look:
+was used last. Until somebody has used anything it is the controller, if there is one, as in the launcher. `button-style` says how they look:
 
 | | From |
 |---|---|

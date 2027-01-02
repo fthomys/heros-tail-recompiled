@@ -109,6 +109,12 @@ static ButtonKind buttons_of(SDL_Gamepad *gamepad)
     return gamepads_kind(SDL_GetGamepadType(gamepad));
 }
 
+/* No controller of today has the buttons of the old one. */
+bool gamepads_there(void)
+{
+    return gamepads_buttons() != BUTTONS_XBOX;
+}
+
 /* The GameCube's has only one on the right. */
 bool gamepads_shoulders(ButtonKind kind)
 {

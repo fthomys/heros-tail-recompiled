@@ -9,6 +9,7 @@
 
 #include "engine.h"
 #include "frame_rate.h"
+#include "gamepads.h"
 #include "gpu/grass.h"
 #include "gpu/water.h"
 #include "imports.h"
@@ -815,6 +816,7 @@ static bool catches(void)
 void controls_read(const ControlAddresses *game)
 {
     static uint32_t before;
+    static bool chosen;
     uint32_t bits, pressed = 0;
     const uint32_t pads = g_ecx, port = MEM8(game->port);
     const uint32_t words = pads + 4 * port, axes = pads + PAD_AXES + PAD_AXES_SIZE * port;
@@ -852,6 +854,12 @@ void controls_read(const ControlAddresses *game)
     keys[0] = again[0] = false;
     learn_line_key();
     touched = new_buttons || memchr(again, true, sizeof again);
+    /* As in the launcher, a controller that is there is what is played with, until somebody presses a key. */
+    chosen |= touched;
+    if (!chosen && gamepads_there()) {
+        SDL_SetAtomicInt(&by_keys, 0);
+        chosen = true;
+    }
     /* A camera does not run in every frame. One that is not there does not get the way of a whole second later. */
     if (frame_number - turn_frame > 4)
         turn_x = turn_y = 0;
