@@ -467,6 +467,14 @@
       "defaults": {"skip-scenes": "1"}
     },
     {
+      "id": "pause_away",
+      "label": "Pause in Other Windows",
+      "help": "The pause menu opens when you go to another window while you play.",
+      "group": "Comfort",
+      "choices": [{"label": "Off", "set": {"pause-away": "0"}}, {"label": "On", "set": {"pause-away": "1"}}],
+      "defaults": {"pause-away": "1"}
+    },
+    {
       "id": "skip_intro",
       "label": "Skip Intro",
       "help": "Goes straight to the title, without the logos and the legal text.",

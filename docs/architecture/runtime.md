@@ -130,6 +130,7 @@ What the controllers said stays as the game read it. Keys and mouse are asked wh
 | a key held while a menu opens or closes | does nothing on the other side until it is let go, except for walking |
 | the extras | `atlas.c` too: the arrows, the words and the minigames, where pointing chooses a time and a click starts that game. A model turns with the hand that holds it, and the wheel brings it nearer |
 | Escape | is START, and B in menus. On a page such as the atlas or the shop it is only B until it is let go, or the pause would open behind it |
+| another window comes to the front | with `pause-away` that is START once a second, until nobody can be moved any more, because the game does not take it in every moment |
 
 The window's thread notes what is down and counts presses, so that one shorter than a frame is not lost; the game's
 thread takes both when it reads the controllers.
@@ -145,7 +146,7 @@ The options in the game and the settings of the launcher are the same tree with 
 | Awakened | the style and its parts |
 | Sound | both volumes of the game, speakers. The launcher adds its own sounds |
 | Controls | pages for the mouse, for camera and flying, for keys, and for the controller with its buttons; button pictures and style |
-| Comfort | skipping scenes and the intro, continuous breath, wide menus |
+| Comfort | skipping scenes and the intro, pausing in other windows, continuous breath, wide menus |
 | only in the game | "Language" in the title on the European disc, "Save Game" in the pause, which are the game's own |
 | only in the launcher | Cheats: gems come to you. System: language, updates, portable, log |
 

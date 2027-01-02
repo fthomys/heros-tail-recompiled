@@ -154,6 +154,8 @@ static const char *const texts[T_SAME][LANGUAGES - 1] = {
     [T_WIDE_MENUS] = { "Wide menus (experimental)", "Breite Menüs (experimentell)", "Menus larges (expérimental)", "Menús anchos (experimental)",
                        "Menu larghi (sperimentale)", "Brede menu's (experimenteel)" },
     [T_SKIP_INTRO] = { "Skip intro", "Intro überspringen", "Passer l'intro", "Omitir intro", "Salta intro", "Intro overslaan" },
+    [T_PAUSE_AWAY] = { "Pause in other windows", "Pause bei Fensterwechsel", "Pause hors de la fenêtre", "Pausa al cambiar de ventana",
+                       "Pausa al cambio di finestra", "Pauze bij ander venster" },
     [T_CONTINUOUS_BREATH] = { "Continuous breath", "Durchgehender Atem", "Souffle continu", "Aliento continuo", "Soffio continuo",
                               "Doorlopende adem" },
     [T_FRAME_RATE] = { "Frame rate", "Bildrate", "Images par seconde", "Imágenes por segundo", "Fotogrammi al secondo",

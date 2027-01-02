@@ -115,7 +115,9 @@ def start(version, folder, options=(), env=(), preset="release", hidden=True, pr
         if sys.platform == "win32":
             program = program.with_suffix(".exe")
     command = [program, "--game", HOME / "work" / version, "--user-dir", folder / "user",
-               *(["--shots", folder] if shots else []), *options]
+               *(["--shots", folder] if shots else []),
+               # Several games take the focus from each other.
+               "--pause-away", "0", *options]
     if hidden:
         command += ["--headless", "--mute"]
     # The controller on the desk stays still.

@@ -80,6 +80,7 @@ static Setting settings[SETTINGS] = {
     [SETTING_CONTINUOUS_BREATH] = { "continuous-breath", 0, 1, 1, { 1 } },
     [SETTING_WIDE_MENUS] = { "wide-menus", 0, 1, 0, { 0 } },
     [SETTING_COLLECT_GEMS] = { "collect-gems", 0, 1, 0, { 0 } },
+    [SETTING_PAUSE_AWAY] = { "pause-away", 0, 1, 1, { 1 } },
     [SETTING_SKIP_INTRO] = { "skip-intro", 0, 1, 0, { 0 } },
     [SETTING_PROFILE] = { "profile", 0, PROFILES - 1, PROFILE_AUTOMATIC, { PROFILE_AUTOMATIC } },
     [SETTING_RATE_DISPLAY] = { "rate-display", 0, RATE_DISPLAYS - 1, RATE_HIDDEN, { RATE_HIDDEN } },

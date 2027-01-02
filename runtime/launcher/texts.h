@@ -579,6 +579,12 @@
       "Con pantalla ancha: el atlas y la tienda se ensanchan y los indicadores se acercan a los bordes. Aún en pruebas.", \
       "Con schermo largo: atlante e negozio si allargano e gli indicatori si avvicinano ai bordi. Ancora in prova.", \
       "Met breedbeeld: de atlas en de winkel worden breder en de weergave schuift naar de randen. Nog een proef.") \
+    X(ABOUT_PAUSE_AWAY, "The pause menu opens when you go to another window while you play.", \
+      "Das Pausenmenü geht auf, wenn du beim Spielen in ein anderes Fenster wechselst.", \
+      "Le menu de pause s'ouvre quand vous passez à une autre fenêtre en jouant.", \
+      "El menú de pausa se abre cuando pasas a otra ventana mientras juegas.", \
+      "Il menu di pausa si apre quando passi a un'altra finestra mentre giochi.", \
+      "Het pauzemenu opent als je tijdens het spelen naar een ander venster gaat.") \
     X(ABOUT_INTRO, "Straight to the title, without logos and legal text.", "Direkt zum Titel, ohne Logos und Rechtstext.", \
       "Directement au titre, sans logos ni mentions légales.", "Directo al título, sin logotipos ni texto legal.", \
       "Subito al titolo, senza loghi e testi legali.", "Meteen naar de titel, zonder logo's en juridische tekst.") \

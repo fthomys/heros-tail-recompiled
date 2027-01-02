@@ -48,7 +48,7 @@ enum {
 /* What the window's thread writes: whether a key is down, and how often it went down since the last frame, so
  * that a short press is never lost. The mouse's way is in 1/256 of its counts. */
 static SDL_AtomicInt down[KEY_CODES], presses[KEY_CODES], mouse_x, mouse_y;
-static SDL_AtomicInt by_keys = { 1 }, playing_now;
+static SDL_AtomicInt by_keys = { 1 }, playing_now, away;
 /* Only for that thread. */
 enum { POINTER_RESTS = 3000 };
 static Uint64 mouse_moved;
@@ -146,7 +146,11 @@ void controls_event(const SDL_Event *event)
     case SDL_EVENT_KEYMAP_CHANGED:
         controls_learn_keys();
         break;
+    case SDL_EVENT_WINDOW_FOCUS_GAINED:
+        SDL_SetAtomicInt(&away, 0);
+        break;
     case SDL_EVENT_WINDOW_FOCUS_LOST:
+        SDL_SetAtomicInt(&away, 1);
         for (int i = 0; i < KEY_CODES; i++)
             SDL_SetAtomicInt(&down[i], 0);
         break;
@@ -218,6 +222,13 @@ static void run_test(void)
             event.motion.x = (float)first;
             event.motion.y = (float)second;
             event.motion.xrel = 4;
+            SDL_PushEvent(&event);
+            continue;
+        }
+        /* focus:0 goes to another window, focus:1 comes back. */
+        if (!strcmp(what, "focus")) {
+            SDL_Event event = { .type = first ? SDL_EVENT_WINDOW_FOCUS_GAINED : SDL_EVENT_WINDOW_FOCUS_LOST };
+
             SDL_PushEvent(&event);
             continue;
         }
@@ -403,9 +414,23 @@ static bool escape_is_start(void)
     return keys[SDL_SCANCODE_ESCAPE] && !leaves;
 }
 
+/* Asked only while somebody can be moved, so whoever leaves during a film finds the game paused behind it. */
+static bool away_is_start(void)
+{
+    /* The game does not take START in every moment. */
+    enum { AGAIN = 1000 };
+    static Uint64 last;
+    const Uint64 now = SDL_GetTicks();
+
+    if (!SDL_GetAtomicInt(&away) || !setting(SETTING_PAUSE_AWAY) || (last && now - last < AGAIN))
+        return false;
+    last = now;
+    return true;
+}
+
 static uint32_t playing_bits(uint32_t *pressed)
 {
-    uint32_t bits = escape_is_start() ? START : 0;
+    uint32_t bits = escape_is_start() || away_is_start() ? START : 0;
 
     for (size_t i = 0; i < SDL_arraysize(on_foot); i++) {
         if (act(meaning[i].act))

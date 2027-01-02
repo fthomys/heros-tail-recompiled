@@ -92,6 +92,7 @@ None of them sees the game.
 
 | Variable | What it does |
 |---|---|
+| `HT_KEYS=62000:focus:0,65000:focus:1` | goes to another window at that many milliseconds, and comes back. For the rest of `HT_KEYS` see below |
 | `HT_HIDE_WINDOW=1` | goes through everything a window does without showing it |
 | `HT_GPU_NO_BLOCKS=1` | decodes DXT textures before the upload, as on a card that cannot read them |
 | `HT_GPU_PASSES=list` | writes the [passes](../architecture/renderer.md#passes) of every 60th frame into the log, with what is loaded and stored. `plain` sends everything as it came and keeps all of it, to compare pictures |

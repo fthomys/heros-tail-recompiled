@@ -112,6 +112,7 @@ bool measure_begin(const char *screen, const char *folder)
     setting_override(SETTING_WIDESCREEN, 1);
     setting_override(SETTING_ANISOTROPY, 16);
     setting_override(SETTING_SKIP_INTRO, 1);
+    setting_override(SETTING_PAUSE_AWAY, 0);
     setting_override(SETTING_RENDER_SCALE, 1);
     setting_override(SETTING_ANTI_ALIASING, 1);
     measure.began = SDL_GetTicks();

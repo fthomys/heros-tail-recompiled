@@ -96,6 +96,7 @@ static void usage(const char *program)
            "                   rectangle inside its boxes\n"
            "  --skip-scenes N  0 takes away that holding B skips films and scenes\n"
            "  --collect-gems N a cheat: 1 lets every gem around fly to the figure by itself\n"
+           "  --pause-away N   0 lets the game go on while another window is in use\n"
            "  --skip-intro N   1 goes straight to the title, without logos and legal text\n"
            "  --continuous-breath N  0 lets Spyro inhale while the button is held, as in the original\n"
            "  --frame-rate N   60 to 1000 frames a second, 1000 is without a limit; 0 is the\n"

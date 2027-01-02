@@ -58,6 +58,7 @@ LauncherText text_about(int setting_id)
     STYLE_PARTS(PART)
     case SETTING_STYLE:            return L_ABOUT_AWAKENED;
     case SETTING_WIDE_MENUS:       return L_ABOUT_WIDE_MENUS;
+    case SETTING_PAUSE_AWAY:       return L_ABOUT_PAUSE_AWAY;
     case SETTING_SKIP_INTRO:       return L_ABOUT_INTRO;
     case SETTING_CONTINUOUS_BREATH: return L_ABOUT_BREATH;
     case SETTING_FRAME_RATE:       return L_ABOUT_RATE;

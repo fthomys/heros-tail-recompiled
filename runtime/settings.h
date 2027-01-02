@@ -57,6 +57,7 @@ typedef enum {
     SETTING_CONTINUOUS_BREATH,  /* Spyro breathes on while the button is held */
     SETTING_WIDE_MENUS,         /* the game's pages use a wide picture, and its display goes to the edges */
     SETTING_COLLECT_GEMS,       /* a cheat: every gem there is flies to the figure */
+    SETTING_PAUSE_AWAY,         /* the game pauses when the player goes to another window */
     SETTING_SKIP_INTRO,         /* straight to the title, without logos and legal text */
     SETTING_PROFILE,            /* Profile in profiles.h */
     SETTING_RATE_DISPLAY,       /* RateDisplay in rate_display.h */

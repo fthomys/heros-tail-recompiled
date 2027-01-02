@@ -81,6 +81,7 @@ give the picture of the Xbox until the launcher has [measured](../launcher/windo
 | `--wide-menus N` | 0 | 1 lets the atlas and the shop use a [wide picture](../architecture/runtime.md#wide-menus) and brings the display closer to its edges. An experiment |
 | `--skip-scenes N` | 1 | holding B, Space or E [skips](../architecture/runtime.md#skipping) films and scenes, a press goes on to the next line; 0 plays them to the end, as in the original |
 | `--collect-gems N` | 0 | a cheat: 1 lets every [gem](../game-notes/program.md#gems) around fly to the figure by itself. Only in the launcher |
+| `--pause-away N` | 1 | the pause menu opens when another window comes to the front while somebody can be moved, or as soon as somebody can be after that; with 0 the game goes on. `tools/run.py` and `--measure` have it at 0 |
 | `--skip-intro N` | 0 | 1 goes straight to the title, without the logos and the legal text |
 | `--continuous-breath N` | 1 | Spyro breathes for as long as the button is held; with 0 he stops to inhale, as in the original |
 | `--disc N` | 0 | which disc `--play` takes, 1 Europe, 2 USA; the one played last |
