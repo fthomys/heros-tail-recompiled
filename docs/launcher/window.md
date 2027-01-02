@@ -73,8 +73,9 @@ While the remaster works, nothing can be measured, as both need the graphics car
 
 An entry is chosen with the mouse, with the arrow keys or Tab and Enter, or with a controller; the hints at the bottom
 show the keys or buttons of what was used last, and those of a controller that is there before anything was used. In a box in front of the page
-the wooden buttons say it themselves to whoever has a controller in hand: the chosen one shows A, the one that goes back B. Left and right change a value. Escape, the right mouse button or a click
-on the wooden button at the bottom right go back.
+the wooden buttons say it themselves to whoever has a controller in hand: the chosen one shows A, the one that goes back B. Left and right change a value.
+A stick, a D-pad or the touchpad that is one goes on while it is held, and stops at the end of its column. Escape, the
+right mouse button or a click on the wooden button at the bottom right go back.
 Lists that do not fit are moved by the wheel, and follow what is chosen.
 
 The settings are those of the options in the game and lie in the same `settings.ini`, so a change in one shows in the

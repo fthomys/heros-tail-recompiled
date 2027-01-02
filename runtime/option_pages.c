@@ -59,6 +59,7 @@ static const Value returns[] = { { 0, T_NEVER }, { 1, T_SECONDS_1 }, { 2, T_SECO
 static const Value rates[] = { { 0, T_ORIGINAL }, { 60, T_RATE_60 }, { 120, T_RATE_120 }, { 144, T_RATE_144 },
                                { 240, T_RATE_240 }, { FRAME_RATE_UNLIMITED, T_UNLIMITED } };
 static const Value shoulders[] = { { 1, T_LB_RB }, { 0, T_LT_RT } };
+static const Value touchpad_uses[] = { { TOUCHPAD_OFF, T_OFF }, { TOUCHPAD_CAMERA, T_CAMERA }, { TOUCHPAD_DPAD, T_DPAD } };
 static const Value styles[] = { { 0, T_STYLE_CLEAR }, { 1, T_STYLE_ORIGINAL } };
 static const Value looks[] = { { STYLE_ORIGINAL, T_ORIGINAL }, { STYLE_AWAKENED, T_AWAKENED }, { STYLE_CUSTOM, T_OWN_STYLE } };
 static const Value strengths[] = { { PART_OFF, T_OFF }, { PART_LOW, T_LITTLE }, { PART_HIGH, T_MUCH } };
@@ -92,6 +93,21 @@ static bool not_automatic(void)
 static bool mouse_is_free(void)
 {
     return !setting(SETTING_MOUSE_CAMERA);
+}
+
+static bool no_touchpads(void)
+{
+    return !gamepads_have_touchpads();
+}
+
+static bool no_touchpad_aims(void)
+{
+    return setting(SETTING_TOUCHPAD_LEFT) == TOUCHPAD_OFF;
+}
+
+static bool no_touchpad_turns(void)
+{
+    return setting(SETTING_TOUCHPAD_LEFT) != TOUCHPAD_CAMERA && setting(SETTING_TOUCHPAD_RIGHT) != TOUCHPAD_CAMERA;
 }
 
 static bool not_wide(void)
@@ -166,7 +182,16 @@ static const Row display[] = {
 }, pads[] = {
     CHOICE(T_VIBRATION, SETTING_VIBRATION, on_off, NULL),
     CHOICE(T_SHOULDERS, SETTING_SHOULDER_BUTTONS, shoulders, NULL),
+    { ROW_PAGE, T_TOUCHPADS, PAGE_TOUCHPADS, NULL, 0, no_touchpads },
     { ROW_PAGE, T_BUTTON_LAYOUT, PAGE_BUTTONS }, { ROW_DEFAULTS, T_DEFAULTS }
+}, touchpads[] = {
+    CHOICE(T_TOUCHPAD_LEFT, SETTING_TOUCHPAD_LEFT, touchpad_uses, NULL),
+    CHOICE(T_TOUCHPAD_RIGHT, SETTING_TOUCHPAD_RIGHT, touchpad_uses, NULL),
+    CHOICE(T_TOUCHPAD_SPEED, SETTING_TOUCHPAD_SPEED, speeds, no_touchpad_turns),
+    CHOICE(T_TOUCHPAD_AIM_SPEED, SETTING_TOUCHPAD_AIM_SPEED, speeds, no_touchpad_aims),
+    CHOICE(T_TOUCHPAD_X, SETTING_TOUCHPAD_INVERT_X, directions, no_touchpad_turns),
+    CHOICE(T_TOUCHPAD_Y, SETTING_TOUCHPAD_INVERT_Y, directions, NULL),
+    { ROW_DEFAULTS, T_DEFAULTS }
 }, layout[] = {
     { ROW_PAGE, T_ACTING, PAGE_PAD_ACTING }, { ROW_PAGE, T_LOOKING, PAGE_PAD_LOOKING }, { ROW_DEFAULTS, T_DEFAULTS }
 }, pad_acting[] = {
@@ -188,7 +213,7 @@ static const struct { int title; const Row *rows; int count; } pages[PAGES] = {
     [PAGE_MOUSE] = PAGE_OF(T_MOUSE, mouse), [PAGE_CAMERA] = PAGE_OF(T_CAMERA_AND_FLYING, camera),
     [PAGE_KEYS] = PAGE_OF(T_KEYS, all_keys), [PAGE_MOVING] = PAGE_OF(T_MOVING, moving),
     [PAGE_ACTING] = PAGE_OF(T_ACTING, acting), [PAGE_LOOKING] = PAGE_OF(T_LOOKING, looking),
-    [PAGE_PADS] = PAGE_OF(T_PADS, pads), [PAGE_BUTTONS] = PAGE_OF(T_BUTTON_LAYOUT, layout),
+    [PAGE_PADS] = PAGE_OF(T_PADS, pads), [PAGE_TOUCHPADS] = PAGE_OF(T_TOUCHPADS, touchpads), [PAGE_BUTTONS] = PAGE_OF(T_BUTTON_LAYOUT, layout),
     [PAGE_PAD_ACTING] = PAGE_OF(T_ACTING, pad_acting), [PAGE_PAD_LOOKING] = PAGE_OF(T_LOOKING, pad_looking),
     [PAGE_EXIT] = PAGE_OF(T_EXIT_QUESTION, leaving), [PAGE_EXIT_PLAYING] = PAGE_OF(T_DESKTOP_QUESTION, leaving)
 };
@@ -224,6 +249,11 @@ int row_text(MenuPage page, int row)
 bool row_off(MenuPage page, int row)
 {
     return row_of(page, row)->off && row_of(page, row)->off();
+}
+
+bool row_hidden(MenuPage page, int row)
+{
+    return row_kind(page, row) == ROW_PAGE && row_off(page, row);
 }
 
 MenuPage row_page(MenuPage page, int row)

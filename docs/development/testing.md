@@ -24,7 +24,7 @@ nothing then.
 | `recomp/` | `compare_stages.py`: our translator and the toolkit's stages have to write the same files for both discs, and unpack each image alike. It belongs to every change in `recomp/` and every update of the toolkit |
 | what the translated instructions do | `lift_test.py`: scalar SSE, comparisons and every condition after them, run by the real processor and by translated code. The code is assembled by the tool, so it needs no disc. It belongs to every change in `recomp/lift.c` |
 | the mixes of the sound stage | `build/release/bin/sound-check` (`tools/sound_check.c`), which every build runs |
-| what the buttons of a controller do | `build/release/bin/pads-check` (`tools/pads_check.c`), which every build runs: presses each button of a controller that only SDL knows |
+| what the buttons of a controller do | `build/release/bin/pads-check` (`tools/pads_check.c`), which every build runs: presses each button of a controller that only SDL knows, moves thumbs on its touchpads, and asks which keys count meanwhile |
 | what [Discord](discord.md) is told | `discord_test.py`: stands in for the Discord app, so nobody's profile changes |
 | the [launcher](../launcher/testing.md) | `launcher_test.py usa` without its window; the window by a script; `remaster_test.py` its remaster; `portable_test.py` the folder [beside the program](../user/portable.md) |
 | `recomplauncher.json` | `recomplauncher_test.py usa`: sets a disc up and plays it as [RecompLauncher](../launcher/recomplauncher.md#testing) does |
@@ -44,7 +44,7 @@ nothing then.
 | the same at a pole, in water, against a wall and at a water wheel | `compare_moves.py europe` |
 | find objects that go too far or too fast above 60 | `compare_objects.py europe Swamp` |
 | turn quickly with the keyboard, and count full circles | `key_turns.py europe` |
-| turn the camera with the mouse beside rocks and walls, and see whether it gets round | `mouse_turns.py europe`, with `--active --slow` for the option "Camera" at active |
+| turn the camera with the mouse beside rocks and walls, and see whether it gets round | `mouse_turns.py europe`, with `--touch` by a touchpad, with `--active --slow` for the option "Camera" at active |
 | find where a level has something, such as poles | `places.py europe 0x01000039 Pole` |
 | find what the game does by a fixed amount in every frame | `frame_steps.py` |
 | see what is in a saved game, ours, the Xbox's or the PlayStation 2's | `saves.py FILE` |
@@ -104,7 +104,7 @@ None of them sees the game.
 | `HT_SHAPE=32:9` | the shape of the picture without a window, with `--widescreen 1`. Pictures are in the game's 640x480 and look squeezed |
 | `HT_START_MAP=0x01000039` | a new game begins on that map ([levels.md](../game-notes/levels.md#the-maps)); one the game does not have prints the list |
 | `HT_GO=60000:0x01000039,90000:0x0100005B:0x0500000C` | goes [to those maps](../game-notes/levels.md#from-one-to-another) after so many milliseconds, out of a game that runs |
-| `HT_KEYS=60000:W+Space:1500,62000:mouse:200:-50` | holds keys for so many milliseconds, by SDL's names with `_` for a space or as `mouse-left` and `wheel-up`, and moves the mouse; `62000:point:320:240` puts it on that place of the game's 640 by 480 |
+| `HT_KEYS=60000:W+Space:1500,62000:mouse:200:-50` | holds keys for so many milliseconds, by SDL's names with `_` for a space or as `mouse-left` and `wheel-up`, and moves the mouse; `62000:point:320:240` puts it on that place of the game's 640 by 480, and `62000:touch:100:-50` is a thumb on a [touchpad](running.md#controller) that turns the camera that goes so many thousandths of it, `touch-aim` on one that is a D-pad and only aims |
 | `HT_OBJECT_KINDS=1` | writes the kinds of objects and their bits in saved games into the log when a new game begins, with their classes, for `save_layout.py` and `places.py` |
 | `HT_TEXTS=1` | writes each text the game asks for into the log, with its number |
 | `HT_STICK=31000:0:0,31025:0:1,32500:0:1,32540:0:0` | moves the left stick in place of a controller: where it is after so many milliseconds, right and up are 1, and on a straight way in between, as a real one springs back. With `HT_STICK_RIGHT=1` it is the right one |

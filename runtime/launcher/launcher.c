@@ -812,6 +812,15 @@ static SDL_Joystick *script_pad(void)
     return pad;
 }
 
+/* It stays down until `pad` presses it again. */
+static void hold_pad(const char *button)
+{
+    const SDL_GamepadButton number = SDL_GetGamepadButtonFromString(button);
+
+    if (number != SDL_GAMEPAD_BUTTON_INVALID)
+        SDL_SetJoystickVirtualButton(script_pad(), number, true);
+}
+
 static void press_pad(const char *button)
 {
     SDL_Joystick *pad = script_pad();
@@ -918,6 +927,8 @@ static bool run_script(void)
         press_key(rest);
     else if (!SDL_strcmp(word, "pad"))
         press_pad(rest);
+    else if (!SDL_strcmp(word, "hold-pad"))
+        hold_pad(rest);
     else if (!SDL_strcmp(word, "stick") && sscanf(rest, "%f %f", &x, &y) == 2)
         tilt_stick(x, y);
     else if (!SDL_strcmp(word, "answer"))

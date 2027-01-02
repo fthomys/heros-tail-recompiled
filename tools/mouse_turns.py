@@ -3,6 +3,7 @@
     python tools/mouse_turns.py europe               once round to each side at six places of Dragon Village, at 60 frames a second
     python tools/mouse_turns.py usa --hz 60 144      at other rates
     python tools/mouse_turns.py europe --stick       with the right stick instead: what the original does
+    python tools/mouse_turns.py europe --touch       with a thumb on a touchpad instead, and the mouse switched off
     python tools/mouse_turns.py europe --active --slow     with the option "Camera" at active, and at a third of the speed
     python tools/mouse_turns.py europe --places 2    only the first two places, in 80 seconds
 
@@ -27,15 +28,15 @@ PLACES = {
 }
 # Milliseconds until he can move in Dragon Village, for each place, until the first turn there, and from one turn to the next
 READY, EACH, FALLS, NEXT = 52000, 12500, 2500, 5000
-# So many counts of the mouse so often are 377 degrees
+# So many counts of the mouse so often are 377 degrees. So many thousandths of the touchpad are the same
 COUNTS, EVERY, TIMES = 14, 16, 188
 LONG = EVERY * TIMES
 ENOUGH, SHAKES = 0.95, 0.1
 
 
-def play(version, rate, stick, preset, active, counts, count):
+def play(version, rate, stick, touch, preset, active, counts, count):
     """The runs' frames: time, the figure's x and z, the camera's place, how far the mouse turned it."""
-    folder = FOLDER / f"{version}-{rate}{'-stick' if stick else ''}{'-active' if active else ''}"
+    folder = FOLDER / f"{version}-{rate}{'-stick' if stick else '-touch' if touch else ''}{'-active' if active else ''}"
     shutil.rmtree(folder, ignore_errors=True)
     (folder / "user").mkdir(parents=True)
     places, mouse, sticks = [], [], []
@@ -45,12 +46,12 @@ def play(version, rate, stick, preset, active, counts, count):
         places += [":".join(map(str, (at, *place, 0.434))) for at in (there, there + 1000)]
         for turn, way in enumerate((1, -1)):
             begin = there + FALLS + turn * NEXT
-            mouse += [f"{begin + EVERY * i}:mouse:{way * counts}:0" for i in range(TIMES)]
+            mouse += [f"{begin + EVERY * i}:{'touch' if touch else 'mouse'}:{way * counts}:0" for i in range(TIMES)]
             sticks += [f"{begin}:0:0", f"{begin + 20}:{way}:0", f"{begin + LONG}:{way}:0", f"{begin + LONG + 20}:0:0"]
     pad = ["4000:start", "5000:start"] + [f"{t}000:a" for t in range(7, 27)] + ["44000:b", "46000:b", "48000:b"]
     env = {"HT_START_MAP": "0x01000037", "HT_SKIP": 1, "HT_MOVES": 1, "HT_PLACE": ",".join(places), "RECOMP_PAD_SCRIPT": ",".join(pad)}
     env |= {"HT_STICK": ",".join(sticks), "HT_STICK_RIGHT": 1} if stick else {"HT_KEYS": ",".join(mouse)}
-    process = start(version, folder, ["--skip-intro", "1", "--frame-rate", str(rate), "--active-camera", str(int(active))], env, preset, shots=False)
+    process = start(version, folder, ["--skip-intro", "1", "--frame-rate", str(rate), "--active-camera", str(int(active)), "--mouse-camera", str(int(not touch))], env, preset, shots=False)
     timer = threading.Timer((READY + count * EACH) / 1000, process.kill)
     timer.start()
     log = process.stdout.read()
@@ -78,6 +79,7 @@ def main():
     parser.add_argument("version", choices=VERSIONS)
     parser.add_argument("--hz", nargs="+", type=int, default=[60])
     parser.add_argument("--stick", action="store_true", help="the right stick of a controller in place of the mouse")
+    parser.add_argument("--touch", action="store_true", help="a thumb on a touchpad in place of the mouse")
     parser.add_argument("--active", action="store_true", help='the option "Camera" at active')
     parser.add_argument("--slow", action="store_true", help="a third of the speed")
     parser.add_argument("--places", type=int, default=len(PLACES), help="only the first so many")
@@ -85,7 +87,7 @@ def main():
     args = parser.parse_args()
     bad = 0
     for rate in args.hz:
-        frames = play(args.version, rate, args.stick, args.preset, args.active, COUNTS // 3 if args.slow else COUNTS, args.places)
+        frames = play(args.version, rate, args.stick, args.touch, args.preset, args.active, COUNTS // 3 if args.slow else COUNTS, args.places)
         if not frames:
             raise SystemExit("he could not be moved: the title came too late for the script, try again")
         for number, name in enumerate(list(PLACES)[:args.places]):

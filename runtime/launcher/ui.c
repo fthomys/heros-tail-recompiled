@@ -11,6 +11,7 @@
 #include <windows.h>
 #endif
 
+#include "../gamepads.h"
 #include "../gpu/shader_compiler.h"
 #include "../icon.h"
 #include "../keys.h"
@@ -79,6 +80,9 @@ static struct {
     bool with_pad, no_pad, catching, catching_pad;
     int caught;
     Uint64 repeat_at;           /* when a held stick moves on */
+    int cross;                  /* the direction of a cross that is held, 0 for none, on which controller, and when it moves on */
+    SDL_JoystickID cross_on;
+    Uint64 cross_at;
     int stick_x, stick_y;
     float back_area[4];         /* of the last frame, on the stage */
 } input;
@@ -565,8 +569,9 @@ static void to_stage(float x, float y, float *out_x, float *out_y)
     *out_y = (y * density - top) / scale;
 }
 
-/* The nearest entry in a direction; past the last one it goes on at the other end. */
-static void move_focus(int dx, int dy)
+/* The nearest entry in a direction. Past the last one it goes on at the other end. Something that is held stays in its row or column
+ * and stops at the end. */
+static void move_focus(int dx, int dy, bool held)
 {
     const Place *from = entries.focus >= 0 && entries.focus < entries.last_count ? &entries.last[entries.focus] : NULL;
     float best = 1e9f, farthest = -1;
@@ -588,7 +593,7 @@ static void move_focus(int dx, int dy)
         /* Beside each other counts from edge to edge. */
         const float aside = dx ? SDL_max(0.0f, fabsf(down) - (to->h + from->h) / 2) : SDL_max(0.0f, fabsf(right) - (to->w + from->w) / 2);
 
-        if (i == entries.focus)
+        if (i == entries.focus || (held && aside > 0))
             continue;
         if (along > 6 && along + 4 * aside < best) {
             best = along + 4 * aside;
@@ -599,7 +604,7 @@ static void move_focus(int dx, int dy)
             around = i;
         }
     }
-    if (next < 0)
+    if (next < 0 && !held)
         next = around;
     if (next >= 0)
         entries.focus = next;
@@ -614,16 +619,16 @@ static void press(SDL_Keycode key, bool shift)
             entries.focus = (entries.focus + (shift ? entries.last_count - 1 : 1)) % entries.last_count;
         break;
     case SDLK_DOWN:
-        move_focus(0, 1);
+        move_focus(0, 1, false);
         break;
     case SDLK_UP:
-        move_focus(0, -1);
+        move_focus(0, -1, false);
         break;
     case SDLK_LEFT:
-        move_focus(-1, 0);
+        move_focus(-1, 0, false);
         break;
     case SDLK_RIGHT:
-        move_focus(1, 0);
+        move_focus(1, 0, false);
         break;
     case SDLK_RETURN:
     case SDLK_KP_ENTER:
@@ -641,25 +646,93 @@ static void press(SDL_Keycode key, bool shift)
         input.keys[input.key_count++] = key;
 }
 
-/* The directions of a stick work as those of the cross, again and again while it is held. */
+/* Milliseconds until something that is held moves on, and from then on. */
+enum { MOVES_ON = 380, MOVES_AGAIN = 130 };
+
+/* The directions of a stick work as those of the cross. */
 static void use_stick(void)
 {
     const Uint64 now = SDL_GetTicks();
     static int last_x, last_y;
+    const bool held = input.stick_x == last_x && input.stick_y == last_y;
 
-    if (input.stick_x == last_x && input.stick_y == last_y && (now < input.repeat_at || (!last_x && !last_y)))
+    if (held && (now < input.repeat_at || (!last_x && !last_y)))
         return;
-    input.repeat_at = now + (input.stick_x == last_x && input.stick_y == last_y ? 130 : 380);
+    input.repeat_at = now + (held ? MOVES_AGAIN : MOVES_ON);
     last_x = input.stick_x;
     last_y = input.stick_y;
     if (input.stick_x || input.stick_y)
-        move_focus(input.stick_x, input.stick_x ? 0 : input.stick_y);
+        move_focus(input.stick_x, input.stick_x ? 0 : input.stick_y, held);
+}
+
+static void step_cross(int button, bool held)
+{
+    if (button == SDL_GAMEPAD_BUTTON_DPAD_UP || button == SDL_GAMEPAD_BUTTON_DPAD_DOWN)
+        move_focus(0, button == SDL_GAMEPAD_BUTTON_DPAD_UP ? -1 : 1, held);
+    else
+        move_focus(button == SDL_GAMEPAD_BUTTON_DPAD_LEFT ? -1 : 1, 0, held);
+}
+
+/* The touchpad that is a cross too. */
+static void use_cross(void)
+{
+    const Uint64 now = SDL_GetTicks();
+
+    if (!input.cross || now < input.cross_at)
+        return;
+    if (!gamepads_is_down(SDL_GetGamepadFromID(input.cross_on), input.cross)) {
+        input.cross = 0;
+        return;
+    }
+    input.cross_at = now + MOVES_AGAIN;
+    step_cross(input.cross, true);
+}
+
+static void pad_button(int button, SDL_JoystickID on)
+{
+    input.with_pad = true;
+    if (input.catching) {
+        if (!input.catching_pad)
+            input.back = true;
+        else if (input.caught < 0)
+            input.caught = button + 1;
+        return;
+    }
+    switch (button) {
+    case SDL_GAMEPAD_BUTTON_SOUTH:
+    case SDL_GAMEPAD_BUTTON_START:
+        entries.activated = entries.focus;
+        break;
+    case SDL_GAMEPAD_BUTTON_EAST:
+    case SDL_GAMEPAD_BUTTON_BACK:
+        input.back = true;
+        break;
+    case SDL_GAMEPAD_BUTTON_WEST:
+        press(SDLK_DELETE, false);
+        break;
+    case SDL_GAMEPAD_BUTTON_DPAD_UP:
+    case SDL_GAMEPAD_BUTTON_DPAD_DOWN:
+    case SDL_GAMEPAD_BUTTON_DPAD_LEFT:
+    case SDL_GAMEPAD_BUTTON_DPAD_RIGHT:
+        input.cross = button;
+        input.cross_on = on;
+        input.cross_at = SDL_GetTicks() + MOVES_ON;
+        step_cross(button, false);
+        break;
+    default:
+        break;
+    }
 }
 
 static bool pad_event(const SDL_Event *event)
 {
     enum { PUSHED = 18000, REST = 9000 };
+    const int button = gamepads_pressed(event);
 
+    if (button >= 0) {
+        pad_button(button, event->type == SDL_EVENT_GAMEPAD_BUTTON_DOWN ? event->gbutton.which : event->gtouchpad.which);
+        return true;
+    }
     switch (event->type) {
     case SDL_EVENT_GAMEPAD_ADDED:
         SDL_OpenGamepad(event->gdevice.which);
@@ -667,43 +740,6 @@ static bool pad_event(const SDL_Event *event)
         return true;
     case SDL_EVENT_GAMEPAD_REMOVED:
         SDL_CloseGamepad(SDL_GetGamepadFromID(event->gdevice.which));
-        return true;
-    case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
-        input.with_pad = true;
-        if (input.catching) {
-            if (!input.catching_pad)
-                input.back = true;
-            else if (input.caught < 0)
-                input.caught = event->gbutton.button + 1;
-            return true;
-        }
-        switch (event->gbutton.button) {
-        case SDL_GAMEPAD_BUTTON_SOUTH:
-        case SDL_GAMEPAD_BUTTON_START:
-            entries.activated = entries.focus;
-            break;
-        case SDL_GAMEPAD_BUTTON_EAST:
-        case SDL_GAMEPAD_BUTTON_BACK:
-            input.back = true;
-            break;
-        case SDL_GAMEPAD_BUTTON_WEST:
-            press(SDLK_DELETE, false);
-            break;
-        case SDL_GAMEPAD_BUTTON_DPAD_UP:
-            move_focus(0, -1);
-            break;
-        case SDL_GAMEPAD_BUTTON_DPAD_DOWN:
-            move_focus(0, 1);
-            break;
-        case SDL_GAMEPAD_BUTTON_DPAD_LEFT:
-            move_focus(-1, 0);
-            break;
-        case SDL_GAMEPAD_BUTTON_DPAD_RIGHT:
-            move_focus(1, 0);
-            break;
-        default:
-            break;
-        }
         return true;
     case SDL_EVENT_GAMEPAD_AXIS_MOTION:
         if (event->gaxis.axis == SDL_GAMEPAD_AXIS_LEFT_TRIGGER || event->gaxis.axis == SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) {
@@ -771,6 +807,9 @@ static bool catch_event(const SDL_Event *event)
 
 void ui_event(const SDL_Event *event)
 {
+    /* Steam's mouse may point here, as there is no camera to turn. */
+    if (gamepads_made(event, true))
+        return;
     if (pad_event(event) || catch_event(event))
         return;
     switch (event->type) {
@@ -1056,6 +1095,7 @@ void ui_begin(void)
     entries.band_top = entries.band_bottom = 0;
     surface = surfaces;
     use_stick();
+    use_cross();
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
     SDL_RenderClear(renderer);
 }

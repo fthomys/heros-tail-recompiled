@@ -376,12 +376,16 @@ static void draw_more(float y, MenuPage page)
 
 static void draw_rows(MenuPage page)
 {
-    int line = 0;
+    int line = 0, hidden = 0;
 
-    box_list_open(page_rows(page) + has_more(page), 0);
+    for (int row = 0; row < page_rows(page); row++)
+        hidden += row_hidden(page, row);
+    box_list_open(page_rows(page) + has_more(page) - hidden, 0);
     for (int row = 0; row < page_rows(page); row++) {
         const RowKind kind = row_kind(page, row);
 
+        if (row_hidden(page, row))
+            continue;
         if (kind == ROW_DEFAULTS && has_more(page))
             draw_more(box_list_line(line++), page);
         if (kind == ROW_DEFAULTS) {

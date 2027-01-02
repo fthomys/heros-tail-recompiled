@@ -527,12 +527,15 @@ static void make_rows(void)
 {
     const uint32_t menu = g_ecx;
     const MenuPage page = page_of(menu);
+    int shown = 0;
 
     for (int row = 0; row < page_rows(page); row++) {
         const bool choice = has_value(page, row), volume = row_kind(page, row) == ROW_VOLUME;
         const uint32_t text = (uint32_t)row_text(page, row);
 
-        describe(row_at(page, row), ROWS + (uint32_t)page * ROWS_OF_A_PAGE + (uint32_t)row,
+        if (row_hidden(page, row))
+            continue;
+        describe(row_at(page, shown++), ROWS + (uint32_t)page * ROWS_OF_A_PAGE + (uint32_t)row,
                  volume ? (row_act(page, row) == SETTING_MUSIC_VOLUME ? ours.music_class : ours.effects_class)
                  : !choice ? game->row_class : asks(row_kind(page, row)) ? ours.key_class : ours.choice_class,
                  choice || volume ? LABELS + text : TEXTS + text, row_off(page, row));
@@ -540,7 +543,7 @@ static void make_rows(void)
             name_values(page, row);
     }
     MEM32(menu + MENU_ROWS) = row_at(page, 0);
-    MEM32(menu + MENU_COUNT) = (uint32_t)page_rows(page);
+    MEM32(menu + MENU_COUNT) = (uint32_t)shown;
     MEM32(menu + MENU_TITLE) = ours.titles + (uint32_t)page * ROW_SIZE;
     MEM32(menu + MENU_LAST_LINE) = ours.last_line + (page == PAGE_EXIT || page == PAGE_EXIT_PLAYING ? ROW_SIZE : 0);
     MEM32(menu + MENU_FLAGS) |= MENU_GOES_BACK;

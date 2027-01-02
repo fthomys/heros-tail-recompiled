@@ -429,6 +429,54 @@
       "defaults": {"shoulder-buttons": "1"}
     },
     {
+      "id": "touchpad_left",
+      "label": "Left Touchpad",
+      "help": "On a Steam Controller or Steam Deck. It turns the camera like a mouse, or is a D-pad where it is pressed.",
+      "group": "Controls",
+      "choices": [{"label": "Off", "set": {"touchpad-left": "0"}}, {"label": "Camera", "set": {"touchpad-left": "1"}}, {"label": "D-pad", "set": {"touchpad-left": "2"}}],
+      "defaults": {"touchpad-left": "2"}
+    },
+    {
+      "id": "touchpad_right",
+      "label": "Right Touchpad",
+      "help": "On a Steam Controller or Steam Deck. It turns the camera like a mouse, or is a D-pad where it is pressed.",
+      "group": "Controls",
+      "choices": [{"label": "Off", "set": {"touchpad-right": "0"}}, {"label": "Camera", "set": {"touchpad-right": "1"}}, {"label": "D-pad", "set": {"touchpad-right": "2"}}],
+      "defaults": {"touchpad-right": "1"}
+    },
+    {
+      "id": "touchpad_speed",
+      "label": "Camera Speed",
+      "help": "Of a touchpad, in percent.",
+      "group": "Controls",
+      "slider": {"key": "touchpad-speed", "min": 10, "max": 400, "step": 5, "format": "%g"},
+      "defaults": {"touchpad-speed": "100"}
+    },
+    {
+      "id": "touchpad_aim_speed",
+      "label": "Aiming Speed",
+      "help": "Of the left touchpad, in percent.",
+      "group": "Controls",
+      "slider": {"key": "touchpad-aim-speed", "min": 10, "max": 400, "step": 5, "format": "%g"},
+      "defaults": {"touchpad-aim-speed": "100"}
+    },
+    {
+      "id": "touchpad_x",
+      "label": "Camera, Sideways",
+      "help": "With a touchpad. Normal: the camera turns as with the right stick, also when that is inverted. Inverted: the other way. Aiming follows the thumb.",
+      "group": "Controls",
+      "choices": [{"label": "Normal", "set": {"touchpad-invert-x": "0"}}, {"label": "Inverted", "set": {"touchpad-invert-x": "1"}}],
+      "defaults": {"touchpad-invert-x": "0"}
+    },
+    {
+      "id": "touchpad_y",
+      "label": "Up and Down",
+      "help": "With a touchpad. Normal: the thumb upwards looks up. Inverted: it looks down.",
+      "group": "Controls",
+      "choices": [{"label": "Normal", "set": {"touchpad-invert-y": "0"}}, {"label": "Inverted", "set": {"touchpad-invert-y": "1"}}],
+      "defaults": {"touchpad-invert-y": "0"}
+    },
+    {
       "id": "button_pictures",
       "label": "Button Pictures",
       "help": "The buttons in the game's texts. Automatic follows what you play with.",

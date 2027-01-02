@@ -25,6 +25,7 @@ Nothing moves by itself then, so that two pictures of the same page are the same
 | `hold 1640 59` | the button goes down there, or stays down as the pointer moves there; `click` lets it go |
 | `key Down` | a key, by SDL's name |
 | `pad a` | a button of a controller that only SDL knows, by SDL's name; `pad none` only connects it |
+| `hold-pad dpdown` | one that stays down, until `pad` presses it |
 | `stick 0.5 0` | its left stick stays tilted like this, 1 is all the way to the right or down; `stick 0 0` lets it go |
 | `answer FILE` | what the file dialog answers from now on, without opening |
 | `shot FILE.bmp` | saves the next picture |

@@ -7,6 +7,7 @@
 #include <SDL3/SDL.h>
 
 #include "controls.h"
+#include "gamepads.h"
 #include "gpu/gpu.h"
 #include "gpu/timing.h"
 #include "icon.h"
@@ -348,6 +349,8 @@ static void point(float x, float y)
 
 static void handle(const SDL_Event *event)
 {
+    if (gamepads_made(event, false))
+        return;
     if (event->type == SDL_EVENT_MOUSE_MOTION)
         point(event->motion.x, event->motion.y);
     controls_event(event);

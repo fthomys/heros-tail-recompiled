@@ -543,6 +543,36 @@
       "Dónde están apuntar y el ataque fuerte. En la Xbox estaban en los gatillos.", \
       "Dove sono la mira e l'attacco forte. Sulla Xbox erano sui grilletti.", \
       "Waar richten en de sterke aanval zitten. Op de Xbox zaten ze op de triggers.") \
+    X(ABOUT_TOUCHPAD, "It turns the camera like a mouse, or is a D-pad where you press it. The left one also aims, as the left stick does.", \
+      "Es dreht die Kamera wie eine Maus oder ist ein Steuerkreuz, wo du es drückst. Mit dem linken zielst du auch, wie mit dem linken Stick.", \
+      "Il tourne la caméra comme une souris, ou sert de croix là où vous appuyez. Le gauche vise aussi, comme le stick gauche.", \
+      "Gira la cámara como un ratón, o es una cruceta donde lo pulsas. El izquierdo también apunta, como el stick izquierdo.", \
+      "Gira la telecamera come un mouse, o fa da croce direzionale dove lo premi. Il sinistro mira anche, come la levetta sinistra.", \
+      "Hij draait de camera als een muis, of is een D-pad waar je hem indrukt. De linker richt ook, zoals de linkerstick.") \
+    X(ABOUT_TOUCHPAD_SPEED, "How far the camera turns when your thumb moves on the touchpad.", \
+      "Wie weit sich die Kamera dreht, wenn dein Daumen über das Touchpad streicht.", \
+      "De combien la caméra tourne quand votre pouce glisse sur le pavé tactile.", \
+      "Cuánto gira la cámara al mover el pulgar por el panel táctil.", \
+      "Quanto gira la telecamera quando il pollice scorre sul touchpad.", \
+      "Hoe ver de camera draait als je duim over de touchpad beweegt.") \
+    X(ABOUT_TOUCHPAD_AIM, "How far you aim when your thumb moves on the left touchpad.", \
+      "Wie weit sich das Ziel bewegt, wenn dein Daumen über das linke Touchpad streicht.", \
+      "De combien la visée bouge quand votre pouce glisse sur le pavé tactile gauche.", \
+      "Cuánto se mueve la mira al pasar el pulgar por el panel táctil izquierdo.", \
+      "Di quanto si sposta la mira quando il pollice scorre sul touchpad sinistro.", \
+      "Hoe ver je richt als je duim over de linker touchpad beweegt.") \
+    X(ABOUT_TOUCHPAD_X, "Normal: the camera turns as with the right stick, also when that is inverted. Inverted: the other way. Aiming follows the thumb.", \
+      "Normal: Die Kamera dreht wie mit dem rechten Stick, auch wenn der invertiert ist. Invertiert: andersherum. Zielen folgt dem Daumen.", \
+      "Normal : la caméra tourne comme avec le stick droit, même inversé. Inversé : dans l'autre sens. La visée suit le pouce.", \
+      "Normal: la cámara gira como con el stick derecho, también si está invertido. Invertido: al revés. Apuntar sigue al pulgar.", \
+      "Normale: la telecamera gira come con la levetta destra, anche se invertita. Invertito: al contrario. La mira segue il pollice.", \
+      "Normaal: de camera draait als met de rechterstick, ook als die omgekeerd is. Omgekeerd: andersom. Richten volgt de duim.") \
+    X(ABOUT_TOUCHPAD_Y, "Normal: the thumb upwards looks up. Inverted: it looks down.", \
+      "Normal: Daumen nach oben schaut nach oben. Invertiert: nach unten.", \
+      "Normal : le pouce vers le haut regarde en haut. Inversé : en bas.", \
+      "Normal: el pulgar hacia arriba mira arriba. Invertido: abajo.", \
+      "Normale: il pollice verso l'alto guarda in alto. Invertito: in basso.", \
+      "Normaal: de duim omhoog kijkt omhoog. Omgekeerd: omlaag.") \
     X(ABOUT_PICTURES, "Which buttons the game's texts show. Automatic follows what you play with.", \
       "Welche Knöpfe in den Texten des Spiels stehen. Automatisch richtet sich danach, womit du spielst.", \
       "Les boutons montrés dans les textes du jeu. Automatique suit ce que vous utilisez.", \
